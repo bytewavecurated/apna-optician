@@ -13,6 +13,9 @@ client/build/
 server/.env
 .env.local
 .env.production
+# The filled-in staging env holds real-looking credentials; only the
+# .env.staging.example TEMPLATE belongs in git.
+.env.staging
 
 # Logs
 logs/

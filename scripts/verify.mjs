@@ -79,6 +79,7 @@ const SUITES = [
   ['festive offer scopes + voucher scope parity', 'scripts/offers_scopes_e2e.mjs'],
   ['attack suite: auth, object-access, uploads, mongo, money, sockets', 'scripts/security_attacks_e2e.mjs'],
   ['invoicing: mint, invariants, access walls, settlement, rules', 'scripts/invoicing_e2e.mjs'],
+  ['staging boot refusals (production-mode, stub env, zero secrets)', 'scripts/staging_boot_guard.mjs'],
 ];
 
 // Static checks: no server needed, but they gate the same push.

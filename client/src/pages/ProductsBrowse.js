@@ -325,7 +325,7 @@ export default function ProductsBrowse() {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg-primary)' }}>
       <Header />
-      <main style={{ flex: 1 }} className="container">
+      <main style={{ flex: 1, paddingBottom: 'clamp(64px, 10vh, 120px)' }} className="container">
         <div style={{ padding: '18px 0', fontSize: 13, color: 'var(--text-secondary)' }}>
           <Link to="/" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>
             Home
