@@ -240,9 +240,13 @@ const dockerAvailable = await new Promise((res) => {
 if (!dockerAvailable) {
   console.log('SKIP  compose plan-time checks (docker not available on this host)');
 } else {
-  const compose = (args) =>
+  const compose = (args, env) =>
     new Promise((res) => {
-      const c = spawn('docker', ['compose', ...args], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+      const c = spawn('docker', ['compose', ...args], {
+        cwd: ROOT,
+        env: env || process.env,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
       let o = '';
       c.stdout.on('data', (d) => (o += d));
       c.stderr.on('data', (d) => (o += d));
@@ -252,19 +256,31 @@ if (!dockerAvailable) {
   fs.writeFileSync(NO_JWT_ENV, 'CLIENT_PORT=8080\n');
   const stagingCopy = path.join(ROOT, '.env.staging');
   const stagingCopyCreated = !fs.existsSync(stagingCopy);
+  /*
+   * The harness itself runs with JWT_SECRET set (every suite server needs one),
+   * and compose interpolation gives the OS environment HIGHER priority than
+   * `--env-file`. Without scrubbing it here, the no-JWT scenario (c) passes on
+   * an inherited secret and the assertion proves nothing - on CI this was the
+   * single failure. DOCKER_* stays so the CLI can still reach the daemon.
+   */
+  const composeEnv = { ...process.env };
+  delete composeEnv.JWT_SECRET;
   try {
     /* (a) plan WITH the required env file present must succeed */
     if (stagingCopyCreated) fs.copyFileSync(path.join(ROOT, '.env.staging.example'), stagingCopy);
-    const okPlan = await compose([
-      '--env-file',
-      '.env.staging.example',
-      '-f',
-      'docker-compose.yml',
-      '-f',
-      'docker-compose.override.staging.yml',
-      'config',
-      '-q',
-    ]);
+    const okPlan = await compose(
+      [
+        '--env-file',
+        '.env.staging.example',
+        '-f',
+        'docker-compose.yml',
+        '-f',
+        'docker-compose.override.staging.yml',
+        'config',
+        '-q',
+      ],
+      composeEnv
+    );
     check(
       'staging compose plans cleanly with .env.staging present (files lint: valid YAML, keys, ports)',
       okPlan.code === 0,
@@ -272,16 +288,19 @@ if (!dockerAvailable) {
     );
     /* (b) the overlay requires .env.staging; removing it must break the plan */
     if (stagingCopyCreated) fs.rmSync(stagingCopy);
-    const badPlan = await compose([
-      '--env-file',
-      '.env.staging.example',
-      '-f',
-      'docker-compose.yml',
-      '-f',
-      'docker-compose.override.staging.yml',
-      'config',
-      '-q',
-    ]);
+    const badPlan = await compose(
+      [
+        '--env-file',
+        '.env.staging.example',
+        '-f',
+        'docker-compose.yml',
+        '-f',
+        'docker-compose.override.staging.yml',
+        'config',
+        '-q',
+      ],
+      composeEnv
+    );
     check(
       'staging compose REFUSES to plan without .env.staging (required: true, not silent defaults)',
       badPlan.code !== 0 && /env/i.test(badPlan.o),
@@ -289,16 +308,19 @@ if (!dockerAvailable) {
     );
     /* (c) JWT_SECRET has no default: `${var:?}` => plan fails with the named reason */
     if (stagingCopyCreated) fs.copyFileSync(path.join(ROOT, '.env.staging.example'), stagingCopy);
-    const noJwt = await compose([
-      '--env-file',
-      NO_JWT_ENV,
-      '-f',
-      'docker-compose.yml',
-      '-f',
-      'docker-compose.override.staging.yml',
-      'config',
-      '-q',
-    ]);
+    const noJwt = await compose(
+      [
+        '--env-file',
+        NO_JWT_ENV,
+        '-f',
+        'docker-compose.yml',
+        '-f',
+        'docker-compose.override.staging.yml',
+        'config',
+        '-q',
+      ],
+      composeEnv
+    );
     check(
       'compose REFUSES to plan without JWT_SECRET - fail-early is encoded in the stack file too',
       noJwt.code !== 0 && contains(noJwt.o, 'JWT_SECRET'),
