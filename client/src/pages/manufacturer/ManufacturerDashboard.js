@@ -553,7 +553,8 @@ const ManufacturerDashboard = () => {
         }}
       >
         <div>
-          <h1 style={{ fontSize: '24px', fontWeight: '700', margin: 0, color: 'var(--text-primary)' }}>
+          <span className="eyebrow">Manufacturing desk</span>
+          <h1 style={{ fontSize: '24px', fontWeight: '700', margin: '6px 0 0', color: 'var(--text-primary)' }}>
             Manufacturer Dashboard
           </h1>
           <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)', fontSize: '14px' }}>
@@ -619,7 +620,10 @@ const ManufacturerDashboard = () => {
               </div>
               <div>
                 <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-secondary)' }}>Total Products</p>
-                <h3 style={{ margin: '4px 0 0', fontSize: '28px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                <h3
+                  className="kpi-num"
+                  style={{ margin: '4px 0 0', fontSize: '28px', fontWeight: '700', color: 'var(--text-primary)' }}
+                >
                   {products.filter((p) => !p.isDiscontinued).length}
                 </h3>
               </div>
@@ -650,7 +654,10 @@ const ManufacturerDashboard = () => {
               </div>
               <div>
                 <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-secondary)' }}>Total Sellers</p>
-                <h3 style={{ margin: '4px 0 0', fontSize: '28px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                <h3
+                  className="kpi-num"
+                  style={{ margin: '4px 0 0', fontSize: '28px', fontWeight: '700', color: 'var(--text-primary)' }}
+                >
                   {sellers.length}
                 </h3>
               </div>
@@ -681,7 +688,10 @@ const ManufacturerDashboard = () => {
               </div>
               <div>
                 <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-secondary)' }}>Discontinued</p>
-                <h3 style={{ margin: '4px 0 0', fontSize: '28px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                <h3
+                  className="kpi-num"
+                  style={{ margin: '4px 0 0', fontSize: '28px', fontWeight: '700', color: 'var(--text-primary)' }}
+                >
                   {products.filter((p) => p.isDiscontinued).length}
                 </h3>
               </div>

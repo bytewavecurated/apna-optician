@@ -107,7 +107,10 @@ const SellerDashboard = () => {
         <div className="container page-wrapper">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
             <div>
-              <h1 style={{ fontSize: '22px', fontWeight: 700 }}>Welcome, {sellerData?.businessName || 'Seller'}</h1>
+              <span className="eyebrow">Seller desk</span>
+              <h1 style={{ fontSize: '22px', fontWeight: 700, marginTop: 6 }}>
+                Welcome, {sellerData?.businessName || 'Seller'}
+              </h1>
               <p style={{ fontSize: '14px', color: 'var(--text-light)' }}>Here's what's happening with your store</p>
             </div>
             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
@@ -164,7 +167,9 @@ const SellerDashboard = () => {
                         <p style={{ fontSize: '13px', color: 'var(--text-light)', marginBottom: '4px' }}>
                           {card.label}
                         </p>
-                        <h3 style={{ fontSize: '24px', fontWeight: 700 }}>{card.value}</h3>
+                        <h3 className="kpi-num" style={{ fontSize: '24px', fontWeight: 700 }}>
+                          {card.value}
+                        </h3>
                       </div>
                       <div
                         style={{

@@ -979,3 +979,29 @@ textarea:focus {
   border-radius: var(--radius-lg);
   background: radial-gradient(120% 90% at 50% 0%, rgba(15, 94, 83, 0.04) 0%, transparent 55%), var(--bg-white);
 }
+
+/* =============================================================================
+ * Premium layer 4 - the staff portals join the voice (seller, manufacturer,
+ * executive). Everything here is presentation riding on classes introduced in
+ * this commit; no page text or behaviour moved.
+ * ============================================================================= */
+
+/* Status badges: instrument chips. Uppercase mono suits 3-word statuses and
+   the colour variants (--success/--warning/--danger tints) are untouched. */
+.badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+/* KPI numerals: the desk's headline numbers set like the storefront's prices
+   - same tabular mono, tighter tracking, weight carried by the typeface. */
+.kpi-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}

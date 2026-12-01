@@ -93,7 +93,8 @@ const SellerOrders = () => {
       <main style={{ flex: 1 }}>
         <div className="container page-wrapper">
           <BackButton />
-          <h1 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '16px' }}>Orders</h1>
+          <span className="eyebrow">Fulfilment</span>
+          <h1 style={{ fontSize: '22px', fontWeight: 700, margin: '6px 0 16px' }}>Orders</h1>
 
           <div style={{ display: 'flex', gap: '10px', marginBottom: '16px', flexWrap: 'wrap', alignItems: 'center' }}>
             <form

@@ -81,6 +81,7 @@ const SellerLogin = () => {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
+        className="auth-card"
         style={{
           background: 'var(--bg-white)',
           borderRadius: 'var(--radius-md)',
@@ -90,7 +91,7 @@ const SellerLogin = () => {
           overflow: 'hidden',
         }}
       >
-        <div style={{ background: 'var(--bg-dark)', padding: '24px 32px' }}>
+        <div className="auth-head" style={{ background: 'var(--bg-dark)', padding: '24px 32px' }}>
           <div style={{ marginBottom: 10 }}>
             <Logo variant="onDark" size={22} />
           </div>

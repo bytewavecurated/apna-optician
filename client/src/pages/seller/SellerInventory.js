@@ -273,7 +273,8 @@ const SellerInventory = () => {
             }}
           >
             <BackButton />
-            <h1 style={{ fontSize: '22px', fontWeight: 700 }}>
+            <span className="eyebrow">Stock room</span>
+            <h1 style={{ fontSize: '22px', fontWeight: 700, marginTop: 6 }}>
               <FiPackage style={{ marginRight: '8px', verticalAlign: 'middle' }} />
               Inventory Management
             </h1>

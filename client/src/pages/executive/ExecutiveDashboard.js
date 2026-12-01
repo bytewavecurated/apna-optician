@@ -54,7 +54,8 @@ const ExecutiveDashboard = () => {
       <Header />
       <div className="container page-wrapper">
         <div style={{ marginBottom: '32px' }}>
-          <h1 style={{ fontFamily: 'var(--font-heading)', marginBottom: '8px' }}>Welcome, {executive?.name}</h1>
+          <span className="eyebrow">Field desk</span>
+          <h1 style={{ fontFamily: 'var(--font-heading)', margin: '6px 0 8px' }}>Welcome, {executive?.name}</h1>
           <p style={{ color: 'var(--text-secondary)' }}>Executive Dashboard - {executive?.department}</p>
         </div>
 
@@ -74,7 +75,9 @@ const ExecutiveDashboard = () => {
               </div>
               <div>
                 <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '4px' }}>Total Orders</p>
-                <h3 style={{ fontSize: '32px', fontFamily: 'var(--font-heading)' }}>{stats?.totalOrders || 0}</h3>
+                <h3 className="kpi-num" style={{ fontSize: '32px', fontFamily: 'var(--font-heading)' }}>
+                  {stats?.totalOrders || 0}
+                </h3>
               </div>
             </div>
           </div>
@@ -92,7 +95,9 @@ const ExecutiveDashboard = () => {
               </div>
               <div>
                 <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '4px' }}>Completed</p>
-                <h3 style={{ fontSize: '32px', fontFamily: 'var(--font-heading)' }}>{stats?.completedOrders || 0}</h3>
+                <h3 className="kpi-num" style={{ fontSize: '32px', fontFamily: 'var(--font-heading)' }}>
+                  {stats?.completedOrders || 0}
+                </h3>
               </div>
             </div>
           </div>
@@ -110,7 +115,9 @@ const ExecutiveDashboard = () => {
               </div>
               <div>
                 <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '4px' }}>In Progress</p>
-                <h3 style={{ fontSize: '32px', fontFamily: 'var(--font-heading)' }}>{stats?.inProgressOrders || 0}</h3>
+                <h3 className="kpi-num" style={{ fontSize: '32px', fontFamily: 'var(--font-heading)' }}>
+                  {stats?.inProgressOrders || 0}
+                </h3>
               </div>
             </div>
           </div>
@@ -128,7 +135,9 @@ const ExecutiveDashboard = () => {
               </div>
               <div>
                 <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '4px' }}>Pending</p>
-                <h3 style={{ fontSize: '32px', fontFamily: 'var(--font-heading)' }}>{stats?.pendingOrders || 0}</h3>
+                <h3 className="kpi-num" style={{ fontSize: '32px', fontFamily: 'var(--font-heading)' }}>
+                  {stats?.pendingOrders || 0}
+                </h3>
               </div>
             </div>
           </div>

@@ -42,6 +42,7 @@ const ExecutiveLogin = () => {
       }}
     >
       <div
+        className="auth-card"
         style={{
           background: 'var(--bg-white)',
           borderRadius: 'var(--radius)',
