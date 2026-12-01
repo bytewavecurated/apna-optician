@@ -932,3 +932,50 @@ textarea:focus {
 .input-otp::placeholder {
   letter-spacing: 2px;
 }
+
+/* =============================================================================
+ * Premium layer 3 - collections/offers/search/wishlist voices + the admin
+ * console. Again additive: no inline styles or class contracts removed; where
+ * a rule wins over an old inline value it does so deliberately and narrowly.
+ * ============================================================================= */
+
+/* Console tables: the desk lives in tables, so headers become instrument
+   labels (mono, tracked, calm) while cell content keeps readable Inter.
+   Targets tables inside cards only - every console table lives in a card. */
+.card table thead th {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+}
+.card table tbody td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Console rail: paper column with a quieter edge and hairline scroll;
+ */
+.admin-rail {
+  border-right: 1px solid var(--border-light) !important;
+  box-shadow: none !important;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* Console top line: same glass grammar as the storefront header, light. */
+.admin-top {
+  background: rgba(255, 255, 255, 0.88) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(10px);
+  backdrop-filter: saturate(180%) blur(10px);
+  border-bottom-color: var(--border-light) !important;
+}
+
+/* Empty states earn the receipt-card calm everywhere they are used. */
+.empty-state {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(120% 90% at 50% 0%, rgba(15, 94, 83, 0.04) 0%, transparent 55%), var(--bg-white);
+}

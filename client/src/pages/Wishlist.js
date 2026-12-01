@@ -98,7 +98,8 @@ const Wishlist = () => {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
           <div>
             <BackButton />
-            <h1 style={{ fontFamily: 'var(--font-heading)' }}>
+            <span className="eyebrow">Saved for later</span>
+            <h1 style={{ fontFamily: 'var(--font-heading)', marginTop: 6 }}>
               My Wishlist ({items.length}/{maxItems})
             </h1>
             {!isAuthenticated && (

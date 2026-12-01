@@ -178,6 +178,7 @@ export default function Categories() {
       <Header />
       <main style={styles.main}>
         <div style={styles.header}>
+          <span className="eyebrow">Collections</span>
           <h1 style={styles.title}>Shop by Category</h1>
           <p className="rise rise-1" style={styles.subtitle}>
             Frames, lenses and care — grouped the way people actually shop.

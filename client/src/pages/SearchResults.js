@@ -116,10 +116,13 @@ const SearchResults = () => {
             }}
           >
             <div>
-              <h1 style={{ fontSize: '18px', fontWeight: 600 }}>
+              <span className="eyebrow">Search</span>
+              <h1 style={{ fontSize: '18px', fontWeight: 600, marginTop: 6 }}>
                 {query ? `Search results for "${query}"` : 'All Products'}
               </h1>
-              <p style={{ fontSize: '13px', color: 'var(--text-light)', marginTop: '4px' }}>{total} products found</p>
+              <p className="mono-sub" style={{ fontSize: '13px', color: 'var(--text-light)', marginTop: '4px' }}>
+                {total} products found
+              </p>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <select

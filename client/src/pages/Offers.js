@@ -79,7 +79,8 @@ export default function Offers() {
               marginBottom: 18,
             }}
           >
-            <h1 style={{ fontSize: 24, fontWeight: 800, margin: 0 }}>{title}</h1>
+            <span className="eyebrow">Price drops that state their terms</span>
+            <h1 style={{ fontSize: 24, fontWeight: 800, margin: '6px 0 0' }}>{title}</h1>
             <Link to="/products" className="btn btn-outline">
               Browse everything <FiChevronRight size={14} style={{ verticalAlign: -2, marginLeft: 6 }} />
             </Link>

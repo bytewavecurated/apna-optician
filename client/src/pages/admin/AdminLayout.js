@@ -80,6 +80,7 @@ const AdminLayout = () => {
     <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg-page)' }}>
       {/* Sidebar */}
       <aside
+        className="admin-rail"
         style={{
           width: sidebarOpen ? '280px' : '80px',
           background: 'var(--bg-white)',
@@ -283,6 +284,7 @@ const AdminLayout = () => {
       >
         {/* Top Bar */}
         <header
+          className="admin-top"
           style={{
             background: 'var(--bg-white)',
             borderBottom: '1px solid #e8e8e8',
