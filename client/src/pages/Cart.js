@@ -240,7 +240,7 @@ const Cart = () => {
           </div>
 
           <div>
-            <div className="card" style={{ padding: '24px', position: 'sticky', top: '100px' }}>
+            <div className="card receipt-card" style={{ padding: '24px', position: 'sticky', top: '100px' }}>
               <h3 style={{ fontFamily: 'var(--font-heading)', marginBottom: '20px' }}>Order Summary</h3>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px', fontSize: '14px' }}>
                 <span>Subtotal ({selectedCount} selected)</span>

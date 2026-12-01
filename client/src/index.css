@@ -855,3 +855,80 @@ textarea:focus {
     gap: 28px;
   }
 }
+
+/* =============================================================================
+ * Premium layer 2 - the shopping path: browse filters, product detail,
+ * cart/checkout receipts, auth screens. Selectors are additive; the class
+ * names were placed on the real elements in the same commit.
+ * ============================================================================= */
+
+/* Browse rail: a column you can live in. Long panels scroll inside the rail
+   instead of running under the viewport edge; groups separate by hairline. */
+.browse-filters {
+  max-height: calc(100vh - 116px);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.browse-filters > div > div + div {
+  margin-top: 4px;
+}
+.fg-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+.mono-sub {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+/* Product detail: the frame is the hero - keep the image off the page
+   background with a studio plinth and give the price an instrument voice. */
+.pd-gallery {
+  border: 1px solid var(--border-light);
+  box-shadow: none;
+}
+.pd-gallery img {
+  transition: transform 0.35s ease;
+}
+.pd-gallery:hover img {
+  transform: scale(1.025);
+}
+.pd-price {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Receipt summary: an itemized bill reads as paper, not as a settings panel:
+   monospaced column of amounts, dashed rules above the total. */
+.receipt-card > div > span:last-child,
+.receipt-card .sum-v {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.receipt-card h2,
+.receipt-card h3 {
+  letter-spacing: -0.01em;
+}
+
+/* Auth: the account door should feel as considered as the storefront. */
+.auth-card {
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+.auth-head {
+  background: linear-gradient(135deg, #0c1413 0%, #10362f 90%) !important;
+}
+.input-otp::placeholder {
+  letter-spacing: 2px;
+}

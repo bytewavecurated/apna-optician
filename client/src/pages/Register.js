@@ -63,6 +63,7 @@ const Register = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
+          className="auth-card"
           style={{
             background: 'var(--bg-white)',
             borderRadius: 'var(--radius-md)',
@@ -72,7 +73,7 @@ const Register = () => {
             overflow: 'hidden',
           }}
         >
-          <div style={{ background: 'var(--bg-dark)', padding: '24px 32px' }}>
+          <div className="auth-head" style={{ background: 'var(--bg-dark)', padding: '24px 32px' }}>
             <h1 style={{ color: 'var(--text-white)', fontSize: '22px', fontWeight: 700 }}>Create Account</h1>
             <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '13px', marginTop: '4px' }}>
               Sign up and start shopping for eyewear

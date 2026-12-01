@@ -711,7 +711,7 @@ const Checkout = () => {
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="card"
+                  className="card receipt-card"
                   style={{ padding: '24px' }}
                 >
                   <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '20px' }}>Order Summary</h2>

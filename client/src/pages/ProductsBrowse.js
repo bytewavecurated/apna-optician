@@ -200,11 +200,7 @@ export default function ProductsBrowse() {
     <div style={{ display: 'grid', gap: 22 }}>
       {brand && (
         <div>
-          <div
-            style={{ fontSize: 13, fontWeight: 700, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.4 }}
-          >
-            Brand
-          </div>
+          <div className="fg-label">Brand</div>
           <button
             onClick={() => updateParam('brand', '')}
             className="btn btn-outline"
@@ -216,11 +212,7 @@ export default function ProductsBrowse() {
       )}
 
       <div>
-        <div
-          style={{ fontSize: 13, fontWeight: 700, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.4 }}
-        >
-          Price
-        </div>
+        <div className="fg-label">Price</div>
         <div style={{ display: 'grid', gap: 6 }}>
           {PRICE_BANDS.map((b) => (
             <label
@@ -346,7 +338,7 @@ export default function ProductsBrowse() {
         >
           <div>
             <h1 style={{ fontSize: 24, fontWeight: 800, margin: 0 }}>{heading}</h1>
-            <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
+            <p className="mono-sub" style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
               {loading ? 'Loading products...' : `${total} product${total === 1 ? '' : 's'} found`}
             </p>
           </div>

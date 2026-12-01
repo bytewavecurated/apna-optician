@@ -98,6 +98,7 @@ const Login = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
+          className="auth-card"
           style={{
             background: 'var(--bg-white)',
             borderRadius: 'var(--radius-md)',
@@ -107,7 +108,7 @@ const Login = () => {
             overflow: 'hidden',
           }}
         >
-          <div style={{ background: 'var(--bg-dark)', padding: '24px 32px' }}>
+          <div className="auth-head" style={{ background: 'var(--bg-dark)', padding: '24px 32px' }}>
             <h1 style={{ color: 'var(--text-white)', fontSize: '22px', fontWeight: 700 }}>
               {step === 1 ? 'Login' : 'Verify OTP'}
             </h1>
@@ -260,8 +261,14 @@ const Login = () => {
                     value={otp}
                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="Enter 6-digit OTP"
-                    className="input"
-                    style={{ paddingLeft: '38px', letterSpacing: '8px', fontSize: '18px', fontWeight: 600 }}
+                    className="input input-otp"
+                    style={{
+                      paddingLeft: '38px',
+                      letterSpacing: '8px',
+                      fontSize: '18px',
+                      fontWeight: 600,
+                      fontFamily: 'var(--font-mono)',
+                    }}
                     maxLength={6}
                     autoFocus
                   />

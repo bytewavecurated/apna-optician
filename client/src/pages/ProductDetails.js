@@ -51,6 +51,7 @@ const ProductDetails = () => {
     image: product?.images?.[0] || undefined,
   });
   const [availability, setAvailability] = useState(null);
+  const [lowest30, setLowest30] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [otherBrandProducts, setOtherBrandProducts] = useState([]);
   const [brandCards, setBrandCards] = useState([]);
@@ -90,6 +91,7 @@ const ProductDetails = () => {
         // it can be bought. Never assume - fall back to pre-availability
         // behaviour only when the server truly sent none (old bundle race).
         setAvailability(res.data?.availability || null);
+        setLowest30(Number(res.data?.lowestPrice30d) || null);
         if (prod) {
           document.title = `${prod.title}${prod.brand ? ' ' + prod.brand : ''} | OptiKart`;
           const meta = document.querySelector('meta[name="description"]');
@@ -445,7 +447,7 @@ const ProductDetails = () => {
             style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '32px' }}
             className="product-detail-grid"
           >
-            <div className="card" style={{ padding: '16px' }}>
+            <div className="card pd-gallery" style={{ padding: '16px' }}>
               <Carousel showThumbs={false} autoPlay infiniteLoop showStatus={false}>
                 {images.map((img, idx) => (
                   <div
@@ -513,7 +515,10 @@ const ProductDetails = () => {
                   )}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', marginBottom: '4px' }}>
-                  <span style={{ fontSize: '28px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                  <span
+                    className="pd-price"
+                    style={{ fontSize: '28px', fontWeight: 700, color: 'var(--text-primary)' }}
+                  >
                     ₹{sellPrice != null ? sellPrice : product.price}
                   </span>
                   {product.originalPrice && (
@@ -528,6 +533,15 @@ const ProductDetails = () => {
                   )}
                 </div>
                 <p style={{ fontSize: '13px', color: 'var(--success)', fontWeight: 500 }}>Inclusive of all taxes</p>
+                {lowest30 != null && Number(product.discountedPrice) > 0 && (
+                  <p
+                    className="mono-sub"
+                    style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}
+                  >
+                    Lowest price in the last 30 days: {'₹'}
+                    {Number(lowest30).toLocaleString('en-IN')}
+                  </p>
+                )}
               </div>
 
               {seller && (
