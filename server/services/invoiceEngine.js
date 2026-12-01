@@ -128,7 +128,11 @@ async function buildCustomerInvoice(order) {
     lines.push({
       orderItemId: it._id,
       product: it.product,
-      name: prod ? String(prod.title || prod.name || prod.description || '').slice(0, 90) : 'Item',
+      name:
+        (prod ? String(prod.title || prod.name || prod.description || '').slice(0, 90) : 'Item') +
+        /* What the line really is once optics are on it — the invoice must
+           describe the thing that ships and the thing that was paid for. */
+        (it.lens ? ` with ${String(it.lens.lensType || it.lens.lensPackage || 'lens')}` : ''),
       brand: prod?.brand,
       variantSummary: [
         it.variant?.color,

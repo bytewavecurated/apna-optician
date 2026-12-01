@@ -1,13 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { FiMessageSquare, FiX, FiSend, FiUser, FiMessageCircle } from 'react-icons/fi';
 import { useAuth } from '../contexts/AuthContext';
+import { API_BASE_URL } from '../services/api';
 
 const AIChatbot = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
     {
       id: 1,
-      text: "Hi! I'm OptiKart AI assistant. How can I help you today?",
+      text: "Hi! I'm the OptiKart assistant. Ask about orders, returns, payments or products.", // backend decides the brain; the chip under each reply says which
       sender: 'bot',
       timestamp: new Date(),
     },
@@ -37,39 +38,53 @@ const AIChatbot = () => {
     setMessages((prev) => [...prev, userMessage]);
     setInputMessage('');
 
-    // Simulate AI response
-    setTimeout(() => {
-      let botResponse = "I'd be happy to help you with that! ";
-
-      if (!isAuthenticated) {
-        botResponse += 'For more personalized assistance, please login or sign up. ';
-      }
-
-      if (inputMessage.toLowerCase().includes('order')) {
-        botResponse += "You can track your orders in the 'My Orders' section. ";
-      } else if (inputMessage.toLowerCase().includes('product')) {
-        botResponse +=
-          'We have a wide range of eyewear products. You can browse by category or use our search feature. ';
-      } else if (inputMessage.toLowerCase().includes('return')) {
-        botResponse +=
-          'Our return policy allows returns within 7 days of delivery. Please check the Return Policy page for details. ';
-      } else if (inputMessage.toLowerCase().includes('payment')) {
-        botResponse += 'We accept all major payment methods including credit/debit cards, UPI, and net banking. ';
-      } else if (inputMessage.toLowerCase().includes('shipping')) {
-        botResponse += 'Shipping is free for orders above ₹500. Standard delivery takes 3-5 business days. ';
-      } else {
-        botResponse += "Is there anything specific you'd like to know about our products or services?";
-      }
-
-      const botMessage = {
-        id: messages.length + 2,
-        text: botResponse,
-        sender: 'bot',
-        timestamp: new Date(),
-      };
-
-      setMessages((prev) => [...prev, botMessage]);
-    }, 1000);
+    /*
+     * The backend answers — the GO-LIVE brief's §2 point was precise: this
+     * widget had a setTimeout pretending, and the real responder
+     * (/api/chatbot/message: OpenAI when configured, the KNOWLEDGE-BASE
+     * rules otherwise) was never called. Now the call is the path, and the
+     * response carries a source chip so nobody is told a rule-matcher is a
+     * neural net. When the network or server is down the chat says so.
+     */
+    const local = inputMessage.trim();
+    fetch(`${API_BASE_URL}/chatbot/message`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: local,
+        userContext: {
+          signedIn: Boolean(user || seller || isAuthenticated),
+          role: seller ? 'seller' : isAuthenticated ? 'customer' : 'guest',
+        },
+      }),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        const botMessage = {
+          id: Date.now(),
+          text:
+            d?.data?.message ||
+            (d?.message
+              ? String(d.message)
+              : 'I could not reach the assistant right now — try the Help centre, or email support.'),
+          sender: 'bot',
+          timestamp: new Date(),
+          source: d?.data?.source || 'offline',
+        };
+        setMessages((prev) => [...prev, botMessage]);
+      })
+      .catch(() => {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: Date.now(),
+            text: 'The assistant is offline (network). Please try once more — or reach us from the Contact page.',
+            sender: 'bot',
+            timestamp: new Date(),
+            source: 'offline',
+          },
+        ]);
+      });
   };
 
   const handleKeyPress = (e) => {
@@ -193,6 +208,15 @@ const AIChatbot = () => {
                   }}
                 >
                   {message.text}
+                  {message.sender === 'bot' && message.source && (
+                    <div style={{ marginTop: 6, fontSize: 10, opacity: 0.65, letterSpacing: 0.3 }}>
+                      {message.source === 'openai'
+                        ? 'AI assistant'
+                        : message.source === 'knowledge-base'
+                          ? 'Help-centre assistant'
+                          : 'offline'}
+                    </div>
+                  )}
                 </div>
               </div>
             ))}

@@ -571,6 +571,44 @@ router.get('/filters', async (req, res) => {
   }
 });
 
+/*
+ * GET /api/products/suggestions?q=
+ * Real typeahead instead of SearchBar's old client-side mock (${query}
+ * sunglasses / men / women strings that were no one's data). Titles from the
+ * live catalogue, bounded and regex-escaped; the response is exactly what the
+ * dropdown needs and nothing else — no prices, no sellers, no internals.
+ * Mounted deliberately BEFORE the /:id capture routes.
+ */
+router.get('/suggestions', async (req, res) => {
+  const q = String(req.query.q || '')
+    .trim()
+    .slice(0, 40);
+  if (q.length < 2) return res.json({ success: true, suggestions: [] });
+  const safe = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const rows = await Product.find({
+    isActive: true,
+    $or: [
+      { title: { $regex: safe, $options: 'i' } },
+      { brand: { $regex: safe, $options: 'i' } },
+      { category: { $regex: safe, $options: 'i' } },
+    ],
+  })
+    .select('title brand category')
+    .limit(8)
+    .lean()
+    .catch(() => []);
+  const seen = new Set();
+  const suggestions = [];
+  for (const r of rows) {
+    const text = String(r.title || '').trim();
+    if (!text || seen.has(text.toLowerCase())) continue;
+    seen.add(text.toLowerCase());
+    suggestions.push({ text, category: r.category || r.brand || '' });
+    if (suggestions.length >= 7) break;
+  }
+  res.json({ success: true, suggestions });
+});
+
 router.get('/:id/related', async (req, res) => {
   try {
     const product = await Product.findById(req.params.id).catch(() => null);
@@ -640,7 +678,27 @@ router.get('/:id', async (req, res) => {
     product.viewCount += 1;
     await product.save();
 
-    res.json({ success: true, product, availability });
+    /*
+     * CPEDR discount honesty: when anything is discounted, the law of the
+     * land (from 1 Jan 2027) is to show the LOWEST price charged for this
+     * product in the previous 30 days next to the sale price. Rows accumulate
+     * from the product model's own hooks; before its first logged change the
+     * honest answer is null and the badge silently stays out rather than
+     * inventing a number.
+     */
+    let lowestPrice30d = null;
+    if (Number(product.discountedPrice) > 0 && Number(product.price) > 0) {
+      try {
+        const { default: PriceHistory } = await import('../models/PriceHistory.js');
+        const past = await PriceHistory.lowestFor(product._id, 30);
+        const shown = Number(product.discountedPrice);
+        lowestPrice30d = past == null ? shown : Math.min(past, shown);
+      } catch {
+        lowestPrice30d = null;
+      }
+    }
+
+    res.json({ success: true, product, availability, lowestPrice30d });
   } catch (error) {
     console.error('Get product error:', error);
     res.status(500).json({ success: false, message: 'Server error.', error: error.message });

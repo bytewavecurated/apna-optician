@@ -369,25 +369,31 @@ const OrderDetail = () => {
                           ? ` - ${[it.variant.color, it.variant.size].filter(Boolean).join(', ')}`
                           : ''}
                       </div>
-                      {it.lensConfig && (
-                        <div
-                          style={{
-                            fontSize: 12.5,
-                            color: 'var(--text-secondary)',
-                            marginTop: 4,
-                            background: 'var(--bg-subtle)',
-                            borderRadius: 6,
-                            padding: '6px 8px',
-                          }}
-                        >
-                          <strong style={{ fontWeight: 700 }}>Lens:</strong>{' '}
-                          {[it.lensConfig.lensType, it.lensConfig.lensPackage, it.lensConfig.coating]
-                            .filter(Boolean)
-                            .join(' / ') || 'custom'}
-                          {it.lensConfig.power?.sphereRight ? ` - OD ${it.lensConfig.power.sphereRight}` : ''}
-                          {it.lensConfig.power?.sphereLeft ? ` / OS ${it.lensConfig.power.sphereLeft}` : ''}
-                        </div>
-                      )}
+                      {(it.lens || it.lensConfig) &&
+                        (() => {
+                          const L = it.lens || it.lensConfig;
+                          const od = L.spheres?.right || L.power?.sphereRight || L.sphereRight || '';
+                          const os = L.spheres?.left || L.power?.sphereLeft || L.sphereLeft || '';
+                          return (
+                            <div
+                              style={{
+                                fontSize: 12.5,
+                                color: 'var(--text-secondary)',
+                                marginTop: 4,
+                                background: 'var(--bg-subtle)',
+                                borderRadius: 6,
+                                padding: '6px 8px',
+                              }}
+                            >
+                              <strong style={{ fontWeight: 700 }}>Lens:</strong>{' '}
+                              {[L.lensType, L.lensPackage, L.coating].filter(Boolean).join(' / ') || 'custom'}
+                              {od ? ` - OD ${od}` : ''}
+                              {os ? ` / OS ${os}` : ''}
+                              {/* The money the snapshot priced — visible on the document the customer keeps */}
+                              {Number(L.unitPrice) > 0 ? ` · +₹${L.unitPrice}/unit` : ''}
+                            </div>
+                          );
+                        })()}
                     </div>
                     <div style={{ fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap' }}>
                       ₹{money((it.price || 0) * (it.quantity || 1))}

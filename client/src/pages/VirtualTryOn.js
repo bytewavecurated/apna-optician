@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { FiCamera, FiDownload, FiRefreshCw, FiX, FiCheck } from 'react-icons/fi';
-import { products } from '../services/api';
+import { products as productApi, API_BASE_URL } from '../services/api';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import toast from 'react-hot-toast';
@@ -14,9 +14,17 @@ const VirtualTryOn = () => {
   const [loading, setLoading] = useState(true);
   const [capturedImage, setCapturedImage] = useState(null);
   const [savedPhotos, setSavedPhotos] = useState([]);
+  /* GO-LIVE brief §2: this page is a canvas-overlay fit PREVIEW, never a real
+     AR try-on. Until an actual provider is wired (/api/config/features says so),
+     the page says exactly that instead of simulating a promise silently. */
+  const [tryOnLive, setTryOnLive] = useState(null);
   const [currentAngle, setCurrentAngle] = useState('front'); // front, left, right
 
   useEffect(() => {
+    fetch(`${API_BASE_URL}/config/features`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setTryOnLive(Boolean(d?.features?.virtualTryOn)))
+      .catch(() => setTryOnLive(false));
     fetchProducts();
     return () => {
       stopCamera();
@@ -25,7 +33,7 @@ const VirtualTryOn = () => {
 
   const fetchProducts = async () => {
     try {
-      const response = await products.getAll({ limit: 20 });
+      const response = await productApi.getAll({ limit: 20 });
       setProducts(response.data.products || []);
     } catch (error) {
       console.error('Error fetching products:', error);
@@ -135,6 +143,37 @@ const VirtualTryOn = () => {
     setCurrentAngle(angle);
     toast.success(`Switched to ${angle} view`);
   };
+
+  /*
+   * Hide-it honesty (GO-LIVE brief §2): with no real try-on provider wired,
+   * the canvas below draws a fixed overlay at a guessed position - a fit
+   * PREVIEW, not AR. Production shows that plainly instead of the studio;
+   * nowhere does the page claim a capability the server says is absent.
+   */
+  if (tryOnLive === false && process.env.NODE_ENV === 'production') {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+        <Header />
+        <main
+          className="container"
+          style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '64px 20px' }}
+        >
+          <div className="card" style={{ maxWidth: 560, padding: '44px 40px', textAlign: 'center' }}>
+            <div style={{ fontSize: 34, marginBottom: 10 }}>🪞</div>
+            <h1 style={{ fontSize: 22, fontWeight: 800, margin: '0 0 10px' }}>Virtual try-on is coming soon</h1>
+            <p style={{ color: 'var(--text-secondary)', fontSize: 14.5, lineHeight: 1.6, margin: '0 0 22px' }}>
+              We won&apos;t show you a pretend AR fitting. A true virtual try-on is being built; until it ships, use our
+              frame previews and the 7-day no-questions return window to find your fit.
+            </p>
+            <a href="/products" className="btn btn-primary">
+              Browse frames
+            </a>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>

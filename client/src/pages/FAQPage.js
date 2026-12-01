@@ -23,7 +23,7 @@ const faqData = {
     },
     {
       q: 'How can I contact customer support?',
-      a: 'You can reach us via phone at 1800-123-4567 (Mon-Sat, 9am-9pm), email at support@optikart.com, or through the chat widget on our website. We also have a help center with detailed articles.',
+      a: 'You can reach us via phone at 1800-123-4567 (Mon-Sat, 9am-9pm), email at support@optikart.in, or through the chat widget on our website. We also have a help center with detailed articles.',
     },
     {
       q: 'Do you ship internationally?',

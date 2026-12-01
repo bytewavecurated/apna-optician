@@ -79,7 +79,7 @@ each.
    they exist, but a WAF still stops the 30k-sweeps class.
 
 5. **Backup pipeline before data exists.** (rec #3)
-   - `server/scripts/backup.sh` + `backup-mongo.sh` on a cron; restore drill
+   - `scripts/backup-mongo.sh` (the CI-proven dump script; `server/scripts/backup.sh` does not and never did exist) on a cron; restore drill
      quarterly; CI's restore-drill job proves the tool itself on every push —
      your offsite copy is your job. Encrypted at rest (versioned bucket with
      block-public-access, or `age`-encrypted blobs), access restricted to the

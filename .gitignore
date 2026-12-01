@@ -70,3 +70,9 @@ server/invoices-private/
 
 # generated platform paperwork (tax PDFs) - runtime data, never committed
 server/generated/
+
+# Deploy-time artifacts and one-off debug tooling (GO-LIVE brief §1: never ship these)
+server/build/
+server/.mongo-start.mjs
+ssrf_probe.mjs
+dbg_run.cjs

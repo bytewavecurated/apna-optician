@@ -209,7 +209,7 @@ const Press = () => {
                 <FiMail style={{ color: 'var(--primary)' }} />
                 <div>
                   <p style={{ fontSize: '12px', color: 'var(--text-light)' }}>Email</p>
-                  <p style={{ fontSize: '14px', fontWeight: 500 }}>press@optikart.com</p>
+                  <p style={{ fontSize: '14px', fontWeight: 500 }}>press@optikart.in</p>
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

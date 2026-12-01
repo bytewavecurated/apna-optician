@@ -90,7 +90,7 @@ const sections = [
     content:
       'If you have any questions, concerns, or requests regarding your personal data or this Privacy Policy, please contact our Data Protection Officer:',
     items: [
-      'Email: privacy@optikart.com',
+      'Email: privacy@optikart.in',
       'Phone: 1800-123-4567 (Mon-Sat, 9am-9pm)',
       'Address: Data Protection Officer, OptiKart Technologies Pvt. Ltd., 4th Floor, Prestige Tower, Indiranagar, Bangalore - 560038',
       'We will respond to all privacy-related requests within 30 days of receipt.',

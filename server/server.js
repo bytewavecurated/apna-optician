@@ -48,6 +48,7 @@ import shiprocketRoutes from './routes/shiprocket.js';
 import saleEventRoutes from './routes/saleEvent.js';
 import bannerRoutes from './routes/banners.js';
 import invoiceRoutes from './routes/invoice.js';
+import metaRoutes from './routes/meta.js';
 import executiveRoutes from './routes/executive.js';
 import manufacturerRoutes from './routes/manufacturer.js';
 import manufacturersPublicRoutes from './routes/manufacturers.js';
@@ -76,6 +77,7 @@ import staffRoutes from './routes/staff.js';
 import { sweepExpiredOffers } from './services/orderProximity.js';
 import { sweepExpiredPriceChanges } from './services/priceChangeAcceptance.js';
 import { sweepExpiredPartnerOffers } from './services/partnerDispatch.js';
+import { sweepExpiredUnpaidOrders } from './services/unpaidOrderExpiry.js';
 import siteContentRoutes from './routes/siteContent.js';
 import sellerStockRoutes from './routes/sellerStock.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
@@ -147,7 +149,23 @@ app.use(
  */
 const JSON_BODY_LIMIT = process.env.JSON_BODY_LIMIT || '1mb';
 
-app.use(express.json({ limit: JSON_BODY_LIMIT }));
+/*
+ * The verify hook keeps the EXACT request bytes for signature checks.
+ * Without it, routes under this parser only ever see the re-serializable
+ * object, and an HMAC recomputed over "JSON.stringify(req.body)" verifies
+ * nothing: Razorpay signs the bytes it sent, not our re-encoding of them.
+ * (Payment/webhook and faceDetection-style signatures are the consumers;
+ *  express.raw at route level can no longer help once json() has read the
+ *  stream - which is how a previously "fixed" webhook stayed broken.)
+ */
+app.use(
+  express.json({
+    limit: JSON_BODY_LIMIT,
+    verify: (req, res, buf) => {
+      req.rawBody = buf;
+    },
+  })
+);
 app.use(express.urlencoded({ extended: true, limit: JSON_BODY_LIMIT }));
 
 /*
@@ -338,6 +356,7 @@ app.use('/api/delivery-route', deliveryRouteRoutes);
 app.use('/api/customer-returns', customerReturnsRoutes);
 app.use('/api/commission', commissionRoutes);
 app.use('/api/site-content', siteContentRoutes);
+app.use(metaRoutes); // public sitemap.xml + honest feature flags
 app.use('/api/staff', staffRoutes);
 app.use('/api/seller-stock', sellerStockRoutes);
 
@@ -813,6 +832,25 @@ const startServer = async () => {
         }
       }, 60 * 1000);
       partnerSweep.unref();
+
+      /*
+       * Unpaid online orders give back stock and coupons (services/
+       * unpaidOrderExpiry.js). Five minutes is plenty responsive against a
+       * 45-minute window; the sweep is guarded per document so a payment that
+       * lands during the sweep still settles.
+       */
+      const unpaidSweep = setInterval(
+        async () => {
+          try {
+            const r = await sweepExpiredUnpaidOrders({ io: app.get('io') });
+            if (r.released.length) console.log(`Unpaid-order sweep released ${r.released.length} order(s)`);
+          } catch (e) {
+            console.error('Unpaid-order sweep failed:', e.message);
+          }
+        },
+        5 * 60 * 1000
+      );
+      unpaidSweep.unref();
     });
   } catch (err) {
     console.error('❌ Startup error:', err.message);

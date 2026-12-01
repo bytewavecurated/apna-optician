@@ -6,3 +6,4 @@ npm-debug.log
 *.log
 dbg_run.cjs
 __tests__
+fixtures

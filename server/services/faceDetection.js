@@ -1,4 +1,5 @@
 import '../config/loadEnv.js'; // env loading belongs to one place, and it honours ENV_FILE
+import { isProduction } from '../config/authMode.js';
 import axios from 'axios';
 
 /*
@@ -312,6 +313,23 @@ const analyzeAzureFaceData = (face) => {
  * Simulate face detection (fallback when no API is configured)
  */
 const simulateFaceDetection = () => {
+  /*
+   * GO-LIVE brief §2, applied: "Random results when no provider is set up" is
+   * acceptable development convenience and unacceptable PRODUCTION behaviour —
+   * a storefront telling a real customer their face is 'heart' from a RNG is
+   * selling fiction. Out of production the simulation stays (it is how the
+   * feature is UI-testable without an AWS account), labelled as it always was;
+   * in production this is a refusal with an operator-actionable reason, and the
+   * storefront hides the feature because /api/config/features says so.
+   */
+  if (isProduction()) {
+    return {
+      success: false,
+      refusal: 'provider_not_configured',
+      message:
+        'Face-shape analysis needs a configured provider (FACE_DETECTION_SERVICE + credentials). A random guess is not offered to customers.',
+    };
+  }
   const shapes = ['oval', 'round', 'square', 'heart', 'oblong'];
   const randomShape = shapes[Math.floor(Math.random() * shapes.length)];
 

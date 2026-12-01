@@ -38,6 +38,21 @@ router.post('/detect', optionalAuth, paidAiLimiter, upload.single('image'), asyn
     // Detect face shape
     const result = await detectFaceShape(req.file.buffer);
 
+    /*
+     * A refusal is an ANSWER, but not a 200-shaped one: the service declines in
+     * production when no provider is configured (or the configured provider
+     * failed), and answering that with `success: true` and an empty shape is
+     * how a customer-facing page ends up rendering "your face: —". 503, named
+     * reason, the UI hides the feature on the flags endpoint instead.
+     */
+    if (!result || result.success === false) {
+      return res.status(503).json({
+        success: false,
+        refusal: result?.refusal || 'provider_unavailable',
+        message: result?.message || 'Face analysis is unavailable right now.',
+      });
+    }
+
     // Get frame recommendations
     const recommendations = getFrameRecommendations(result.faceShape);
 

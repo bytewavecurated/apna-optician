@@ -83,10 +83,19 @@ export const createDeliveryPayout = async (partner, amount, deliveryId) => {
      */
     let payoutId = null;
     let payFailed = null;
-    if (process.env.RAZORPAY2_KEY_ID && process.env.RAZORPAY2_KEY_SECRET) {
+    /*
+     * One credential name wins: RAZORPAYX_* is the product's own spelling (and
+     * what .env.example documents); RAZORPAY2_* stays as the legacy fallback so
+     * an operator's older file keeps working. The old split — payouts reading
+     * RAZORPAY2 while razorpay.js's payout docs name RAZORPAYX — meant a box
+     * could configure one and silently move money with neither.
+     */
+    const payoutKey = process.env.RAZORPAYX_KEY_ID || process.env.RAZORPAY2_KEY_ID;
+    const payoutSecret = process.env.RAZORPAYX_KEY_SECRET || process.env.RAZORPAY2_KEY_SECRET;
+    if (payoutKey && payoutSecret) {
       const rz2 = new Razorpay({
-        key_id: process.env.RAZORPAY2_KEY_ID,
-        key_secret: process.env.RAZORPAY2_KEY_SECRET,
+        key_id: payoutKey,
+        key_secret: payoutSecret,
       });
       const payout = await rz2.payouts.create({
         account_number: partner.bankDetails?.accountNumber,

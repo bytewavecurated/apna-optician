@@ -1,6 +1,32 @@
 import mongoose from 'mongoose';
 import { mintCode, orderCode } from '../services/entityIds.js';
 
+/*
+ * Lens snapshot: an OPTIONAL subdocument. `default: undefined` is load-bearing:
+ * a first draft inlined the nested paths with kind:null, which made mongoose
+ * stamp an invalid enum onto EVERY plain order line and the harness caught it
+ * in seconds, which is precisely why the harness exists.
+ */
+const orderLensSchema = new mongoose.Schema(
+  {
+    kind: { type: String, enum: ['spectacle', 'contact-lens'] },
+    powerType: { type: String },
+    withPower: { type: Boolean },
+    lensType: { type: String },
+    lensPackage: { type: String },
+    coating: { type: String },
+    spheres: { left: String, right: String },
+    cyls: { left: String, right: String },
+    axes: { left: String, right: String },
+    adds: { left: String, right: String },
+    power: { type: mongoose.Schema.Types.Mixed, default: null },
+    lensesPerBox: { type: Number },
+    prescriptionMethod: { type: String },
+    unitPrice: { type: Number, default: 0 },
+  },
+  { _id: false }
+);
+
 const orderItemSchema = new mongoose.Schema({
   product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
   variant: {
@@ -13,6 +39,19 @@ const orderItemSchema = new mongoose.Schema({
   },
   quantity: { type: Number, required: true, min: 1, max: 10 },
   price: { type: Number, required: true },
+  /*
+   * Lens snapshot (GO-LIVE brief §1): what the seller must actually grind.
+   *
+   * The order row used to carry lensType inside `variant` and lensPreference
+   * at the top — enough to name the promise, not enough to FULFIL it: power,
+   * package, coating and the per-eye values that decide everything lived only
+   * in the buyer's cart line (which empties at checkout) and in the gateway
+   * bill (which is arithmetic with no optics). A lost cart meant a lost
+   * prescription attached to a paid order — which is why this is a copy ON the
+   * order: immutable fulfilment data, priced at order time by
+   * services/lensPricing.js (never a live reference into mutable data).
+   */
+  lens: { type: orderLensSchema, default: undefined },
 });
 
 const shippingAddressSchema = new mongoose.Schema({
@@ -102,6 +141,12 @@ const orderSchema = new mongoose.Schema(
       default: 'pending',
     },
     paymentId: { type: String },
+    /* Razorpay's order id for this checkout — set by /payment/create-order the
+       moment the gateway order exists. The webhook only carries the gateway's
+       own ids back, so this binding is how "captured" finds which of our
+       documents to settle without the browser ever coming home. */
+    gatewayOrderId: { type: String, index: true },
+    refundNote: { type: String },
     orderStatus: {
       type: String,
       enum: [

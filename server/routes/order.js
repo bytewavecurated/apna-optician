@@ -12,12 +12,34 @@ import Cart from '../models/Cart.js';
 import Coupon from '../models/Coupon.js';
 import { verifyToken } from '../middleware/auth.js';
 import { deductStockForOrder, restoreStockForOrder, matchVariant } from '../services/stockMovement.js';
+import { lensSnapshot, lensUnitPrice } from '../services/lensPricing.js';
 import { assertPrescriptionVerified } from '../services/prescriptionGate.js';
 import { startRouting } from '../services/orderProximity.js';
 import { orderValidation } from '../middleware/validate.js';
 import { sendOrderConfirmation, sendOrderStatusNotification } from '../services/email.js';
 
 const router = express.Router();
+
+/**
+ * Match a posted order line to the cart line's lens configuration.
+ * Product id first; when the buyer posted a variant, a cart line whose
+ * variant colour/size agrees wins. Same products with two configs (rare,
+ * legitimate) can only be disambiguated by that variant. Multiple rows with
+ * identical key: the FIRST configured line — matching what the cart UI priced.
+ */
+function lensFor(cartDoc, item) {
+  if (!cartDoc || !Array.isArray(cartDoc.items)) return null;
+  const pid = String(item.product || '');
+  const candidates = cartDoc.items.filter((l) => String(l.product || '') === pid && l.lensConfig);
+  if (!candidates.length) return null;
+  const want = item.variant || {};
+  const exact = candidates.find(
+    (l) =>
+      (!want.color || String(l.variant?.color || '') === String(want.color)) &&
+      (!want.size || String(l.variant?.size || '') === String(want.size))
+  );
+  return lensSnapshot((exact || candidates[0]).lensConfig);
+}
 
 // Rs. 59 per product line on platform-run deliveries.
 const SELF_DELIVERY_FEE_PER_ITEM = 59;
@@ -49,6 +71,13 @@ router.post('/', verifyToken, orderValidation, async (req, res) => {
     const linesMeta = [];
     const sellerItems = {};
 
+    /*
+     * The buyer's cart lines are read BEFORE pricing so a configured lens is
+     * part of the order itself: snapshot (what the seller must grind) and
+     * unit price (what it costs) are server-decided, from services/lensPricing.
+     */
+    const cartDoc = await Cart.findOne({ user: userId }).catch(() => null);
+
     for (const item of items) {
       const product = await Product.findById(item.product);
       if (!product) {
@@ -75,7 +104,16 @@ router.post('/', verifyToken, orderValidation, async (req, res) => {
       }
 
       const variantPrice = chosenVariant ? chosenVariant.discountedPrice || chosenVariant.price : null;
-      const price = variantPrice || product.discountedPrice || product.price;
+      const framePrice = variantPrice || product.discountedPrice || product.price;
+      /*
+       * Lens on the line: the customer's configured upgrade is COPIED onto the
+       * order (immutable, survives the cart's emptying) and its server-priced
+       * unit cost is ADDED to the line. Before this, the order priced as a
+       * plain frame and lost the power data with the emptied cart — a paid
+       * progressive order that the fulfilment document described as a frame.
+       */
+      const lens = lensFor(cartDoc, item);
+      const price = framePrice + (lens ? Number(lens.unitPrice) || 0 : 0);
       const itemTotal = price * item.quantity;
       subtotal += itemTotal;
       linesMeta.push({ category: product.category, brand: product.brand, amount: itemTotal });
@@ -89,6 +127,7 @@ router.post('/', verifyToken, orderValidation, async (req, res) => {
         variant: item.variant || {},
         quantity: item.quantity,
         price,
+        ...(lens ? { lens } : {}),
       });
     }
 
@@ -464,7 +503,14 @@ router.post('/quote', async (req, res) => {
       const available = chosenVariant ? Number(chosenVariant.stock) || 0 : Number(product.stock) || 0;
 
       lines.push({
-        price: Number(effective) || 0,
+        /*
+         * The same lens maths the order route charges with, applied to the
+         * display bill too (config comes from the client, the NUMBER is always
+         * services/lensPricing's). A quote that omits the lens upgrade shows a
+         * total lower than the one actually created - the exact quote/charge
+         * divergence this file's history keeps eradicating.
+         */
+        price: (Number(effective) || 0) + (entry.lens ? lensUnitPrice(entry.lens) : 0),
         quantity: wanted,
         // The label the price panel can show next to a line, and the grouping
         // key so the quote splits the basket the way the order will.
@@ -629,6 +675,15 @@ router.put('/:id/cancel', verifyToken, async (req, res) => {
 
     // Return the goods to the exact colour/size they came from.
     await restoreStockForOrder(order, req.app.get('io'), { reason: 'cancellation' });
+    // And the voucher back to the customer who is no longer using it: a canceled
+    // order must not keep a once-per-customer coupon spent (same hostage the
+    // unpaid-expiry sweep releases). No-op when no coupon was attached.
+    try {
+      const { releaseCouponsForOrders } = await import('../services/unpaidOrderExpiry.js');
+      await releaseCouponsForOrders([order]);
+    } catch (cpErr) {
+      console.error('Coupon release on cancel failed:', cpErr.message);
+    }
 
     try {
       const withBuyer = await Order.findById(order._id).populate('user', 'email name');

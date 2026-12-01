@@ -30,13 +30,31 @@ const NOT_CONFIGURED = {
   error: 'Razorpay API keys are not configured. Card payment is unavailable; cash on delivery is unaffected.',
 };
 
-export const createOrder = async (amount, currency = 'INR', receipt) => {
+/**
+ * Which secret signs WEBHOOK deliveries (separate dashboard field) vs which
+ * signs CHECKOUT callbacks (verifyOrder above uses RAZORPAY_KEY_SECRET by
+ * Razorpay's own design):
+ *
+ *   RAZORPAY_WEBHOOK_SECRET wins when set; otherwise fall back to the key
+ *   secret, which is what the dashboard was configured with historically — the
+ *   GO-LIVE brief's "add a new webhook secret variable" in one honest step:
+ *   set the dedicated variable, rotate nothing else, code already prefers it.
+ */
+export const webhookSecret = () => process.env.RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_KEY_SECRET;
+
+export const createOrder = async (amount, currency = 'INR', receipt, notes = null) => {
   try {
     const options = {
       amount: amount * 100,
       currency,
       receipt: receipt || `receipt_${Date.now()}`,
       payment_capture: 1,
+      /* Gateway notes ride through to the webhook entity, so Razorpay's own
+         callback can name the orders it paid for even before our stored
+         binding replicates. Values are plain strings: gateway-safe. */
+      ...(notes && typeof notes === 'object'
+        ? { notes: Object.fromEntries(Object.entries(notes).map(([k, v]) => [k, String(v).slice(0, 120)])) }
+        : {}),
     };
 
     const rzp = razorpay();

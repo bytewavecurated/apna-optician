@@ -510,6 +510,39 @@ installCodes(productSchema, 'product', 'Product');
 // only remove demo data - a live row leaves the database only through services/accountDelete.js (admin click +
 // open-business guard). Owner rule 2026-11: real data is never collateral damage.
 productSchema.add({ dataOrigin: { type: String, enum: ['demo', 'live'], default: 'live', index: true } });
+
+/*
+ * Price history ledger (models/PriceHistory.js): record the effective sticker
+ * whenever it CHANGES, so the CPEDR "lowest price in the last 30 days" promise
+ * the storefront makes is backed by an actual log from day one. Captured on
+ * save; bulk updateMany paths are rare by comparison and the e2e watches for
+ * drift. Same-value churn (a seller saving an untouched form) is deduped
+ * against the newest row rather than appended.
+ */
+productSchema.pre('save', function preCapturePrice(next) {
+  // isNew documents record in the post hook unconditionally; existing rows
+  // only when a PRICE field is dirty. (getChanges() returns the UPDATE
+  // document - {$set:{discountedPrice}} - so a top-level key probe there always
+  // reads "unchanged"; isModified is the path-aware primitive. Caught by the
+  // ledger probe, not by trust.)
+  this.__priceUnchanged = !this.isNew && !this.isModified('price') && !this.isModified('discountedPrice');
+  next();
+});
+productSchema.post('save', async function recordPriceHistory(doc) {
+  try {
+    if (doc.__priceUnchanged === true) return;
+    const { default: PriceHistory } = await import('./PriceHistory.js');
+    const price = Number(doc.discountedPrice || 0) > 0 ? Number(doc.discountedPrice) : Number(doc.price) || 0;
+    if (!price) return;
+    const last = await PriceHistory.findOne({ product: doc._id }).sort({ at: -1 }).lean();
+    if (last && Number(last.price) === price) return;
+    await PriceHistory.create({ product: doc._id, price, via: 'save' });
+  } catch (phErr) {
+    /* history is an ANNEX; it must never be able to fail a product write */
+    console.error(JSON.stringify({ event: 'price_history_failed', message: String(phErr.message).slice(0, 140) }));
+  }
+});
+
 const Product = mongoose.model('Product', productSchema);
 
 export default Product;

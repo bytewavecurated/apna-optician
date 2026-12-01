@@ -45,7 +45,7 @@ const ReportInfringement = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    window.location.href = `mailto:ip@optikart.com?subject=IP Infringement Report - ${formData.type}&body=Name: ${formData.name}%0AEmail: ${formData.email}%0AType: ${formData.type}%0ADescription: ${formData.description}%0AURLs: ${formData.urls}`;
+    window.location.href = `mailto:ip@optikart.in?subject=IP Infringement Report - ${formData.type}&body=Name: ${formData.name}%0AEmail: ${formData.email}%0AType: ${formData.type}%0ADescription: ${formData.description}%0AURLs: ${formData.urls}`;
   };
 
   return (
@@ -88,7 +88,7 @@ const ReportInfringement = () => {
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <FiMail size={14} style={{ color: 'var(--primary)' }} /> ip@optikart.com
+                    <FiMail size={14} style={{ color: 'var(--primary)' }} /> ip@optikart.in
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <FiFileText size={14} style={{ color: 'var(--primary)' }} /> Include supporting documents for faster

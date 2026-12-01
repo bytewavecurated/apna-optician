@@ -266,6 +266,25 @@ const SellerOrders = () => {
                               {variant && (
                                 <span style={{ color: 'var(--text-secondary)', fontSize: 12.5 }}> — {variant}</span>
                               )}
+                              {/* FULFILMENT INSTRUCTION: the order's own lens snapshot. */}
+                              {item.lens && (
+                                <span
+                                  style={{
+                                    display: 'block',
+                                    color: 'var(--text-secondary)',
+                                    fontSize: 12,
+                                    marginTop: 3,
+                                  }}
+                                >
+                                  <strong>Lens: </strong>
+                                  {[item.lens.lensType, item.lens.lensPackage, item.lens.coating]
+                                    .filter(Boolean)
+                                    .join(' / ') || 'as configured'}
+                                  {item.lens.spheres?.right ? ` · OD ${item.lens.spheres.right}` : ''}
+                                  {item.lens.spheres?.left ? ` OS ${item.lens.spheres.left}` : ''}
+                                  {Number(item.lens.unitPrice) > 0 ? ` (+₹${item.lens.unitPrice}/unit)` : ''}
+                                </span>
+                              )}
                             </span>
                             <span style={{ color: 'var(--text-light)' }}>×{item.quantity}</span>
                             <span style={{ fontWeight: 500, minWidth: 78, textAlign: 'right' }}>

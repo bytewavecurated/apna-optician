@@ -35,6 +35,12 @@ const REPORT = () =>
     `harness environment: storage=${HERMETIC.env.STORAGE_BACKEND} | ${HERMETIC.stripped.length} provider credentials stripped from child processes`
   );
 
+/* VERIFY_ONLY=<substring> runs only matching groups (both lists): the suites
+   and their server lifecycle stay managed by THIS file, so debugging one group
+   never needs a hand-booted server that outlives its shell. */
+const ONLY = (process.env.VERIFY_ONLY || '').toLowerCase();
+const keep = (label) => !ONLY || label.toLowerCase().includes(ONLY);
+
 const SUITES = [
   ['session lifetime', 'scripts/session_e2e.mjs'],
   ['prescription and stock safety', 'scripts/safety_e2e.mjs'],
@@ -79,11 +85,13 @@ const SUITES = [
   ['festive offer scopes + voucher scope parity', 'scripts/offers_scopes_e2e.mjs'],
   ['attack suite: auth, object-access, uploads, mongo, money, sockets', 'scripts/security_attacks_e2e.mjs'],
   ['invoicing: mint, invariants, access walls, settlement, rules', 'scripts/invoicing_e2e.mjs'],
+  ['go-live brief: money binding, expiry release, lens orders, honesty, discovery', 'scripts/golive_brief_e2e.mjs'],
   ['staging boot refusals (production-mode, stub env, zero secrets)', 'scripts/staging_boot_guard.mjs'],
 ];
 
 // Static checks: no server needed, but they gate the same push.
 const AUDITS = [
+  ['go-live brief structural audit', 'scripts/audit/golive_brief.mjs'],
   ['mutating-route authorization audit', 'scripts/audit/mutation_authz.mjs'],
   /*
    * Registration note for whoever reads a "19 groups" number somewhere in the
@@ -474,11 +482,11 @@ console.log('healthy');
 /* ------------------------------------------------------------------- results */
 const results = [];
 let totalSkipped = 0;
-for (const [label, script] of AUDITS) {
+for (const [label, script] of AUDITS.filter((x) => keep(x[0]))) {
   const r = await run('node', [script]);
   results.push({ label, ok: r.code === 0, tail: r.tail, failures: r.failures, totals: r.totals });
 }
-for (const [label, script] of SUITES) {
+for (const [label, script] of SUITES.filter((x) => keep(x[0]))) {
   const r = await run('node', [script, BASE]);
   results.push({ label, ok: r.code === 0, tail: r.tail, failures: r.failures, totals: r.totals });
 }

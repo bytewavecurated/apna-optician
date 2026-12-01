@@ -177,20 +177,27 @@ export default function SearchBar({ placeholder = 'Search for eyewear, brands an
     setLoading(true);
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
+    /*
+     * Suggestions come from the live catalogue (/api/products/suggestions),
+     * replacing the old mock array of "${query} sunglasses/men/women" strings:
+     * they were not searchable data, and every suggested tap on a short query
+     * returned "no products found" - the dropdown promised what the store did
+     * not have. The shape ({ text, category }) is kept identical so every
+     * render path below is untouched; failure (offline, slow) simply shows no
+     * dropdown rather than fabricated rows.
+     */
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     debounceRef.current = setTimeout(() => {
-      const mockSuggestions = [
-        { text: `${query} sunglasses`, category: 'Sunglasses' },
-        { text: `${query} eyeglasses`, category: 'Eyeglasses' },
-        { text: `${query} men`, category: 'Men' },
-        { text: `${query} women`, category: 'Women' },
-        { text: `${query} blue cut`, category: 'Lenses' },
-      ].filter((s) => s.text.toLowerCase().includes(query.toLowerCase()));
-      setSuggestions(mockSuggestions);
-      setLoading(false);
-    }, 300);
+      fetch(`${API_BASE_URL}/products/suggestions?q=${encodeURIComponent(query)}`, { signal: controller?.signal })
+        .then((r) => (r.ok ? r.json() : { suggestions: [] }))
+        .then((d) => setSuggestions(Array.isArray(d.suggestions) ? d.suggestions.slice(0, 7) : []))
+        .catch(() => setSuggestions([]))
+        .finally(() => setLoading(false));
+    }, 250);
 
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
+      if (controller) controller.abort();
     };
   }, [query]);
 

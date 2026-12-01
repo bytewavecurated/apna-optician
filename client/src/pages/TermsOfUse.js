@@ -100,7 +100,7 @@ const TermsOfUse = () => {
                 <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.7 }}>
                   If you have any questions about these Terms of Use, please contact us at:
                   <br />
-                  <strong>Email:</strong> legal@optikart.com
+                  <strong>Email:</strong> legal@optikart.in
                   <br />
                   <strong>Phone:</strong> 1800-123-4567
                   <br />

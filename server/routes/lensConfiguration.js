@@ -52,9 +52,32 @@ router.post('/', verifyToken, upload.single('prescription'), async (req, res) =>
 
     // Handle prescription file upload
     if (req.file) {
-      // In production, upload to Cloudinary/S3
-      // For now, store as base64
-      configData.prescriptionFile = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+      /*
+       * GO-LIVE brief §2: this route used to write the prescription itself
+       * (base64) INTO the MongoDB document. Prescriptions are PHI: they belong
+       * in the configured PHI storage (Cloudinary private delivery, or the
+       * local-disk store outside production) with a reference in the record —
+       * a dump of the database must never contain a patient document, and
+       * Mongo's 16MB document ceiling made large scans corrupt the row anyway.
+       * saveUpload applies exactly the rules every other upload surface uses,
+       * production 410-refusal included.
+       */
+      try {
+        const { saveUpload } = await import('../services/storage.js');
+        const ref = await saveUpload({
+          buffer: req.file.buffer,
+          originalname: req.file.originalname,
+          mimeType: req.file.mimetype,
+          folder: 'prescriptions',
+        });
+        configData.prescriptionFile = ref.url || String(ref);
+      } catch (stErr) {
+        return res.status(503).json({
+          success: false,
+          message: 'The prescription could not be stored securely; nothing was saved. Try again or use manual entry.',
+          error: String(stErr.message).slice(0, 160),
+        });
+      }
     }
 
     const lensConfig = await LensConfiguration.create(configData);
@@ -141,7 +164,22 @@ router.put('/:id', verifyToken, upload.single('prescription'), async (req, res) 
 
     // Handle prescription file upload
     if (req.file) {
-      lensConfig.prescriptionFile = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+      try {
+        const { saveUpload } = await import('../services/storage.js');
+        lensConfig.prescriptionFile = (
+          await saveUpload({
+            buffer: req.file.buffer,
+            originalname: req.file.originalname,
+            mimeType: req.file.mimetype,
+            folder: 'prescriptions',
+          })
+        ).url;
+      } catch (stErr) {
+        return res.status(503).json({
+          success: false,
+          message: 'The replacement prescription could not be stored; the configuration keeps its previous file.',
+        });
+      }
       lensConfig.prescriptionVerified = false; // Reset verification
     }
 

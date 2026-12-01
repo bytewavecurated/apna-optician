@@ -225,7 +225,7 @@ const EPRCompliance = () => {
                   For any questions regarding our EPR compliance, recycling programs, or environmental initiatives,
                   please contact:
                   <br />
-                  <strong>Email:</strong> sustainability@optikart.com
+                  <strong>Email:</strong> sustainability@optikart.in
                   <br />
                   <strong>Phone:</strong> +91 80-4567-8901
                   <br />

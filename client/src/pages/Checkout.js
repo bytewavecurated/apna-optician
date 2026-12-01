@@ -138,6 +138,10 @@ const Checkout = () => {
       .map((item) => ({
         product: item.product?._id || item.product,
         quantity: item.quantity,
+        // the cart's configured lens travels as CONFIG only; /orders/quote
+        // re-prices it with the server's own lens table (never this object's
+        // any price field), and POST /orders snapshots from the cart anyway
+        ...(item.lensConfig ? { lens: item.lensConfig } : {}),
       }))
       .filter((l) => l.product && l.quantity > 0);
     if (!lines.length) {
