@@ -1,10 +1,23 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap');
+/*
+ * Type stack, one decision with three roles:
+ *   Sora  - display: geometric, slightly wide; headings read crafted, not stock
+ *   Inter - body: invisible on purpose; UI copy must not compete with frames
+ *   IBM Plex Mono - NUMBERS: prices, order ids, and prescription values. An
+ *     optics store's most honest typography is theRx slip; mono digits are
+ *     the material that carries it. (Loaded with display=swap; the fallback
+ *     stacks keep everything legible offline/in-country on slow 3G.)
+ */
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
 
 :root {
-  /* Brand: one accent, used sparingly. */
-  --brand: #2874f0;
-  --brand-dark: #1b5fc4;
-  --brand-tint: #eef4fe;
+  /*
+   * Brand: deep lens-teal. An eyewear clinic's world is ground glass and
+   * instrument calm, not marketplace blue; one accent, used sparingly.
+   */
+  --brand: #0f5e53;
+  --brand-dark: #0a4a41;
+  --brand-tint: #e8f2f0;
+  --brand-glow: rgba(15, 94, 83, 0.16);
 
   /* Keep the old names as aliases so existing markup keeps working. */
   --primary: var(--brand);
@@ -25,15 +38,15 @@
 
   /* Neutrals: a calm grey ramp instead of competing surfaces. */
   --bg-page: #f7f8fa;
-  --bg-primary: #f7f8fa;
+  --bg-primary: #f6f8f8;
   --bg-secondary: #ffffff;
   --bg-white: #ffffff;
   --bg-elevated: #ffffff;
   --bg-dark: #101114;
   --bg-subtle: #f1f3f6;
 
-  --text-primary: #14161a;
-  --text-secondary: #5c6470;
+  --text-primary: #0d1413;
+  --text-secondary: #57606b;
   --text-light: #8a929e;
   --text-white: #ffffff;
   --text-muted: #8a929e;
@@ -43,10 +56,10 @@
   --border-strong: #d2d7de;
 
   /* Flat, low-contrast elevation - no gradients, no heavy drop shadows. */
-  --shadow-sm: 0 1px 2px rgba(16, 17, 20, 0.05);
-  --shadow: 0 1px 3px rgba(16, 17, 20, 0.07), 0 1px 2px rgba(16, 17, 20, 0.04);
-  --shadow-lg: 0 8px 24px rgba(16, 17, 20, 0.08);
-  --shadow-focus: 0 0 0 3px rgba(40, 116, 240, 0.18);
+  --shadow-sm: 0 1px 2px rgba(13, 20, 19, 0.05);
+  --shadow: 0 2px 6px rgba(13, 20, 19, 0.06), 0 1px 2px rgba(13, 20, 19, 0.04);
+  --shadow-lg: 0 18px 40px -12px rgba(13, 20, 19, 0.18), 0 4px 12px rgba(13, 20, 19, 0.05);
+  --shadow-focus: 0 0 0 3px var(--brand-glow);
 
   /* Full radius scale, so a component asks for a step instead of inventing a
      number: 4/6/8/12px had all been used for the same "slightly rounded box". */
@@ -59,13 +72,14 @@
      the search field and the logo. */
   --header-height: 68px;
   --header-pad-block: 12px;
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
 
-  --font-body: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-heading: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-heading: 'Sora', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
 * {
@@ -83,19 +97,37 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-heading);
   font-weight: 700;
-  line-height: 1.3;
+  letter-spacing: -0.022em;
+  line-height: 1.22;
   color: var(--text-primary);
 }
 
-h1 { font-size: 2.5rem; }
-h2 { font-size: 2rem; }
-h3 { font-size: 1.75rem; }
-h4 { font-size: 1.5rem; }
-h5 { font-size: 1.25rem; }
-h6 { font-size: 1rem; }
+h1 {
+  font-size: 2.5rem;
+}
+h2 {
+  font-size: 2rem;
+}
+h3 {
+  font-size: 1.75rem;
+}
+h4 {
+  font-size: 1.5rem;
+}
+h5 {
+  font-size: 1.25rem;
+}
+h6 {
+  font-size: 1rem;
+}
 
 .container {
   max-width: 1400px;
@@ -125,9 +157,9 @@ h6 { font-size: 1rem; }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 20px;
+  padding: 11px 22px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 999px;
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 600;
@@ -245,7 +277,9 @@ h6 { font-size: 1rem; }
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .error-text {
@@ -289,7 +323,12 @@ a.is-linked,
 /* ------------------------------------------------------------------
    Headings: tighter, quieter scale in the spirit of product surfaces.
    ------------------------------------------------------------------ */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   letter-spacing: -0.018em;
   font-weight: 700;
   color: var(--text-primary);
@@ -337,7 +376,10 @@ h1, h2, h3, h4, h5, h6 {
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
-  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .chip:hover {
@@ -375,12 +417,26 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Badges: soft tinted pills rather than solid saturated blocks. */
-.badge-soft-success { background: var(--success-light); color: var(--success); }
-.badge-soft-warning { background: #fdf3e3; color: var(--warning); }
-.badge-soft-danger  { background: var(--danger-light); color: var(--danger); }
-.badge-soft-neutral { background: var(--bg-subtle); color: var(--text-secondary); }
+.badge-soft-success {
+  background: var(--success-light);
+  color: var(--success);
+}
+.badge-soft-warning {
+  background: #fdf3e3;
+  color: var(--warning);
+}
+.badge-soft-danger {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+.badge-soft-neutral {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
 
-.badge-success, .badge-warning, .badge-danger {
+.badge-success,
+.badge-warning,
+.badge-danger {
   border-radius: 999px;
   padding: 4px 10px;
 }
@@ -403,7 +459,9 @@ h1, h2, h3, h4, h5, h6 {
   border-bottom: 1px solid var(--border-light);
 }
 
-.list-clean > li:last-child { border-bottom: 0; }
+.list-clean > li:last-child {
+  border-bottom: 0;
+}
 
 .list-clean > li::before {
   content: '';
@@ -439,9 +497,14 @@ h1, h2, h3, h4, h5, h6 {
   padding-bottom: 4px;
 }
 
-.rail::-webkit-scrollbar { display: none; }
+.rail::-webkit-scrollbar {
+  display: none;
+}
 
-.rail > * { scroll-snap-align: start; flex: 0 0 auto; }
+.rail > * {
+  scroll-snap-align: start;
+  flex: 0 0 auto;
+}
 
 /* Tables: one light rule per row, no heavy header borders. */
 .table-clean {
@@ -468,21 +531,29 @@ h1, h2, h3, h4, h5, h6 {
   vertical-align: top;
 }
 
-.table-clean tbody tr:last-child td { border-bottom: 0; }
+.table-clean tbody tr:last-child td {
+  border-bottom: 0;
+}
 
 @media (max-width: 768px) {
-  h1 { font-size: 2rem; }
-  h2 { font-size: 1.75rem; }
-  h3 { font-size: 1.5rem; }
+  h1 {
+    font-size: 2rem;
+  }
+  h2 {
+    font-size: 1.75rem;
+  }
+  h3 {
+    font-size: 1.5rem;
+  }
 
   .container {
     padding: 0 16px;
   }
 
-  .section-title { font-size: 19px; }
+  .section-title {
+    font-size: 19px;
+  }
 }
-
-
 
 /* ── modern entrance motion (owner pass, 2026-11) ─────────────────────────
  * One keyframe, class-driven, zero JS: sections/cards glide up 14px and
@@ -491,27 +562,296 @@ h1, h2, h3, h4, h5, h6 {
  * feature, not a style tile, and framer components elsewhere already follow
  * the same rule via MotionConfig. */
 @keyframes riseIn {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
-.rise, .rise-1, .rise-2, .rise-3, .rise-4, .rise-5 {
+.rise,
+.rise-1,
+.rise-2,
+.rise-3,
+.rise-4,
+.rise-5 {
   animation: riseIn 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
-.rise-1 { animation-delay: 0.04s; }
-.rise-2 { animation-delay: 0.10s; }
-.rise-3 { animation-delay: 0.16s; }
-.rise-4 { animation-delay: 0.22s; }
-.rise-5 { animation-delay: 0.28s; }
-@media (prefers-reduced-motion: reduce) {
-  .rise, .rise-1, .rise-2, .rise-3, .rise-4, .rise-5 { animation: none; }
+.rise-1 {
+  animation-delay: 0.04s;
 }
-.card-flat { transition: box-shadow 0.22s ease, border-color 0.22s ease, transform 0.22s ease; }
-.card-flat:hover { box-shadow: var(--shadow-md, 0 10px 30px rgba(16, 24, 40, 0.08)); }
-a { text-underline-offset: 3px; }
-details.acc { background: var(--bg-white); border: 1px solid var(--border); border-radius: 14px; margin: 10px 0; overflow: hidden; }
-details.acc > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; font-weight: 700; font-size: 14.5px; }
-details.acc > summary::-webkit-details-marker { display: none; }
-details.acc > summary::after { content: '＋'; color: var(--text-light); font-weight: 800; transition: transform 0.25s ease; }
-details.acc[open] > summary::after { transform: rotate(45deg); }
-details.acc[open] > summary { border-bottom: 1px solid var(--border-light); }
-details.acc .acc-body { padding: 14px 18px 16px; color: var(--text-secondary); font-size: 13.8px; line-height: 1.7; }
+.rise-2 {
+  animation-delay: 0.1s;
+}
+.rise-3 {
+  animation-delay: 0.16s;
+}
+.rise-4 {
+  animation-delay: 0.22s;
+}
+.rise-5 {
+  animation-delay: 0.28s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .rise-1,
+  .rise-2,
+  .rise-3,
+  .rise-4,
+  .rise-5 {
+    animation: none;
+  }
+}
+.card-flat {
+  transition:
+    box-shadow 0.22s ease,
+    border-color 0.22s ease,
+    transform 0.22s ease;
+}
+.card-flat:hover {
+  box-shadow: var(--shadow-md, 0 10px 30px rgba(16, 24, 40, 0.08));
+}
+a {
+  text-underline-offset: 3px;
+}
+details.acc {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin: 10px 0;
+  overflow: hidden;
+}
+details.acc > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 18px;
+  font-weight: 700;
+  font-size: 14.5px;
+}
+details.acc > summary::-webkit-details-marker {
+  display: none;
+}
+details.acc > summary::after {
+  content: '＋';
+  color: var(--text-light);
+  font-weight: 800;
+  transition: transform 0.25s ease;
+}
+details.acc[open] > summary::after {
+  transform: rotate(45deg);
+}
+details.acc[open] > summary {
+  border-bottom: 1px solid var(--border-light);
+}
+details.acc .acc-body {
+  padding: 14px 18px 16px;
+  color: var(--text-secondary);
+  font-size: 13.8px;
+  line-height: 1.7;
+}
+
+/* =============================================================================
+ * Premium layer (sellbird-calibrated, optics-vernacular).
+ * Everything below is additive: old selectors keep working; these give the
+ * store its craft signature - hairline-bordered cards, pill geometry, mono
+ * numerals, and the Rx-slip card that says "prescriptions are serious paper".
+ * ============================================================================= */
+
+/* Hairline definition: premium UIs are built from 1px lines, not 3D boxes. */
+.card {
+  border: 1px solid var(--border-light);
+  transition:
+    box-shadow 0.22s ease,
+    transform 0.22s ease,
+    border-color 0.22s ease;
+}
+.card:hover {
+  border-color: var(--border);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Inputs join the pill language at the focus ring, not at the corner. */
+.input,
+select,
+textarea {
+  border-radius: var(--radius);
+}
+.input:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-glow);
+}
+
+/* Numerals and identifiers - the store's instrument voice. */
+.mono,
+.price-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Eyebrow: small caps instrument label above a section title. */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+.eyebrow::before {
+  content: '';
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+/* The signature: the prescription slip. Paper-white, monospaced values,
+   corner-cut aesthetic of real optical paperwork. */
+.rx-slip {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 22px 24px;
+}
+.rx-slip::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 22px 22px 0;
+  border-color: transparent var(--bg-page) transparent;
+  border-top-right-radius: var(--radius-lg);
+}
+.rx-slip table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.rx-slip td {
+  padding: 7px 2px;
+  border-bottom: 1px dashed var(--border-light);
+  color: var(--text-primary);
+}
+.rx-slip tr:last-child td {
+  border-bottom: none;
+}
+.rx-slip .rx-label {
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 10.5px;
+}
+
+/* Process band: the shop's real sequence, numbered because it IS numbered. */
+.band {
+  background: #0c1413;
+  color: #e8efee;
+  border-radius: var(--radius-xl);
+  padding: 44px 40px;
+}
+.band .step-no {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #7fd6c8;
+  letter-spacing: 0.18em;
+}
+.band h4 {
+  color: #fff;
+  margin: 10px 0 6px;
+  font-size: 16px;
+}
+.band p {
+  color: #9fb2ae;
+  font-size: 13.5px;
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* Header: a dark-ink glass bar the page scrolls under, not a billboard. */
+.site-header {
+  background: rgba(12, 20, 19, 0.82) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Global interaction floor: visible keyboard focus, calm motion, tidy ink. */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--brand-tint);
+  color: var(--brand-dark);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition:
+      transform 0.16s ease,
+      box-shadow 0.16s ease,
+      background 0.16s ease;
+  }
+  .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px -6px rgba(15, 94, 83, 0.35);
+  }
+  .btn:active {
+    transform: translateY(0);
+  }
+}
+
+/* Home hero grid */
+.home-hero {
+  padding-top: 30px;
+}
+.home-hero-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr;
+  gap: 48px;
+  align-items: center;
+  padding: 26px 0 34px;
+}
+.home-hero-title {
+  font-size: clamp(30px, 4.6vw, 52px);
+  line-height: 1.08;
+  margin: 14px 0 16px;
+  text-wrap: balance;
+}
+.home-hero-title em {
+  font-style: normal;
+  color: var(--brand);
+}
+.home-hero-sub {
+  max-width: 52ch;
+  color: var(--text-secondary);
+  font-size: 15.5px;
+  line-height: 1.65;
+  margin: 0 0 24px;
+}
+@media (max-width: 900px) {
+  .home-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}

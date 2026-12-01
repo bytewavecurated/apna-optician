@@ -247,6 +247,75 @@ const Home = () => {
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg-primary)' }}>
       <Header />
       <main style={{ flex: 1 }}>
+        {/*
+         * Hero as thesis, in the store's own vernacular: the big claim is
+         * precision, and the object beside it is the prescription slip itself -
+         * specimen values, honest label, zero stock-photo theatre.
+         */}
+        <section className="container home-hero" aria-label="What OptiKart does">
+          <div className="home-hero-grid">
+            <div className="rise">
+              <span className="eyebrow">Rx-verified · partner optical labs</span>
+              <h1 className="home-hero-title">
+                Every pair, ground to <em>your</em> numbers.
+              </h1>
+              <p className="home-hero-sub">
+                Choose any frame. Enter your prescription once. Verified partner labs cut, test and check the lenses
+                against those exact values before dispatch — and the order keeps every number, from quote to invoice.
+              </p>
+              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 4 }}>
+                <Link to="/products" className="btn btn-primary">
+                  Browse frames
+                </Link>
+                <a href="#how-it-works" className="btn btn-outline">
+                  How a pair gets made
+                </a>
+              </div>
+            </div>
+            <aside className="rx-slip rise rise-2" aria-label="Sample prescription slip">
+              <div
+                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}
+              >
+                <strong style={{ fontFamily: 'var(--font-heading)', fontSize: 15 }}>Prescription record</strong>
+                <span className="rx-label">Specimen</span>
+              </div>
+              <table>
+                <tbody>
+                  <tr>
+                    <td className="rx-label">OD&nbsp;/&nbsp;Right</td>
+                    <td style={{ textAlign: 'right' }}>−3.25&nbsp;&nbsp;−1.00 × 175</td>
+                  </tr>
+                  <tr>
+                    <td className="rx-label">OS&nbsp;/&nbsp;Left</td>
+                    <td style={{ textAlign: 'right' }}>−2.75&nbsp;&nbsp;−0.75 × 190</td>
+                  </tr>
+                  <tr>
+                    <td className="rx-label">Add&nbsp;/&nbsp;Near</td>
+                    <td style={{ textAlign: 'right' }}>+1.50 &nbsp; both</td>
+                  </tr>
+                  <tr>
+                    <td className="rx-label">Lens</td>
+                    <td style={{ textAlign: 'right' }}>Progressive · 1.67 · Blue-cut</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div
+                style={{
+                  marginTop: 14,
+                  paddingTop: 12,
+                  borderTop: '1px dashed var(--border)',
+                  fontSize: 12,
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.55,
+                }}
+              >
+                These numbers travel with the order — to the lab, onto the packing note, into your invoice. Never
+                republished.
+              </div>
+            </aside>
+          </div>
+        </section>
+
         <HeroCarousel />
 
         {/* Trust strip */}
@@ -265,6 +334,45 @@ const Home = () => {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+
+        {/*
+         * The make-of-eyewear sequence, numbered because it genuinely runs in
+         * this order (frame -> lens spec -> Rx verification -> dispatch).
+         */}
+        <div className="container" style={{ maxWidth: 1400, marginTop: 36 }} id="how-it-works">
+          <div className="band">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 28 }}>
+              {[
+                {
+                  n: '01',
+                  t: 'Pick the frame',
+                  d: 'Frames from verified brands and shops; availability and colour stock are real, checked at placement.',
+                },
+                {
+                  n: '02',
+                  t: 'Add your lenses',
+                  d: 'Single vision to progressive, blue-cut to photochromic, priced on screen by the same table the lab works from.',
+                },
+                {
+                  n: '03',
+                  t: 'We verify the Rx',
+                  d: 'Prescription orders wait for a checked prescription record before any seller accepts the grinding job.',
+                },
+                {
+                  n: '04',
+                  t: 'Ground, checked, delivered',
+                  d: 'The shop grinds to your values, the parcel ships with live tracking, and 7 days of no-drama returns apply.',
+                },
+              ].map((r) => (
+                <div key={r.n}>
+                  <div className="step-no">{r.n}</div>
+                  <h4>{r.t}</h4>
+                  <p>{r.d}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 

@@ -156,7 +156,7 @@ const Header = () => {
   const displayName = user?.name || seller?.storeName || seller?.businessName || 'Account';
 
   return (
-    <header style={{ background: 'var(--bg-dark)', position: 'sticky', top: 0, zIndex: 50 }}>
+    <header className="site-header" style={{ background: 'var(--bg-dark)', position: 'sticky', top: 0, zIndex: 50 }}>
       <div
         className="container header-row"
         style={{

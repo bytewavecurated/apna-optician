@@ -296,10 +296,14 @@ export default function ProductCard({ product }) {
         </div>
 
         <div style={styles.priceWrap}>
-          <span style={styles.price}>₹{selling.toLocaleString()}</span>
+          <span className="price-mono" style={styles.price}>
+            ₹{selling.toLocaleString()}
+          </span>
           {discount > 0 && (
             <>
-              <span style={styles.originalPrice}>₹{list.toLocaleString()}</span>
+              <span className="price-mono" style={styles.originalPrice}>
+                ₹{list.toLocaleString()}
+              </span>
               <span style={styles.discount}>{discount}% off</span>
             </>
           )}
