@@ -38,6 +38,7 @@ import { products } from '../services/api';
 import { useUserBehavior } from '../contexts/UserBehaviorContext';
 import api from '../services/api';
 import { listOf } from '../services/apiResponse.js';
+import useSeo from '../utils/seo';
 
 const ITEMS_PER_PAGE = 8;
 
@@ -155,6 +156,11 @@ const chipLink = {
 const gridStyle = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '20px' };
 
 const Home = () => {
+  useSeo({
+    title: 'OptiKart - prescription eyewear, ground to your numbers',
+    description:
+      'Frames from verified brands and shops with lenses priced and ground to your exact prescription - single vision to progressive, blue-cut to photochromic. Live tracking, 7-day returns.',
+  });
   const content = useHomeContent();
   const [trending, setTrending] = useState([]);
   const [newArrivals, setNewArrivals] = useState([]);

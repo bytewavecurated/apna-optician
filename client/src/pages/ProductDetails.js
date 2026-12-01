@@ -33,11 +33,23 @@ import ProductCard from '../components/ProductCard';
 import toast from 'react-hot-toast';
 import { oneOf, listOf } from '../services/apiResponse.js';
 import CardImage from '../components/CardImage.jsx';
+import useSeo from '../utils/seo';
 
 const ProductDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
+
+  useSeo({
+    title: product ? `${product.title}${product.brand ? ' - ' + product.brand : ''}` : 'Loading frame…',
+    description: product
+      ? String(
+          product.description ||
+            `${product.brand || 'OptiKart'} ${product.category || 'eyewear'} - available from verified sellers with prescription lens options.`
+        ).slice(0, 158)
+      : undefined,
+    image: product?.images?.[0] || undefined,
+  });
   const [availability, setAvailability] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [otherBrandProducts, setOtherBrandProducts] = useState([]);

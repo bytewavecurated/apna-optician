@@ -7,8 +7,16 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import toast from 'react-hot-toast';
 import { oneOf } from '../services/apiResponse.js';
+import useSeo from '../utils/seo';
 
 const BlogPost = () => {
+  useSeo({
+    title: post ? post.title || post.heading : 'Eye care journal',
+    description: String(
+      post?.excerpt || post?.content || 'Practical eye-care reading from the OptiKart journal.'
+    ).slice(0, 158),
+    image: post?.image || post?.coverImage || undefined,
+  });
   const { slug } = useParams();
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);

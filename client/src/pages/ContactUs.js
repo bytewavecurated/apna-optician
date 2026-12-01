@@ -4,8 +4,14 @@ import { help } from '../services/api';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import toast from 'react-hot-toast';
+import useSeo from '../utils/seo';
 
 const ContactUs = () => {
+  useSeo({
+    title: 'Contact & support',
+    description:
+      'Reach OptiKart support: order help, prescriptions, returns and business inquiries - with the hours that actually answer.',
+  });
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
   const [loading, setLoading] = useState(false);
 

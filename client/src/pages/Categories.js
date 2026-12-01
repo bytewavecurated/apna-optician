@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { FiArrowRight } from 'react-icons/fi';
+import useSeo from '../utils/seo';
 
 const ALL_CATEGORIES = [
   {
@@ -167,6 +168,11 @@ const styles = {
 };
 
 export default function Categories() {
+  useSeo({
+    title: 'Shop by category',
+    description:
+      'Eyeglasses, sunglasses, contact lenses and eye care - every OptiKart collection, built the way people actually shop.',
+  });
   return (
     <div style={styles.container}>
       <Header />

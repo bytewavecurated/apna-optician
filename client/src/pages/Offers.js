@@ -4,6 +4,7 @@ import { FiCalendar, FiChevronRight, FiPercent, FiTag } from 'react-icons/fi';
 import { coupons as couponsApi, saleEvents } from '../services/api';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import useSeo from '../utils/seo';
 
 const catHref = (c) => (c === 'all' ? '/offers' : `/category/${c}`);
 
@@ -20,6 +21,11 @@ const catHref = (c) => (c === 'all' ? '/offers' : `/category/${c}`);
  * and this page all land on the same truth the pricing engine used.
  */
 export default function Offers() {
+  useSeo({
+    title: 'Live offers & sale events',
+    description:
+      'Discounts that name their own terms: eligible lines, real lowest-30-day prices and coupons that state their scope.',
+  });
   const [events, setEvents] = useState(null);
   const [vouchers, setVouchers] = useState(null);
   const [error, setError] = useState('');
