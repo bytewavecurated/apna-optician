@@ -54,7 +54,7 @@ if (!process.env.MONGODB_URI) {
  * real SMTP credentials - which would silently satisfy the "missing SMTP"
  * blocker and turn the refusal drill into a false pass.
  */
-const EMPTY_ENV = path.join(os.tmpdir(), `optikart-guard-empty-${process.pid}.env`);
+const EMPTY_ENV = path.join(os.tmpdir(), `apna-guard-empty-${process.pid}.env`);
 fs.writeFileSync(EMPTY_ENV, '\n');
 
 const STRONG_SECRET = 'guard-only-deterministic-secret-0123456789abcdef-xyz'; // shape-valid, owns nothing
@@ -252,7 +252,7 @@ if (!dockerAvailable) {
       c.stderr.on('data', (d) => (o += d));
       c.on('exit', (code) => res({ code, o }));
     });
-  const NO_JWT_ENV = path.join(os.tmpdir(), `optikart-guard-nojwt-${process.pid}.env`);
+  const NO_JWT_ENV = path.join(os.tmpdir(), `apna-guard-nojwt-${process.pid}.env`);
   fs.writeFileSync(NO_JWT_ENV, 'CLIENT_PORT=8080\n');
   const stagingCopy = path.join(ROOT, '.env.staging');
   const stagingCopyCreated = !fs.existsSync(stagingCopy);

@@ -53,7 +53,7 @@ TRUST_PROXY_HOPS=1                       # [T] must match real topology; wrong =
 JSON_BODY_LIMIT=1mb                      # [T] request body cap
 REDIS_URL=                               # [O] only if limiter store = Redis; otherwise memory (documented)
 DOTENV_KEY=                              # [T] if the env file is encrypted at rest
-ENV_FILE=/etc/optikart/staging.env       # or none — systemd/Compose env_file both acceptable
+ENV_FILE=/etc/apnaoptician/staging.env       # or none — systemd/Compose env_file both acceptable
 ```
 
 ### 2 Accounts / bootstrap / session policy
@@ -103,8 +103,8 @@ SHIPROCKET_WEBHOOK_SECRET=opaque-token-set-in-shiprocket-dashboard   # [B once w
 ```
 STORAGE_BACKEND=cloudinary     # [B-equivalent] 'local' in production → prescription PDFs answer 410 and boot logs phi_storage_warning (by design; CI proves it)
 CLOUDINARY_URL=cloudinary://API_KEY:API_SECRET@CLOUD_NAME   # [B for PHI] staging = separate cloud (sub-account) if possible
-CLOUDINARY_FOLDER=optikart-staging
-INVOICE_STORE_DIR=/srv/optikart/generated   # [T] if PDFs live off image; default module-anchored ./server/generated/invoices
+CLOUDINARY_FOLDER=apnaoptician-staging
+INVOICE_STORE_DIR=/srv/apnaoptician/generated   # [T] if PDFs live off image; default module-anchored ./server/generated/invoices
 ALLOW_LOCAL_STORED_UPLOADS=false            # [T] production posture; true only with deliberate local-storage exceptions
 ```
 
@@ -219,7 +219,7 @@ steps become production go-live)
 
 ### 4.2 JWT_SECRET rotation (scheduled sign-out window)
 
-- [ ] Generate: `openssl rand -base64 48` → into vault entry `optikart/staging/jwt_secret` v2.
+- [ ] Generate: `openssl rand -base64 48` → into vault entry `apnaoptician/staging/jwt_secret` v2.
 - [ ] Update env, restart: **all sessions die** (expected and correct),
       pending reset OTP digests die with them (peppered) — users sign in again.
 - [ ] After rotation: verify login, invoice download, webhook signature path.

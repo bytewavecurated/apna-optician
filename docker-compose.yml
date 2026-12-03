@@ -1,5 +1,5 @@
 # =============================================================================
-# OptikArt - production bring-up: client (nginx) + api (node) + mongodb.
+# Apna Optician - production bring-up: client (nginx) + api (node) + mongodb.
 #
 #   cp server/.env.example .env   # edit it - it documents every variable
 #   docker compose up -d --build

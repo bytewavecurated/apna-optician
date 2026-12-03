@@ -102,12 +102,12 @@ async function bootProduction({ dbUri, env, tag }) {
       JWT_SECRET: 'pilot-drill-strong-signing-secret-not-a-real-one-9f4c21',
       SMTP_HOST: '127.0.0.1',
       SMTP_PORT: '1', // nothing listens; production mail MUST fail like any real misdelivery
-      SMTP_USER: 'pilot@optikart.test',
+      SMTP_USER: 'pilot@apnaoptician.test',
       SMTP_PASS: 'x',
       FRONTEND_URL: `http://127.0.0.1:${port}`,
       STORAGE_BACKEND: 'local',
       ALLOW_LOCAL_STORED_UPLOADS: 'true', // the air-gapped acknowledgement path, rehearsed as documented
-      ADMIN_EMAIL: 'pilot@optikart.test',
+      ADMIN_EMAIL: 'pilot@apnaoptician.test',
       AUTH_OTP_BYPASS: 'true', // must be IGNORED in production - the drill proves that with a real login
       ...env,
     },
@@ -155,7 +155,7 @@ async function main() {
       dbUri,
       tag: 'bootstrap',
       env: {
-        BOOTSTRAP_ADMIN_EMAIL: 'pilot.admin@optikart.test',
+        BOOTSTRAP_ADMIN_EMAIL: 'pilot.admin@apnaoptician.test',
         BOOTSTRAP_ADMIN_PASSWORD: 'P1lot-Adm1n-Str0ng!pass',
         BOOTSTRAP_ADMIN_NAME: 'Pilot Administrator',
       },
@@ -229,7 +229,7 @@ async function main() {
         await fetch(`${base}/api/admin/auth/login`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: 'pilot.admin@optikart.test', password: 'P1lot-Adm1n-Str0ng!pass' }),
+          body: JSON.stringify({ email: 'pilot.admin@apnaoptician.test', password: 'P1lot-Adm1n-Str0ng!pass' }),
         })
       )
         .json()

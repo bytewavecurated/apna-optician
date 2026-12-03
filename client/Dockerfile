@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# OptikArt client: the React (CRA + react-app-rewired) bundle built once, served
+# Apna Optician client: the React (CRA + react-app-rewired) bundle built once, served
 # by nginx, which also reverse-proxies /api, /uploads and /socket.io to the API
 # container so the browser stays single-origin by default.
 #

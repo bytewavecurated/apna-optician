@@ -151,7 +151,7 @@ export const sendOTP = async (email, otp, type = 'login') => {
     to: email,
     subject: subjectMap[type] || 'Your OTP',
     html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+      <div style="font-family: 'Gotham', 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
         <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0;">Eyewear Platform</h1>
         </div>
@@ -239,7 +239,7 @@ const chargeLines = (order) => {
 export const sendGuardianConsentNotice = async (user) => {
   const g = user.guardianConsent || {};
   if (!g.email) return { sent: false, reason: 'no-guardian-email' };
-  const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#1c2b29">
+  const html = `<div style="font-family:'Gotham','Inter',Arial,sans-serif;max-width:560px;margin:0 auto;color:#1c2b29">
     <h2 style="color:#0f5e53">A guardian consent was recorded on Apna Optician</h2>
     <p>Hello ${String(g.name || '').replace(/[<>]/g, '') || 'there'},</p>
     <p>A parent/guardian consent record naming you was created for the Apna Optician account <b>${user.email}</b>.</p>
@@ -260,7 +260,7 @@ export const sendOrderConfirmation = async (email, order) => {
     to: email,
     subject: `Order Confirmation - ${order.orderNumber}`,
     html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+      <div style="font-family: 'Gotham', 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
         <div style="background: #1d4ed8; padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0;">Order Confirmed!</h1>
         </div>
@@ -304,7 +304,7 @@ export const sendPickupAlert = async (email, pickupDetails) => {
     to: email,
     subject: 'New Pickup Scheduled',
     html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+      <div style="font-family: 'Gotham', 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
         <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0;">Pickup Alert</h1>
         </div>
@@ -335,7 +335,7 @@ export const sendPasswordReset = async (email, otp) => {
     to: email,
     subject: 'Password Reset OTP',
     html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+      <div style="font-family: 'Gotham', 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
         <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0;">Password Reset</h1>
         </div>
@@ -365,7 +365,7 @@ export const sendShippingUpdate = async (email, order) => {
     to: email,
     subject: `Shipping Update - Order ${order.orderNumber}`,
     html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+      <div style="font-family: 'Gotham', 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
         <div style="background: linear-gradient(135deg, #007791 0%, #00a8c8 100%); padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0;">Your Order is on its Way!</h1>
         </div>
@@ -399,7 +399,7 @@ export const sendDeliveryConfirmation = async (email, order) => {
     to: email,
     subject: `Order Delivered - ${order.orderNumber}`,
     html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+      <div style="font-family: 'Gotham', 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
         <div style="background: linear-gradient(135deg, #26a541 0%, #4caf50 100%); padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0;">Order Delivered!</h1>
         </div>
@@ -434,7 +434,7 @@ export const sendSellerOrderNotification = async (email, order, seller) => {
     to: email,
     subject: `New Order Received - ${order.orderNumber}`,
     html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+      <div style="font-family: 'Gotham', 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
         <div style="background: linear-gradient(135deg, #C49A6C 0%, #d4af37 100%); padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0;">New Order Alert</h1>
         </div>
@@ -470,7 +470,7 @@ export const sendLowStockAlert = async (email, product, seller) => {
     to: email,
     subject: `Low Stock Alert - ${product.title}`,
     html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+      <div style="font-family: 'Gotham', 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
         <div style="background: linear-gradient(135deg, #ff9f00 0%, #ff6161 100%); padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0;">Low Stock Alert</h1>
         </div>
@@ -506,7 +506,7 @@ export const sendWishlistPriceDropAlert = async (email, product, user, oldPrice,
     to: email,
     subject: `Price Drop Alert - ${product.title}`,
     html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+      <div style="font-family: 'Gotham', 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
         <div style="background: linear-gradient(135deg, #C49A6C 0%, #d4af37 100%); padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0;">Price Drop Alert!</h1>
         </div>
@@ -540,7 +540,7 @@ export const sendReturnConfirmation = async (email, returnRequest) => {
     to: email,
     subject: `Return Request Confirmed - ${returnRequest.returnId}`,
     html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+      <div style="font-family: 'Gotham', 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
         <div style="background: linear-gradient(135deg, #007791 0%, #00a8c8 100%); padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0;">Return Request Confirmed</h1>
         </div>
@@ -758,7 +758,7 @@ export const sendInvoiceMail = async ({ to, subject, introLines = [], pdfBuffer,
       subject,
       attachments: pdfBuffer.length ? [{ filename, content: pdfBuffer, contentType: 'application/pdf' }] : [],
       html: `
-        <div style="font-family: Arial, sans-serif; color:#20242e; max-width:640px; line-height:1.55">
+        <div style="font-family: 'Gotham', 'Inter', Arial, sans-serif; color:#20242e; max-width:640px; line-height:1.55">
           ${introLines.map((l) => `<p style="margin:6px 0">${String(l)}</p>`).join('')}
           <p style="margin:14px 0 4px;color:#5b6272;font-size:12px">
             Your document is attached (PDF, ${Math.ceil((pdfBuffer.length / 1024) * 10) / 10} KB). Keep this copy for your records;

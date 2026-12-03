@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# OptikArt API server.
+# Apna Optician API server.
 #
 # The intended production shape is behind the client container's nginx
 # (client/Dockerfile), which is why docker-compose sets TRUST_PROXY_HOPS=1 -

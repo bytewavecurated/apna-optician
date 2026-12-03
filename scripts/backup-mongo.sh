@@ -12,7 +12,7 @@
 # trusts the archive. (And the CI restore-drill job additionally restores
 # the same archive into a SECOND, brand-new server.)
 # =============================================================================
-# OptikArt MongoDB backup - atomic dump to a timestamped directory, with
+# Apna Optician MongoDB backup - atomic dump to a timestamped directory, with
 # retention and an optional off-host copy.
 #
 # This exists because docker-compose gives mongo a VOLUME (survives redeploys)
@@ -21,13 +21,13 @@
 # that with anything in the image - the data IS the business.
 #
 # Usage (host with the compose stack up):
-#   OPS_BACKUP_DIR=/var/backups/optikart ./scripts/backup-mongo.sh
+#   OPS_BACKUP_DIR=/var/backups/apnaoptician ./scripts/backup-mongo.sh
 # Cron (daily 02:40, keep 14):
-#   40 2 * * * OPS_KEEP_DAYS=14 OPS_BACKUP_DIR=/var/backups/optikart \
-#     /path/to/optikart/scripts/backup-mongo.sh >> /var/log/optikart-backup.log 2>&1
+#   40 2 * * * OPS_KEEP_DAYS=14 OPS_BACKUP_DIR=/var/backups/apnaoptician \
+#     /path/to/apnaoptician/scripts/backup-mongo.sh >> /var/log/apnaoptician-backup.log 2>&1
 #
 # Off-host: set OPS_SYNC_TO to an rsync destination (host:path/dir, shell-
-# quoted) - e.g. `backup@files.example.com:/srv/optikart-backups`. A backup
+# quoted) - e.g. `backup@files.example.com:/srv/apnaoptician-backups`. A backup
 # copied to NOTHING but the same disk is not a backup.
 #
 # Exit codes: 0 saved; 1 configuration missing; 2 dump failed; 3 verification

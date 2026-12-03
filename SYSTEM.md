@@ -1,4 +1,4 @@
-# OptikArt — System
+# Apna Optician — System
 
 One file for the whole box: what the stack is, how money and identity move
 through it, the live route map with the middleware each door actually runs,

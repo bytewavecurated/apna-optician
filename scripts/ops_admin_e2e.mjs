@@ -59,7 +59,7 @@ async function main() {
 
   /* ───────────────────────── staff delete really deletes ─────────────────── */
   {
-    const email = `ops-staff-${uid()}@optikart.test`;
+    const email = `ops-staff-${uid()}@apnaoptician.test`;
     const created = await call('/admin/staff', {
       token: admin,
       body: { email, name: 'Ops Staff', role: 'blog_manager', permissions: ['manage_blogs'] },
@@ -83,7 +83,7 @@ async function main() {
 
   /* ────────────────────────── partner delete exists ──────────────────────── */
   {
-    const email = `ops-partner-${uid()}@optikart.test`;
+    const email = `ops-partner-${uid()}@apnaoptician.test`;
     const c = await call('/delivery-partner/register', {
       token: admin,
       body: {
@@ -117,7 +117,7 @@ async function main() {
   {
     // build a throwaway live seller with an order on a fixture product, so the
     // guard has real business to refuse against; nothing fixture here is harmed.
-    const buyer = `ops-buyer-${uid()}@optikart.test`;
+    const buyer = `ops-buyer-${uid()}@apnaoptician.test`;
     const br = await call('/auth/register', {
       body: {
         name: 'Ops Buyer',
@@ -131,7 +131,7 @@ async function main() {
     if (!btok && br.json?.devCode)
       btok = (await call('/auth/verify-login-otp', { body: { email: buyer, otp: br.json.devCode } })).json?.token;
 
-    const sellerEmail = `ops-shop-${uid()}@optikart.test`;
+    const sellerEmail = `ops-shop-${uid()}@apnaoptician.test`;
     const sr = await call('/seller/register', {
       body: {
         storeName: 'Ops Shop',
@@ -245,7 +245,7 @@ async function main() {
 
   /* ───────────────────── dataOrigin demo vs live ─────────────────────────── */
   {
-    const liveEmail = `ops-live-${uid()}@optikart.test`;
+    const liveEmail = `ops-live-${uid()}@apnaoptician.test`;
     await call('/auth/register', {
       body: {
         name: 'Live One',

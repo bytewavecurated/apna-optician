@@ -381,7 +381,7 @@ app.get('/api/health', async (req, res) => {
     message: 'Eyewear Platform API is running',
     requestId: req.id,
     timestamp: new Date().toISOString(),
-    service: 'optikart-api',
+    service: 'apnaoptician-api',
     environment: process.env.NODE_ENV || 'development',
   });
 });

@@ -9,7 +9,7 @@
  * message, which is the accident this whole script exists to prevent.
  *
  *   node fixtures/apply.mjs                                   # empty DB only
- *   node fixtures/apply.mjs --expect-database=optikart-test
+ *   node fixtures/apply.mjs --expect-database=app-test
  *   node fixtures/apply.mjs --force                           # I mean it
  */
 import mongoose from 'mongoose';

@@ -14,6 +14,25 @@ const BRAND_LOGO_PATH = pathBrand.join(
 const BRAND_LOGO = fsBrand.existsSync(BRAND_LOGO_PATH) ? BRAND_LOGO_PATH : null;
 
 /*
+ * Brand type in the tax paperwork: the supplied Gotham faces ship beside the
+ * logo asset; when present, EVERY string in the document renders in the brand
+ * face (pdfkit embeds the OTF subsets into the file itself - a PDF opened in
+ * ten years shows today's typography). Absent files degrade to pdfkit's
+ * built-in Helvetica rather than failing issuance: paperwork must print.
+ */
+const FONT_DIR = pathBrand.join(pathBrand.dirname(new URL(import.meta.url).pathname), '..', 'assets', 'fonts');
+const resolveFont = (name) => {
+  try {
+    const pth = pathBrand.join(FONT_DIR, name);
+    return fsBrand.existsSync(pth) ? pth : null;
+  } catch {
+    return null;
+  }
+};
+const FONT_BOOK = resolveFont('Gotham-Book.otf');
+const FONT_BOLD = resolveFont('Gotham-Bold.otf');
+
+/*
  * One layout, two documents.
 
  * What this file guarantees, copied from the way the real marketplace
@@ -64,8 +83,15 @@ const contactBits = () => {
 function header(doc, kindLabel, tagline) {
   doc.y = 40;
   doc.rect(36, 36, 360, 3).fill('#5a4bf4');
-  doc.fontSize(17).font('Helvetica-Bold').fillColor(INK).text(legalName(), 36, 48);
-  doc.fontSize(7.5).font('Helvetica').fillColor(MUT);
+  doc
+    .fontSize(17)
+    .font(FONT_BOLD || 'Helvetica-Bold')
+    .fillColor(INK)
+    .text(legalName(), 36, 48);
+  doc
+    .fontSize(7.5)
+    .font(FONT_BOOK || 'Helvetica')
+    .fillColor(MUT);
   const meta = [];
   if (gstin()) meta.push(`GSTIN ${gstin()}`);
   if (platformState()) meta.push(`State: ${platformState()}`);
@@ -74,8 +100,16 @@ function header(doc, kindLabel, tagline) {
   const c = contactBits();
   if (c) meta.push(`Support: ${c}`);
   meta.forEach((l, i) => doc.text(l, 36, 70 + i * 10.5));
-  doc.fontSize(13).font('Helvetica-Bold').fillColor(INK).text(kindLabel, 340, 48, { width: 220, align: 'right' });
-  doc.fontSize(7.5).fillColor(MUT).font('Helvetica').text(tagline, 340, 66, { width: 220, align: 'right' });
+  doc
+    .fontSize(13)
+    .font(FONT_BOLD || 'Helvetica-Bold')
+    .fillColor(INK)
+    .text(kindLabel, 340, 48, { width: 220, align: 'right' });
+  doc
+    .fontSize(7.5)
+    .fillColor(MUT)
+    .font(FONT_BOOK || 'Helvetica')
+    .text(tagline, 340, 66, { width: 220, align: 'right' });
   /*
    * The brand mark rides the footer margin of the FIRST page (drawn after the
    * header block so layout math stays untouched); absence of the asset must
@@ -103,12 +137,12 @@ function kvGrid(doc, pairs) {
     doc
       .fontSize(6.5)
       .fillColor(MUT)
-      .font('Helvetica')
+      .font(FONT_BOOK || 'Helvetica')
       .text(String(k).toUpperCase(), x, y, { width: cw - 4 });
     doc
       .fontSize(9)
       .fillColor(INK)
-      .font('Helvetica-Bold')
+      .font(FONT_BOLD || 'Helvetica-Bold')
       .text(String(v ?? '-'), x, y + 8, { width: cw - 4 });
   });
   doc.y = top + Math.ceil(pairs.length / 4) * 22 + 4;
@@ -121,7 +155,11 @@ function parties(doc, blocks) {
   let maxBottom = top;
   blocks.forEach((b, i) => {
     const x = 36 + i * (cw + 16);
-    doc.fontSize(7).font('Helvetica-Bold').fillColor(MUT).text(b.title.toUpperCase(), x, top, { width: cw });
+    doc
+      .fontSize(7)
+      .font(FONT_BOLD || 'Helvetica-Bold')
+      .fillColor(MUT)
+      .text(b.title.toUpperCase(), x, top, { width: cw });
     let yy = top + 11;
     b.lines.filter(Boolean).forEach((l, n) => {
       doc
@@ -198,10 +236,18 @@ function summaryBlock(doc, rows, taxRows, bigRow) {
   });
   let ty = top + rows.length * 13.5 + 10;
   if (taxRows) {
-    doc.fontSize(8).font('Helvetica-Bold').fillColor(INK).text('GST ALREADY INCLUDED / BILLED (break-up)', 36, ty);
+    doc
+      .fontSize(8)
+      .font(FONT_BOLD || 'Helvetica-Bold')
+      .fillColor(INK)
+      .text('GST ALREADY INCLUDED / BILLED (break-up)', 36, ty);
     ty += 12;
     taxRows.forEach(([k, v]) => {
-      doc.fontSize(8).font('Helvetica').fillColor(INK).text(k, 42, ty);
+      doc
+        .fontSize(8)
+        .font(FONT_BOOK || 'Helvetica')
+        .fillColor(INK)
+        .text(k, 42, ty);
       doc.text(v, 36 + width * 0.62, ty, { width: width * 0.36, align: 'right' });
       ty += 10.5;
     });
@@ -209,7 +255,7 @@ function summaryBlock(doc, rows, taxRows, bigRow) {
   if (bigRow) {
     doc
       .fontSize(11)
-      .font('Helvetica-Bold')
+      .font(FONT_BOLD || 'Helvetica-Bold')
       .fillColor('#2c3ed9')
       .text(bigRow[0], 36, ty + 4);
     doc.text(bigRow[1], 36, ty + 18, { width });
@@ -221,7 +267,10 @@ function summaryBlock(doc, rows, taxRows, bigRow) {
 function footer(doc, extraNotes) {
   const width = doc.page.width - 72;
   doc.y = Math.min(doc.y + 6, doc.page.height - 120);
-  doc.fontSize(7.5).fillColor(MUT).font('Helvetica');
+  doc
+    .fontSize(7.5)
+    .fillColor(MUT)
+    .font(FONT_BOOK || 'Helvetica');
   [
     'Prices and amounts shown are the amounts charged/credited; GST, where shown, is the tax component extracted from (customer) or added to (seller services) those amounts under the declared HSN/SAC on each line.',
     'This is a computer-generated invoice and requires no signature.',
@@ -277,7 +326,7 @@ export async function renderInvoicePdf(inv, order) {
     doc
       .fillOpacity(0.45)
       .fillColor('#a83232')
-      .font('Helvetica-Bold')
+      .font(FONT_BOLD || 'Helvetica-Bold')
       .fontSize(30)
       .text(`VOID\n${inv.voidReason || 'order cancelled'}`, 160, 360, { align: 'center', width: 300, lineGap: 6 });
     doc.restore();
@@ -314,7 +363,7 @@ export async function renderInvoicePdf(inv, order) {
 
     doc
       .fontSize(9.5)
-      .font('Helvetica-Bold')
+      .font(FONT_BOLD || 'Helvetica-Bold')
       .fillColor(INK)
       .text(`1. ITEMS  (${(inv.lines || []).length})`, 36, doc.y + 2);
     doc.y += 4;
@@ -362,7 +411,10 @@ export async function renderInvoicePdf(inv, order) {
     ].filter((r) => (Number(r[2]) || 0) > 0);
     if (svcTotals.length) {
       doc.y += 4;
-      doc.fontSize(9.5).font('Helvetica-Bold').text(`2. SERVICES BILLED BY OPTIKART  (${svcTotals.length})`, 36, doc.y);
+      doc
+        .fontSize(9.5)
+        .font(FONT_BOLD || 'Helvetica-Bold')
+        .text(`2. SERVICES BILLED BY APNA OPTICIAN  (${svcTotals.length})`, 36, doc.y);
       doc.y += 4;
       const t2 = new Table(doc, [12, 250, 50, 60, 60, 110], ['left', 'left', 'left', 'right', 'right', 'right']);
       t2.head(['#', 'SERVICE (tax basis: amount is INCLUSIVE of GST)', 'SAC', 'Rate', 'GST in it', 'Amount (incl)']);
@@ -409,7 +461,11 @@ export async function renderInvoicePdf(inv, order) {
       const width = doc.page.width - 72;
       let yy = doc.y + 2;
       tax.forEach(([k, v]) => {
-        doc.fontSize(8).fillColor(MUT).font('Helvetica').text(`${k} (included in the totals above)`, 36, yy);
+        doc
+          .fontSize(8)
+          .fillColor(MUT)
+          .font(FONT_BOOK || 'Helvetica')
+          .text(`${k} (included in the totals above)`, 36, yy);
         doc.fillColor(INK).text(v, 36, yy, { width, align: 'right' });
         yy += 10;
       });
@@ -431,7 +487,7 @@ export async function renderInvoicePdf(inv, order) {
 
     doc
       .fontSize(9.5)
-      .font('Helvetica-Bold')
+      .font(FONT_BOLD || 'Helvetica-Bold')
       .fillColor(INK)
       .text(`1. MERCHANDISE SOLD ON ORDER ${inv.orderNumber}`, 36, doc.y);
     doc.y += 4;
@@ -459,8 +515,8 @@ export async function renderInvoicePdf(inv, order) {
       doc
         .fontSize(9.5)
         .fillColor(INK)
-        .font('Helvetica-Bold')
-        .text('2. OPTIKART CHARGES FOR THIS ORDER (GST ADDED ON TOP - services basis)', 36, doc.y);
+        .font(FONT_BOLD || 'Helvetica-Bold')
+        .text('2. APNA OPTICIAN CHARGES FOR THIS ORDER (GST ADDED ON TOP - services basis)', 36, doc.y);
       doc.y += 4;
       const t2 = new Table(
         doc,

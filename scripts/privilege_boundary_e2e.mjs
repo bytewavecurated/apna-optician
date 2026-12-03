@@ -127,7 +127,7 @@ const CLEAN = (title) => ({
   frameWeight: '22',
   frameColor: 'black',
   dimensions: '54 x 52 x 16 x 145',
-  images: ['https://picsum.photos/seed/optikart-probe/800/800'],
+  images: ['https://picsum.photos/seed/apna-probe/800/800'],
 });
 
 const SERVER_OWNED = ['verificationStatus', 'isSponsored', 'blockedByAdmin', 'isRemoved', 'commissionPercentage'];

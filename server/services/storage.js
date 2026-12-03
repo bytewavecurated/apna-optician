@@ -126,7 +126,7 @@ export function storageStatus() {
   return {
     backend: d.backend,
     fellBack: d.fellBack,
-    prefix: d.backend === 'cloudinary' ? process.env.CLOUDINARY_FOLDER || 'optikart' : 'server/uploads',
+    prefix: d.backend === 'cloudinary' ? process.env.CLOUDINARY_FOLDER || 'apnaoptician' : 'server/uploads',
     servedFrom: d.backend === 'cloudinary' ? 'https://res.cloudinary.com' : '/uploads (same origin)',
     /*
      * The two inputs that produced the answer, not just the answer. An operator
@@ -267,10 +267,10 @@ export async function saveUpload({ buffer, originalname, mimeType, folder }) {
   if (decision().backend === 'cloudinary') {
     const uploader = await sdk();
     const result = await uploader.put(buffer, {
-      folder: `${process.env.CLOUDINARY_FOLDER || 'optikart'}/${f}`,
+      folder: `${process.env.CLOUDINARY_FOLDER || 'apnaoptician'}/${f}`,
       resource_type: ext === 'pdf' ? 'raw' : 'image',
       overwrite: false,
-      tags: ['optikart', f],
+      tags: ['apnaoptician', f],
     });
     uploaded += 1;
     uploadBytes += bytes;

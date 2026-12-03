@@ -148,7 +148,7 @@ const PROVIDER_ENV_PREFIXES = [
   'ADMIN_EMAIL',
 ];
 
-const EMPTY_ENV = path.join(os.tmpdir(), `optikart-verify-empty-${process.pid}.env`);
+const EMPTY_ENV = path.join(os.tmpdir(), `apna-verify-empty-${process.pid}.env`);
 // dotenv reads `path`, not `contents` - an absent file is equivalent to an empty
 // one, so the file only has to exist long enough for the child to load it.
 fs.writeFileSync(EMPTY_ENV, '# deliberately empty: see the comment above\n');
@@ -166,7 +166,7 @@ const hermeticEnv = () => {
      * CI already passes this variable; now the local path is exactly as strict
      * as CI, so neither can drift into "works only because someone's .env did".
      */
-    JWT_SECRET: 'optikart-harness-only-secret-not-for-deployment-0123456789',
+    JWT_SECRET: 'apnaoptician-harness-only-secret-not-for-deployment-0123456789',
   };
   const stripped = [];
   for (const key of Object.keys(env)) {

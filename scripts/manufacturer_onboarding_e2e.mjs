@@ -43,8 +43,8 @@ const call = async (path, { token, body, method } = {}) => {
 };
 
 const stamp = Date.now();
-const EMAIL_A = `onb.a.${stamp}@e2e.optikart.test`;
-const EMAIL_B = `onb.b.${stamp}@e2e.optikart.test`;
+const EMAIL_A = `onb.a.${stamp}@e2e.apnaoptician.test`;
+const EMAIL_B = `onb.b.${stamp}@e2e.apnaoptician.test`;
 
 const complete = (email, brandTag = 'a') => ({
   name: 'Test Signatory',

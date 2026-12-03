@@ -37,6 +37,17 @@ if (!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(NEW)) {
 }
 const WRITE = flags.includes('--write');
 const KEEP_FX = flags.includes('--keep-fx');
+/*
+ * Three occurrence classes, one command:
+ *   apnaoptician.in   public contact + display copy -> the real domain
+ *   apnaoptician.test synthetic test identities     -> <base>.test
+ *   apnaoptician      folders/vault/systemd tokens  -> <base>
+ * (base = first label of the new domain). Storage keys and compose/volume
+ * names are OUT OF SCOPE by owner instruction and are matched by none of
+ * these patterns, so the carve-out is structural, not hopeful.
+ */
+const OLD_BASE = OLD.split('.')[0];
+const NEW_BASE = NEW.split('.')[0].toLowerCase();
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SKIP_DIRS = new Set(['node_modules', 'build', 'uploads', '.git', 'coverage', 'dist']);
 const EXT = new Set(['.js', '.jsx', '.mjs', '.md', '.html', '.css']);
@@ -66,11 +77,22 @@ for (const f of files) {
   } catch {
     continue;
   }
-  const c = s.split(OLD).length - 1;
+  let c = 0;
+  for (const [o, n2] of [
+    [OLD, NEW],
+    [`${OLD_BASE}.test`, `${NEW_BASE}.test`],
+    ...(OLD_BASE !== NEW_BASE ? [[OLD_BASE, NEW_BASE]] : []),
+  ]) {
+    if (!o || !n2 || o === n2) continue;
+    const k = s.split(o).length - 1;
+    if (!k) continue;
+    c += k;
+    s = s.split(o).join(n2);
+  }
   if (!c) continue;
   total += c;
   touched.push([rel, c]);
-  if (WRITE) fs.writeFileSync(f, s.split(OLD).join(NEW));
+  if (WRITE) fs.writeFileSync(f, s);
 }
 
 console.log(
