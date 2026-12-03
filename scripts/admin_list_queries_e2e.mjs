@@ -58,10 +58,10 @@ async function main() {
     Array.isArray(allUsers.json?.users) && typeof totalUsers === 'number' && allUsers.json.totalPages >= 1
   );
 
-  const demo = await call('/admin/users?search=demo@optikart', { token: admin });
+  const demo = await call('/admin/users?search=demo@apnaoptician', { token: admin });
   check(
     'email search finds the demo account exactly',
-    (demo.json?.users || []).some((u) => u.email === 'demo@optikart.com') &&
+    (demo.json?.users || []).some((u) => u.email === 'demo@apnaoptician.in') &&
       (demo.json?.users || []).length <= totalUsers,
     JSON.stringify(demo.json?.users?.[0]?.email)
   );

@@ -1,4 +1,6 @@
 import PDFDocument from 'pdfkit';
+import { contacts as brandContacts } from '../config/brand.js';
+const SUPPORT_EMAIL = brandContacts().support;
 import fsBrand from 'node:fs';
 import pathBrand from 'node:path';
 
@@ -51,8 +53,13 @@ const day = (d) =>
 const legalName = () => process.env.INVOICE_LEGAL_NAME || 'Apna Optician Retail';
 const gstin = () => process.env.INVOICE_GSTIN || '';
 const platformState = () => process.env.INVOICE_PLATFORM_STATE || '';
-const contactBits = () =>
-  [process.env.INVOICE_SUPPORT_EMAIL || '', process.env.INVOICE_SUPPORT_PHONE || ''].filter(Boolean).join(' · ');
+const contactBits = () => {
+  const bits = [
+    process.env.INVOICE_SUPPORT_EMAIL || SUPPORT_EMAIL, // brand config default; env wins
+    process.env.INVOICE_SUPPORT_PHONE || '',
+  ].filter(Boolean);
+  return bits.join(' · ');
+};
 
 function header(doc, kindLabel, tagline) {
   doc.y = 40;

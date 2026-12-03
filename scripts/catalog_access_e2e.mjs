@@ -107,9 +107,9 @@ async function uploadImages(token, files) {
 }
 
 async function main() {
-  const mfg = await login('/manufacturer/login', 'rayban.manufacturer@optikart.com', 'Manufacturer123@');
+  const mfg = await login('/manufacturer/login', 'rayban.manufacturer@apnaoptician.in', 'Manufacturer123@');
   const seller = await login('/seller/login', 'opticalworld@gmail.com', 'Seller123@');
-  const customer = await login('/auth/login', 'demo@optikart.com', 'Demo123@');
+  const customer = await login('/auth/login', 'demo@apnaoptician.in', 'Demo123@');
   const admin = (
     await call('/admin/auth/login', { body: { email: 'samedayopticians@gmail.com', password: 'Sameday123@' } })
   ).json?.token;

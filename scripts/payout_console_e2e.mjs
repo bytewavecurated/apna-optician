@@ -76,7 +76,7 @@ async function main() {
    * queue first, and the group reported green or red depending on which suite ran
    * before it rather than on whether the code was correct.
    */
-  const partner = await login('/delivery-partner/login', 'settlements.partner@optikart.com', 'Partner123@');
+  const partner = await login('/delivery-partner/login', 'settlements.partner@apnaoptician.in', 'Partner123@');
   const seller = await login('/seller/login', 'opticalworld@gmail.com', 'Seller123@');
   if (!check('desk and partner sign in', !!(admin && partner && seller))) return finish();
 
@@ -102,7 +102,7 @@ async function main() {
    * was rejected, and the suite reported "available 0" for a reason that had
    * nothing to do with payouts.
    */
-  const customer = await login('/auth/login', 'demo@optikart.com', 'Demo123@');
+  const customer = await login('/auth/login', 'demo@apnaoptician.in', 'Demo123@');
   const my = (await call('/delivery-partner/me', { t: partner })).json?.data || {};
   const partnerId = my.partner?._id;
   if (!check('this suite can reach its partner and the desk roles', !!partnerId && !!seller && !!customer))

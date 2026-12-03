@@ -267,3 +267,9 @@ steps become production go-live)
 
 **Next document**: production deployment follows `PRODUCTION-CHECKLIST.md`
 sections A → B+ → C; Phase 4 above is its rehearsal counterpart.
+
+## Domain adoption (owner-side, once confirmed)
+
+`PUBLIC_DOMAIN=` in the env fixes all outbound server copy instantly; on-screen
+display copy moves with `node scripts/rebrand_domain.mjs <old> <new> --write`
+followed by the full harness. Both routes are idempotent and preview-first.

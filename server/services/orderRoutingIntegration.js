@@ -116,7 +116,7 @@ const notifySellerNewOrder = async (order, seller) => {
  */
 const notifyAdminNoSellers = async (order) => {
   try {
-    const adminEmail = process.env.ADMIN_EMAIL || 'admin@optikart.com';
+    const adminEmail = process.env.ADMIN_EMAIL || 'admin@apnaoptician.in';
 
     const emailContent = `
       <h2>Order Requires Manual Assignment</h2>

@@ -42,7 +42,7 @@ async function main() {
 
   const token = (
     await call('/manufacturer/login', {
-      body: { email: 'rayban.manufacturer@optikart.com', password: 'Manufacturer123@' },
+      body: { email: 'rayban.manufacturer@apnaoptician.in', password: 'Manufacturer123@' },
     })
   ).json?.token;
   if (!check('the manufacturer signs in', !!token)) return finish();
@@ -107,7 +107,7 @@ async function main() {
   const stillOriginal = (await call('/manufacturer/profile', { token })).json?.profile;
   check(
     'and the account email is untouched after that attempt',
-    stillOriginal?.email === 'rayban.manufacturer@optikart.com',
+    stillOriginal?.email === 'rayban.manufacturer@apnaoptician.in',
     stillOriginal?.email
   );
 

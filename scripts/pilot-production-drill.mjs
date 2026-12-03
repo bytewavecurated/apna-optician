@@ -209,7 +209,7 @@ async function main() {
     } catch {}
     check(
       'production empty-boot created NO demo accounts',
-      accounts.every((a) => a.email !== 'demo@optikart.com')
+      accounts.every((a) => a.email !== 'demo@apnaoptician.in')
     );
     check(
       'and created exactly the one bootstrap admin',

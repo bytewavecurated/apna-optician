@@ -167,7 +167,7 @@ async function main() {
    * The exclusion, which is the part a reviewer should be able to check rather
    * than take on trust: a shopper's session must survive the same silence.
    */
-  const cust = await call('/auth/login', { body: { email: 'demo@optikart.com', password: 'Demo123@' } });
+  const cust = await call('/auth/login', { body: { email: 'demo@apnaoptician.in', password: 'Demo123@' } });
   const custToken = cust.json?.token;
   if (!check('a customer session starts', !!custToken, cust.text)) return finish();
   const custPolicy = await call('/auth/session-policy', { token: custToken });

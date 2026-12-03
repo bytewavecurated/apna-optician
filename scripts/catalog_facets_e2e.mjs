@@ -96,7 +96,7 @@ async function main() {
   );
 
   /* -------------------------------------------------------- bulk upload */
-  const brand = await login('/manufacturer/login', 'rayban.manufacturer@optikart.com', 'Manufacturer123@');
+  const brand = await login('/manufacturer/login', 'rayban.manufacturer@apnaoptician.in', 'Manufacturer123@');
   if (!check('manufacturer signs in', !!brand)) return finish();
 
   const serve = await call('/manufacturer/products?limit=1', { token: brand });

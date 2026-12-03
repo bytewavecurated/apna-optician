@@ -134,7 +134,7 @@ const SERVER_OWNED = ['verificationStatus', 'isSponsored', 'blockedByAdmin', 'is
 
 async function main() {
   heartbeat('signing in as manufacturer, shop and desk');
-  const mfg = await login('/manufacturer/login', 'rayban.manufacturer@optikart.com', 'Manufacturer123@');
+  const mfg = await login('/manufacturer/login', 'rayban.manufacturer@apnaoptician.in', 'Manufacturer123@');
   const seller = await login('/seller/login', 'opticalworld@gmail.com', 'Seller123@');
   const admin = await login('/admin/auth/login', 'samedayopticians@gmail.com', 'Sameday123@');
   if (!check('manufacturer, shop and desk sessions open', Boolean(mfg && seller && admin))) return finish();

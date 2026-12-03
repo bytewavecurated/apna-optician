@@ -154,7 +154,7 @@ async function main() {
   }
 
   const admin = await login('/admin/auth/login', 'samedayopticians@gmail.com', 'Sameday123@');
-  const mfg = await login('/manufacturer/login', 'rayban.manufacturer@optikart.com', 'Manufacturer123@');
+  const mfg = await login('/manufacturer/login', 'rayban.manufacturer@apnaoptician.in', 'Manufacturer123@');
   check('manufacturer and admin sessions open', Boolean(admin && mfg), `admin=${Boolean(admin)} mfg=${Boolean(mfg)}`);
 
   /*

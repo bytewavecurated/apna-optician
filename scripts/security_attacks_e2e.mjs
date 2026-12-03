@@ -80,7 +80,7 @@ async function main() {
   const admin = (
     await call('/admin/auth/login', { body: { email: 'samedayopticians@gmail.com', password: 'Sameday123@' } })
   ).json?.token;
-  const customer = (await call('/auth/login', { body: { email: 'demo@optikart.com', password: 'Demo123@' } })).json
+  const customer = (await call('/auth/login', { body: { email: 'demo@apnaoptician.in', password: 'Demo123@' } })).json
     ?.token;
   const seller = (await call('/seller/login', { body: { email: 'opticalworld@gmail.com', password: 'Seller123@' } }))
     .json?.token;
@@ -267,7 +267,7 @@ async function main() {
   // A13/A15 — enumeration: the identity questions answer identically
   {
     const unknownLogin = await call('/auth/login', { body: { email: 'who-dis@example.com', password: 'whatever' } });
-    const badpassLogin = await call('/auth/login', { body: { email: 'demo@optikart.com', password: 'whatever' } });
+    const badpassLogin = await call('/auth/login', { body: { email: 'demo@apnaoptician.in', password: 'whatever' } });
     check(
       'A15 login does not distinguish unknown account from wrong password',
       unknownLogin.status === badpassLogin.status &&
@@ -276,7 +276,7 @@ async function main() {
     );
 
     const f1 = await call('/auth/forgot-password', { body: { email: 'who-dis@example.com' } });
-    const f2 = await call('/auth/forgot-password', { body: { email: 'demo@optikart.com' } });
+    const f2 = await call('/auth/forgot-password', { body: { email: 'demo@apnaoptician.in' } });
     /*
      * The claim is narrow: EXISTENCE is invisible. f1 may legitimately arrive
      * at 429 (our own earlier suites spent some of this IP's five-minute

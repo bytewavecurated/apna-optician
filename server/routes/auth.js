@@ -234,11 +234,11 @@ router.post('/login', authLimiter, loginValidation, async (req, res) => {
 
     // Check if this is a test credential - bypass OTP for testing
     const testEmails = [
-      'testuser@optikart.com',
-      'demo@optikart.com',
+      'testuser@apnaoptician.in',
+      'demo@apnaoptician.in',
       'samedayopticians@gmail.com',
-      'priya.staff@optikart.com',
-      'meera.staff@optikart.com',
+      'priya.staff@apnaoptician.in',
+      'meera.staff@apnaoptician.in',
     ];
     // Second-factor OTP may only be skipped outside production, and only
     // for the well-known seededdemo accounts whose password is also public.

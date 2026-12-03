@@ -112,7 +112,7 @@ const login = (path, email, password) => call(path, { body: { email, password } 
 
 async function main() {
   const admin = await login('/admin/auth/login', 'samedayopticians@gmail.com', 'Sameday123@');
-  const ownerA = await login('/manufacturer/login', 'rayban.manufacturer@optikart.com', 'Manufacturer123@');
+  const ownerA = await login('/manufacturer/login', 'rayban.manufacturer@apnaoptician.in', 'Manufacturer123@');
   check('admin and seeded manufacturer logins succeed', Boolean(admin && ownerA));
 
   /* A second manufacturer, created through the desk with valid GST/PAN shapes.  */

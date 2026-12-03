@@ -261,7 +261,7 @@ async function main() {
       u?.dataOrigin === 'live',
       String(u?.dataOrigin)
     );
-    const demo = await User.findOne({ dataOrigin: 'demo', email: { $in: ['demo@optikart.com'] } }).lean();
+    const demo = await User.findOne({ dataOrigin: 'demo', email: { $in: ['demo@apnaoptician.in'] } }).lean();
     check(
       'fixtures carry dataOrigin=demo (sweepable, distinguishable)',
       demo?.dataOrigin === 'demo',

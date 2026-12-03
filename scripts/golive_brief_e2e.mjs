@@ -72,10 +72,10 @@ const ADDRESS = {
 async function main() {
   await mongoose.connect(process.env.MONGODB_URI);
 
-  const login = await call('/auth/login', { body: { email: 'demo@optikart.com', password: 'Demo123@' } });
+  const login = await call('/auth/login', { body: { email: 'demo@apnaoptician.in', password: 'Demo123@' } });
   const token = login.json?.token;
   if (!check('customer signs in (suite harness)', !!token, login.text?.slice(0, 80))) return finish();
-  const me = await User.findOne({ email: 'demo@optikart.com' }).lean();
+  const me = await User.findOne({ email: 'demo@apnaoptician.in' }).lean();
 
   const prod = await Product.findOne({
     isActive: true,

@@ -104,8 +104,8 @@ const shapeOf = (entity, value) =>
 async function main() {
   const admin = await login('/admin/auth/login', 'samedayopticians@gmail.com', 'Sameday123@');
   const sellerToken = await login('/seller/login', 'opticalworld@gmail.com', 'Seller123@');
-  const mfgToken = await login('/manufacturer/login', 'rayban.manufacturer@optikart.com', 'Manufacturer123@');
-  const partnerToken = await login('/delivery-partner/login', 'suresh.partner@optikart.com', 'Partner123@');
+  const mfgToken = await login('/manufacturer/login', 'rayban.manufacturer@apnaoptician.in', 'Manufacturer123@');
+  const partnerToken = await login('/delivery-partner/login', 'suresh.partner@apnaoptician.in', 'Partner123@');
   check('all four consoles sign in', Boolean(admin && sellerToken && mfgToken && partnerToken));
 
   /* ------------------------------------------------- each console shows its own */
@@ -324,7 +324,7 @@ async function main() {
   );
 
   /* -------------------------------------------------------------------- order */
-  const buyer = await login('/auth/login', 'demo@optikart.com', 'Demo123@');
+  const buyer = await login('/auth/login', 'demo@apnaoptician.in', 'Demo123@');
   const stocked = (await call(`/products?search=${encodeURIComponent(`ID Probe Frame ${stamp}`)}`, { token: buyer }))
     .json?.products?.[0];
   if (check('there is a product to order', Boolean(stocked), JSON.stringify(stocked?.title || null))) {

@@ -49,7 +49,7 @@ const ADDRESS = {
 };
 
 async function main() {
-  const loginRes = await call('/auth/login', { body: { email: 'demo@optikart.com', password: 'Demo123@' } });
+  const loginRes = await call('/auth/login', { body: { email: 'demo@apnaoptician.in', password: 'Demo123@' } });
   const customer = loginRes.json?.token;
   if (!check('customer signs in', !!customer, loginRes.text)) return finish();
   const adminLogin = await call('/admin/auth/login', {
@@ -251,7 +251,7 @@ function finish() {
 }
 
 async function quoteAgreement() {
-  const custRes = await call('/auth/login', { body: { email: 'demo@optikart.com', password: 'Demo123@' } });
+  const custRes = await call('/auth/login', { body: { email: 'demo@apnaoptician.in', password: 'Demo123@' } });
   const sellRes = await call('/seller/login', { body: { email: 'opticalworld@gmail.com', password: 'Seller123@' } });
   const cust = custRes.json?.token;
   const sell = sellRes.json?.token;

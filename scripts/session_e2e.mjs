@@ -43,7 +43,7 @@ const ROLES = [
   {
     role: 'customer',
     login: '/auth/login',
-    email: 'testuser@optikart.com',
+    email: 'testuser@apnaoptician.in',
     password: 'Test123@',
     logout: '/auth/logout',
     probe: '/auth/me',
@@ -67,7 +67,7 @@ const ROLES = [
   {
     role: 'staff',
     login: '/auth/login',
-    email: 'meera.staff@optikart.com',
+    email: 'meera.staff@apnaoptician.in',
     password: 'Staff123@',
     logout: '/auth/logout',
     probe: '/staff/overview',
@@ -75,7 +75,7 @@ const ROLES = [
   {
     role: 'executive',
     login: '/executive/login',
-    email: 'executive.delivery@optikart.com',
+    email: 'executive.delivery@apnaoptician.in',
     password: 'Executive123@',
     logout: '/executive/logout',
     probe: '/executive/deliveries/assigned',
@@ -83,7 +83,7 @@ const ROLES = [
   {
     role: 'manufacturer',
     login: '/manufacturer/login',
-    email: 'rayban.manufacturer@optikart.com',
+    email: 'rayban.manufacturer@apnaoptician.in',
     password: 'Manufacturer123@',
     logout: '/manufacturer/logout',
     probe: '/manufacturer/products',
@@ -91,7 +91,7 @@ const ROLES = [
   {
     role: 'retailer',
     login: '/manufacturer-seller/login',
-    email: 'rayban.retailer1@optikart.com',
+    email: 'rayban.retailer1@apnaoptician.in',
     password: 'Retailer123@',
     logout: '/manufacturer-seller/logout',
     probe: '/manufacturer-seller/me',
@@ -99,7 +99,7 @@ const ROLES = [
   {
     role: 'delivery partner',
     login: '/delivery-partner/login',
-    email: 'suresh.partner@optikart.com',
+    email: 'suresh.partner@apnaoptician.in',
     password: 'Partner123@',
     logout: '/delivery-partner/logout',
     probe: '/delivery-partner/me',

@@ -171,10 +171,10 @@ router.post('/login', authLimiter, async (req, res) => {
     // and listed in SYSTEM.md 'Demo logins' actually work - a seeded partner
     // missing from that list is told its password is an OTP that never arrives.
     const testPartnerEmails = [
-      'suresh.partner@optikart.com',
-      'anjali.partner@optikart.com',
-      'settlements.partner@optikart.com',
-      'ramesh.partner@optikart.com',
+      'suresh.partner@apnaoptician.in',
+      'anjali.partner@apnaoptician.in',
+      'settlements.partner@apnaoptician.in',
+      'ramesh.partner@apnaoptician.in',
     ];
     // Second-factor OTP may only be skipped outside production, and only
     // for the well-known seededdemo accounts whose password is also public.

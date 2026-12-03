@@ -54,11 +54,11 @@ const shapeOk = (rows) =>
 
 async function main() {
   const admin = await login('/admin/auth/login', 'samedayopticians@gmail.com', 'Sameday123@');
-  const customer = await login('/auth/login', 'demo@optikart.com', 'Demo123@');
-  const partner = await login('/delivery-partner/login', 'suresh.partner@optikart.com', 'Partner123@');
+  const customer = await login('/auth/login', 'demo@apnaoptician.in', 'Demo123@');
+  const partner = await login('/delivery-partner/login', 'suresh.partner@apnaoptician.in', 'Partner123@');
   const seller = await login('/seller/login', 'opticalworld@gmail.com', 'Seller123@');
-  const other = await login('/delivery-partner/login', 'anjali.partner@optikart.com', 'Partner123@');
-  const third = await login('/delivery-partner/login', 'ramesh.partner@optikart.com', 'Partner123@');
+  const other = await login('/delivery-partner/login', 'anjali.partner@apnaoptician.in', 'Partner123@');
+  const third = await login('/delivery-partner/login', 'ramesh.partner@apnaoptician.in', 'Partner123@');
   if (!check('role logins succeed', !!(admin && customer && partner && seller && other && third))) return finish();
   /*
    * Every partner in the roster, because this suite does not get choose who
@@ -70,9 +70,9 @@ async function main() {
    * actually received the run and scores *that* partner.
    */
   const roster = [
-    { token: partner, email: 'suresh.partner@optikart.com' },
-    { token: other, email: 'anjali.partner@optikart.com' },
-    { token: third, email: 'ramesh.partner@optikart.com' },
+    { token: partner, email: 'suresh.partner@apnaoptician.in' },
+    { token: other, email: 'anjali.partner@apnaoptician.in' },
+    { token: third, email: 'ramesh.partner@apnaoptician.in' },
   ].filter((r) => r.token);
 
   /* ------------------------------------------------------------- access control */
@@ -173,7 +173,7 @@ async function main() {
   const mine = await call(selfUrl, { token: partner });
   const mineJson = mine.json || {};
   const otherPartner = (await call('/delivery-partner', { token: admin })).json?.data || [];
-  const otherName = (otherPartner.find((p) => p.email === 'anjali.partner@optikart.com') || {}).name;
+  const otherName = (otherPartner.find((p) => p.email === 'anjali.partner@apnaoptician.in') || {}).name;
   check(
     'the self view carries this partner and no other names',
     !!mineJson.own && !!mineJson.week && (!otherName || !JSON.stringify(mineJson).includes(otherName)),

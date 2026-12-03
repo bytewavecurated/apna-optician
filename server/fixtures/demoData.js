@@ -45,7 +45,7 @@ const writeDemoData = async () => {
     const testUsers = await User.create([
       {
         name: 'Test User',
-        email: 'testuser@optikart.com',
+        email: 'testuser@apnaoptician.in',
         password: 'Test123@',
         role: 'user',
         dob: '1988-07-14',
@@ -54,7 +54,7 @@ const writeDemoData = async () => {
       },
       {
         name: 'Demo Customer',
-        email: 'demo@optikart.com',
+        email: 'demo@apnaoptician.in',
         password: 'Demo123@',
         role: 'user',
         dob: '1988-07-14',
@@ -193,7 +193,7 @@ const writeDemoData = async () => {
     // Create test executive
     const executive = await Executive.create({
       name: 'Delivery Executive',
-      email: 'executive.delivery@optikart.com',
+      email: 'executive.delivery@apnaoptician.in',
       password: 'Executive123@',
       phone: '9876543220',
       department: 'delivery',
@@ -207,7 +207,7 @@ const writeDemoData = async () => {
     // usable out of the box (admin panel can add more).
     const deliveryPartner = await DeliveryPartner.create({
       name: 'Suresh Kumar',
-      email: 'suresh.partner@optikart.com',
+      email: 'suresh.partner@apnaoptician.in',
       password: 'Partner123@',
       phone: '9876543233',
       vehicleType: 'bike',
@@ -239,7 +239,7 @@ const writeDemoData = async () => {
     const extraPartners = [
       {
         name: 'Anjali Verma',
-        email: 'anjali.partner@optikart.com',
+        email: 'anjali.partner@apnaoptician.in',
         phone: '9876543234',
         vehicleNumber: 'MH13CD5678',
         licenseNumber: 'MH1320200045678',
@@ -262,7 +262,7 @@ const writeDemoData = async () => {
          * list, so a suite cannot sign in to an account it made up.
          */
         name: 'Imtiaz Qureshi',
-        email: 'settlements.partner@optikart.com',
+        email: 'settlements.partner@apnaoptician.in',
         phone: '9876543237',
         vehicleNumber: 'MH02GH3456',
         licenseNumber: 'MH0220200078903',
@@ -276,7 +276,7 @@ const writeDemoData = async () => {
       },
       {
         name: 'Ramesh Nair',
-        email: 'ramesh.partner@optikart.com',
+        email: 'ramesh.partner@apnaoptician.in',
         phone: '9876543235',
         vehicleNumber: 'MH14EF9012',
         licenseNumber: 'MH1420200078901',
@@ -318,7 +318,7 @@ const writeDemoData = async () => {
     // email, which is what verifyStaff looks up.
     const staffUser = await User.create({
       name: 'Priya Sharma',
-      email: 'priya.staff@optikart.com',
+      email: 'priya.staff@apnaoptician.in',
       password: 'Staff123@',
       phone: '9876543244',
       role: 'staff',
@@ -338,7 +338,7 @@ const writeDemoData = async () => {
     // so the demo could never be walked through.
     const verifierUser = await User.create({
       name: 'Meera Iyer',
-      email: 'meera.staff@optikart.com',
+      email: 'meera.staff@apnaoptician.in',
       password: 'Staff123@',
       phone: '9876543245',
       role: 'staff',
@@ -355,7 +355,7 @@ const writeDemoData = async () => {
     // Create test manufacturer
     const manufacturer = await Manufacturer.create({
       name: 'Ray-Ban Admin',
-      email: 'rayban.manufacturer@optikart.com',
+      email: 'rayban.manufacturer@apnaoptician.in',
       password: 'Manufacturer123@',
       phone: '9876543221',
       companyName: 'Ray-Ban Manufacturing',
@@ -381,7 +381,7 @@ const writeDemoData = async () => {
     // Create test manufacturer seller
     const manufacturerSeller = await ManufacturerSeller.create({
       name: 'Ray-Ban Retailer',
-      email: 'rayban.retailer1@optikart.com',
+      email: 'rayban.retailer1@apnaoptician.in',
       password: 'Retailer123@',
       phone: '9876543222',
       storeName: 'Ray-Ban Retail Store 1',
@@ -1933,11 +1933,11 @@ const writeDemoData = async () => {
     console.log(`${blogs.length} blog posts created`);
 
     console.log('\n=== Seed completed successfully! ===');
-    console.log('Executive login: executive.delivery@optikart.com / Executive123@');
-    console.log('Manufacturer login: rayban.manufacturer@optikart.com / Manufacturer123@');
-    console.log('Manufacturer seller login: rayban.retailer1@optikart.com / Retailer123@');
+    console.log('Executive login: executive.delivery@apnaoptician.in / Executive123@');
+    console.log('Manufacturer login: rayban.manufacturer@apnaoptician.in / Manufacturer123@');
+    console.log('Manufacturer seller login: rayban.retailer1@apnaoptician.in / Retailer123@');
     console.log('Admin login: samedayopticians@gmail.com / Sameday123@');
-    console.log('Test user logins: testuser@optikart.com / Test123@, demo@optikart.com / Demo123@');
+    console.log('Test user logins: testuser@apnaoptician.in / Test123@, demo@apnaoptician.in / Demo123@');
     const sellerEmails = sellers.map((s) => s.email).join(', ');
 
     // One consolidated block: every seeded principal, where to sign in, and the
@@ -2003,7 +2003,7 @@ const writeDemoData = async () => {
         '  DEMO LOGINS (seeded, development only)',
         '================================================================',
         '  Customer             http://localhost:3000/login',
-        '     demo@optikart.com  / Demo123@',
+        '     demo@apnaoptician.in  / Demo123@',
         `  Seller               http://localhost:3000/seller/login`,
         `     ${sellers[0]?.email || 'n/a'}  / Seller123@   (also: ${sellerEmails})`,
         `  Admin                http://localhost:3000/admin/login`,

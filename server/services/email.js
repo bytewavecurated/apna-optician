@@ -1,3 +1,4 @@
+import { BRAND_NAME, contacts } from '../config/brand.js';
 import nodemailer from 'nodemailer';
 import { isProduction } from '../config/authMode.js';
 
@@ -247,8 +248,8 @@ export const sendGuardianConsentNotice = async (user) => {
       <li>What it does not cover: marketing. Accounts under 18 receive no marketing email from us.</li>
       <li>Contact lens purchases and face-photo analysis stay unavailable on under-18 accounts by policy.</li>
     </ul>
-    <p>If you did not give this consent, reply to this mail or write to privacy@apnaoptician.in and the account is frozen until sorted.</p>
-    <p style="color:#66707a;font-size:12px">Apna Optician · support@apnaoptician.in</p>
+    <p>If you did not give this consent, reply to this mail or write to ${contacts().privacy} and the account is frozen until sorted.</p>
+    <p style=\"color:#66707a;font-size:12px\">${BRAND_NAME} · ${contacts().support}</p>
   </div>`;
   return sendMail({ to: g.email, subject: 'Guardian consent recorded for an Apna Optician account', html });
 };

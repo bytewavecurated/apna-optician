@@ -238,22 +238,22 @@ reads them as commands.
 
 ## Demo logins (public by design — throwaway databases only)
 
-| Account                  | Email                            | Password         |
-| ------------------------ | -------------------------------- | ---------------- |
-| Customer                 | demo@optikart.com                | Demo123@         |
-| Customer2                | testuser@optikart.com            | Test123@         |
-| Shop                     | opticalworld@gmail.com           | Seller123@       |
-| Vision Care Hub          | visioncare@gmail.com             | Seller123@       |
-| Lens Studio              | lensstudio@gmail.com             | Seller123@       |
-| Eye Fashion              | eyefashion@gmail.com             | Seller123@       |
-| Admin                    | samedayopticians@gmail.com       | Sameday123@      |
-| Staff (verifier)         | meera.staff@optikart.com         | Staff123@        |
-| Executive                | rahul.deshpande@optikart.com     | Executive123@    |
-| Manufacturer             | rayban.manufacturer@optikart.com | Manufacturer123@ |
-| Mfg retail console       | rayban.retail@optikart.com       | Lensstore123@    |
-| Delivery partner         | suresh.partner@optikart.com      | Partner123@      |
-| Anjali partner (Gujarat) | anjali.partner@optikart.com      | Partner123@      |
-| Settlement partner       | settlements.partner@optikart.com | Partner123@      |
+| Account                  | Email                               | Password         |
+| ------------------------ | ----------------------------------- | ---------------- |
+| Customer                 | demo@apnaoptician.in                | Demo123@         |
+| Customer2                | testuser@apnaoptician.in            | Test123@         |
+| Shop                     | opticalworld@gmail.com              | Seller123@       |
+| Vision Care Hub          | visioncare@gmail.com                | Seller123@       |
+| Lens Studio              | lensstudio@gmail.com                | Seller123@       |
+| Eye Fashion              | eyefashion@gmail.com                | Seller123@       |
+| Admin                    | samedayopticians@gmail.com          | Sameday123@      |
+| Staff (verifier)         | meera.staff@apnaoptician.in         | Staff123@        |
+| Executive                | rahul.deshpande@apnaoptician.in     | Executive123@    |
+| Manufacturer             | rayban.manufacturer@apnaoptician.in | Manufacturer123@ |
+| Mfg retail console       | rayban.retail@apnaoptician.in       | Lensstore123@    |
+| Delivery partner         | suresh.partner@apnaoptician.in      | Partner123@      |
+| Anjali partner (Gujarat) | anjali.partner@apnaoptician.in      | Partner123@      |
+| Settlement partner       | settlements.partner@apnaoptician.in | Partner123@      |
 
 These are the OTP-bypass allowlist (non-production only — see each role's
 `isTestCredential` list); new accounts created through the desk are real:
@@ -1136,3 +1136,11 @@ Commission dashboard and admin return analytics now render their headline
 numbers in `kpi-num` (tabular Plex Mono, tight tracking) under section eyebrows,
 completing the mono-where-numbers rule: if a figure is on the page, the typeface
 says so. Rank markers inherit the mono voice via .analytics-grid rules.
+
+**Type faces (rebrand addendum):** the base font of the entire site is the
+supplied Gotham family - ten self-hosted subset faces (Thin 100 through Black
+900 plus Book/Medium italics, ~110KB total, latin+devanagari+₹) wired through
+fonts.css; --font-body and --font-heading both resolve to Gotham with
+Inter/Sora retained purely as load-failure fallbacks. IBM Plex Mono stays the
+number voice (prices, Rx values, ids, eyebrows) BY DESIGN - the instrument
+typography outlived the rename.

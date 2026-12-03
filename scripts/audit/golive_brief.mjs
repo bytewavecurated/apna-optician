@@ -184,12 +184,12 @@ const clientHasCom = (function walk(d) {
     const p = path.join(d, f.name);
     if (f.isDirectory()) hits = hits.concat(walk(p));
     else if (/\.(js|html)$/.test(f.name))
-      hits = hits.concat([...String(fs.readFileSync(p)).matchAll(/@optikart\.com/g)].map(() => p));
+      hits = hits.concat([...String(fs.readFileSync(p)).matchAll(/@optikart\./g)].map(() => p));
   }
   return hits;
 })(at('client', 'src'));
 check(
-  'public site speaks ONE support domain (no @optikart.com left in client source)',
+  'public site speaks ONE support domain (no @apnaoptician.in left in client source)',
   clientHasCom.length === 0,
   clientHasCom.slice(0, 2).join(',')
 );

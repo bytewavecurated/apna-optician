@@ -39,10 +39,10 @@ const call = async (path, { token, body, method } = {}) => {
 const login = (path, email, password) => call(path, { body: { email, password } }).then((r) => r.json?.token);
 
 async function main() {
-  const customer = await login('/auth/login', 'demo@optikart.com', 'Demo123@');
+  const customer = await login('/auth/login', 'demo@apnaoptician.in', 'Demo123@');
   const seller = await login('/seller/login', 'opticalworld@gmail.com', 'Seller123@');
-  const partner = await login('/delivery-partner/login', 'suresh.partner@optikart.com', 'Partner123@');
-  const executive = await login('/executive/login', 'executive.delivery@optikart.com', 'Executive123@');
+  const partner = await login('/delivery-partner/login', 'suresh.partner@apnaoptician.in', 'Partner123@');
+  const executive = await login('/executive/login', 'executive.delivery@apnaoptician.in', 'Executive123@');
   const adminToken = await login('/admin/auth/login', 'samedayopticians@gmail.com', 'Sameday123@');
   const me0 = await call('/delivery-partner/me', { token: partner });
   const partnerId = me0.json?.data?.partner?._id;

@@ -86,7 +86,7 @@ router.post('/login', authLimiter, async (req, res) => {
     executive.lockUntil = null;
 
     // Check if this is a test credential - bypass OTP for testing
-    const testExecutiveEmails = ['executive.delivery@optikart.com'];
+    const testExecutiveEmails = ['executive.delivery@apnaoptician.in'];
     // Second-factor OTP may only be skipped outside production, and only
     // for the well-known seededdemo accounts whose password is also public.
     const isTestCredential = otpBypassAllowed(testExecutiveEmails, email);

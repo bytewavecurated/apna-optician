@@ -1114,36 +1114,17 @@ textarea:focus {
  * intentionally override the same variables declared above: single edit here,
  * the entire site follows (that is what tokens are for).
  * ============================================================================= */
-@font-face {
-  font-family: 'Gotham';
-  src: url('./assets/fonts/gotham-book.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Gotham';
-  src: url('./assets/fonts/gotham-medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Gotham';
-  src: url('./assets/fonts/gotham-bold.woff2') format('woff2');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Gotham';
-  src: url('./assets/fonts/gotham-black.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
 :root {
   --font-heading: 'Gotham', 'Sora', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  /*
+   * THE BASE FONT IS GOTHAM now (complete supplied family, subset & self-hosted
+   * in assets/fonts/fonts.css - ten faces incl. thin..black + italics).
+   * Inter stays behind it purely as a load-failure fallback: a font request
+   * that dies on a slow rail should degrade to a good neutral UI face, never
+   * to Times. Numbers keep Plex Mono on purpose: kpi-num, prices, Rx values,
+   * order codes, eyebrows - the instrument voice IS the brand system.
+   */
+  --font-body: 'Gotham', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   /* derived from the mark: mid of #683FFB..#4684F8, darkened for text contrast */
   --brand: #5a4bf4;
   --brand-dark: #4638d8;

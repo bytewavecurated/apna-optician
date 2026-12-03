@@ -633,7 +633,7 @@ router.post('/login', authLimiter, async (req, res) => {
     manufacturer.lockUntil = null;
 
     // Check if this is a test credential - bypass OTP for testing
-    const testManufacturerEmails = ['rayban.manufacturer@optikart.com'];
+    const testManufacturerEmails = ['rayban.manufacturer@apnaoptician.in'];
     // Second-factor OTP may only be skipped outside production, and only
     // for the well-known seededdemo accounts whose password is also public.
     const isTestCredential = otpBypassAllowed(testManufacturerEmails, email);

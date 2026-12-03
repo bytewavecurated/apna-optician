@@ -45,11 +45,11 @@ const rowsOf = (j) => j?.notifications || j?.data || [];
 const has = (j, re) => rowsOf(j).some((x) => re.test(`${x.title} ${x.message}`));
 
 async function main() {
-  const customer = await login('/auth/login', 'demo@optikart.com', 'Demo123@');
+  const customer = await login('/auth/login', 'demo@apnaoptician.in', 'Demo123@');
   const seller = await login('/seller/login', 'opticalworld@gmail.com', 'Seller123@');
   const admin = await login('/admin/auth/login', 'samedayopticians@gmail.com', 'Sameday123@');
-  const retailer = await login('/manufacturer-seller/login', 'rayban.retailer1@optikart.com', 'Retailer123@');
-  const partnerEmail = 'suresh.partner@optikart.com';
+  const retailer = await login('/manufacturer-seller/login', 'rayban.retailer1@apnaoptician.in', 'Retailer123@');
+  const partnerEmail = 'suresh.partner@apnaoptician.in';
   const partner = await login('/delivery-partner/login', partnerEmail, 'Partner123@');
   if (!check('all four account types sign in', !!(customer && seller && admin && retailer && partner))) return finish();
 
@@ -118,7 +118,7 @@ async function main() {
   /* ---------------- listing decisions reach the shop ---------------- */
   const owned = (
     await call('/manufacturer/products?limit=5', {
-      t: await login('/manufacturer/login', 'rayban.manufacturer@optikart.com', 'Manufacturer123@'),
+      t: await login('/manufacturer/login', 'rayban.manufacturer@apnaoptician.in', 'Manufacturer123@'),
     })
   ).json;
   const brandProduct = (owned.products || [])[0];
@@ -136,7 +136,7 @@ async function main() {
   );
 
   const listingId = claim.json?.product?._id;
-  const brandToken = await login('/manufacturer/login', 'rayban.manufacturer@optikart.com', 'Manufacturer123@');
+  const brandToken = await login('/manufacturer/login', 'rayban.manufacturer@apnaoptician.in', 'Manufacturer123@');
   const approved = await call('/manufacturer/listing-requests/decide', {
     t: brandToken,
     b: { listingKind: 'storefront', listingId, decision: 'approve', reason: 'supplied under our March order' },

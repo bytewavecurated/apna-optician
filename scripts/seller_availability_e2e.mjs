@@ -47,8 +47,8 @@ async function main() {
   if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI required (run via scripts/verify.mjs)');
   await mongoose.connect(process.env.MONGODB_URI);
 
-  const customer = (await call('/api/auth/login', { body: { email: 'demo@optikart.com', password: 'Demo123@' } })).json
-    ?.token;
+  const customer = (await call('/api/auth/login', { body: { email: 'demo@apnaoptician.in', password: 'Demo123@' } }))
+    .json?.token;
   if (!check('customer login', !!customer)) throw new Error('no session');
 
   // One eyewear product with real variants, taken from what the harness seeded.
@@ -206,7 +206,7 @@ async function main() {
       });
     }
     if (rows.length) await SellerStock.insertMany(rows, { ordered: false }).catch(() => {});
-    const demo = await User.findOne({ email: 'demo@optikart.com' }).catch(() => null);
+    const demo = await User.findOne({ email: 'demo@apnaoptician.in' }).catch(() => null);
     if (demo) await Cart.deleteMany({ user: demo._id }).catch(() => {});
   }
 
@@ -229,7 +229,7 @@ async function main() {
       body: { productId: String(consumable._id), quantity: 1 },
     });
     check('cart accepts the consumable exactly as checkout does', add.status === 200);
-    await Cart.deleteMany({ user: (await User.findOne({ email: 'demo@optikart.com' }))._id }).catch(() => {});
+    await Cart.deleteMany({ user: (await User.findOne({ email: 'demo@apnaoptician.in' }))._id }).catch(() => {});
   }
 
   // final live read: the shared fixture is whole again

@@ -1,63 +1,36 @@
 /*
- * Self-hosted latin subsets (the whole point: no third-party font request on a
- * visitor's first page view). The Vibe-Coding videos' legal pass flags the 2022
- * Munich ruling - loading Google-hosted fonts makes visitors' IPs leave through
- * your page. System-stack fallbacks keep rendering honest if a file ever goes
- * missing; build inlines these as data-light woff2 via CRA's asset pipeline.
+ * Type shipped WITH the app — no visitor browser ever contacts a third party to
+ * read this site (the Munich Google-Fonts-IP ruling class of exposure, closed
+ * at the rebrand and re-confirmed when Gotham arrived).
+ *
+ * Roles (the system's architecture, unchanged by the rebrand):
+ *   Gotham  — BASE + display: body text AND headings (full supplied family,
+ *             subsetted to latin+devanagari+₹ with fonttools; ~130KB total)
+ *   Inter   — body fallback only (kept: brand-font load failure must not
+ *             degrade the store into Times New Roman)
+ *   Sora    — heading fallback (retired from the default stack)
+ *   IBM Plex Mono — NUMBERS: prices, prescription values, order codes. The
+ *             instrument voice survives the rebrand by decision; it is what
+ *             makes a lens slip look like a lens slip.
  */
-@font-face {
-  font-family: 'Sora';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('./sora-600-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Sora';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('./sora-700-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('./inter-400-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('./inter-500-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('./inter-600-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('./inter-700-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'IBM Plex Mono';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('./plexmono-500-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'IBM Plex Mono';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('./plexmono-600-normal.woff2') format('woff2');
-}
+@font-face { font-family:'Gotham'; font-style:normal; font-weight:100; font-display:swap; src:url('./gotham-thin.woff2') format('woff2'); }
+@font-face { font-family:'Gotham'; font-style:normal; font-weight:200; font-display:swap; src:url('./gotham-xlight.woff2') format('woff2'); }
+@font-face { font-family:'Gotham'; font-style:normal; font-weight:300; font-display:swap; src:url('./gotham-light.woff2') format('woff2'); }
+@font-face { font-family:'Gotham'; font-style:normal; font-weight:400; font-display:swap; src:url('./gotham-book.woff2') format('woff2'); }
+@font-face { font-family:'Gotham'; font-style:italic; font-weight:400; font-display:swap; src:url('./gotham-book-italic.woff2') format('woff2'); }
+@font-face { font-family:'Gotham'; font-style:normal; font-weight:500; font-display:swap; src:url('./gotham-medium.woff2') format('woff2'); }
+@font-face { font-family:'Gotham'; font-style:italic; font-weight:500; font-display:swap; src:url('./gotham-medium-italic.woff2') format('woff2'); }
+@font-face { font-family:'Gotham'; font-style:normal; font-weight:600; font-display:swap; src:url('./gotham-bold.woff2') format('woff2'); }
+@font-face { font-family:'Gotham'; font-style:normal; font-weight:700; font-display:swap; src:url('./gotham-bold.woff2') format('woff2'); }
+@font-face { font-family:'Gotham'; font-style:normal; font-weight:800; font-display:swap; src:url('./gotham-ultra.woff2') format('woff2'); }
+@font-face { font-family:'Gotham'; font-style:normal; font-weight:900; font-display:swap; src:url('./gotham-black.woff2') format('woff2'); }
+
+/* Fallback families below are load-bearing on slow links, not decoration. */
+@font-face { font-family:'Inter'; font-style:normal; font-weight:400; font-display:swap; src:url('./inter-400-normal.woff2') format('woff2'); }
+@font-face { font-family:'Inter'; font-style:normal; font-weight:500; font-display:swap; src:url('./inter-500-normal.woff2') format('woff2'); }
+@font-face { font-family:'Inter'; font-style:normal; font-weight:600; font-display:swap; src:url('./inter-600-normal.woff2') format('woff2'); }
+@font-face { font-family:'Inter'; font-style:normal; font-weight:700; font-display:swap; src:url('./inter-700-normal.woff2') format('woff2'); }
+@font-face { font-family:'Sora'; font-style:normal; font-weight:600; font-display:swap; src:url('./sora-600-normal.woff2') format('woff2'); }
+@font-face { font-family:'Sora'; font-style:normal; font-weight:700; font-display:swap; src:url('./sora-700-normal.woff2') format('woff2'); }
+@font-face { font-family:'IBM Plex Mono'; font-style:normal; font-weight:500; font-display:swap; src:url('./plexmono-500-normal.woff2') format('woff2'); }
+@font-face { font-family:'IBM Plex Mono'; font-style:normal; font-weight:600; font-display:swap; src:url('./plexmono-600-normal.woff2') format('woff2'); }

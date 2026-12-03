@@ -107,7 +107,7 @@ async function main() {
   check('a garbage token is refused', (await authenticateSocketToken('not.a.jwt')).ok === false);
 
   const sellerToken = await login('/seller/login', 'opticalworld@gmail.com', 'Seller123@');
-  const customerToken = await login('/auth/login', 'demo@optikart.com', 'Demo123@');
+  const customerToken = await login('/auth/login', 'demo@apnaoptician.in', 'Demo123@');
   if (!check('fixture logins succeed (seller, customer)', !!(sellerToken && customerToken))) {
     throw new Error('logins failed - cannot evaluate socket boundaries');
   }
@@ -154,7 +154,7 @@ async function main() {
   );
 
   // Revocation: sign out one token, then show the handshake refuses it too.
-  const logoutToken = await login('/auth/login', 'demo@optikart.com', 'Demo123@');
+  const logoutToken = await login('/auth/login', 'demo@apnaoptician.in', 'Demo123@');
   await fetch(`${BASE}/api/auth/logout`, { method: 'POST', headers: { Authorization: `Bearer ${logoutToken}` } });
   const revoked = await authenticateSocketToken(logoutToken);
   check(
@@ -164,11 +164,11 @@ async function main() {
   );
 
   // Order participation.
-  const buyer = await User.findOne({ email: 'demo@optikart.com' }).select('_id');
-  const stranger = await User.findOne({ email: 'testuser@optikart.com' }).select('_id');
+  const buyer = await User.findOne({ email: 'demo@apnaoptician.in' }).select('_id');
+  const stranger = await User.findOne({ email: 'testuser@apnaoptician.in' }).select('_id');
   const ownerShop = await Seller.findOne({ email: 'opticalworld@gmail.com' }).select('_id');
   const otherShop = await Seller.findOne({ email: 'visioncare@gmail.com' }).select('_id');
-  const partnerDoc = await DeliveryPartner.findOne({ email: 'suresh.partner@optikart.com' }).select('_id');
+  const partnerDoc = await DeliveryPartner.findOne({ email: 'suresh.partner@apnaoptician.in' }).select('_id');
   const probeOrder = await Order.create({
     user: buyer._id,
     seller: ownerShop._id,

@@ -40,8 +40,8 @@ const call = async (path, { token, body, method } = {}) => {
 const login = (path, email, password) => call(path, { body: { email, password } }).then((r) => r.json?.token);
 
 async function main() {
-  const brand = await login('/manufacturer/login', 'rayban.manufacturer@optikart.com', 'Manufacturer123@');
-  const retailer = await login('/manufacturer-seller/login', 'rayban.retailer1@optikart.com', 'Retailer123@');
+  const brand = await login('/manufacturer/login', 'rayban.manufacturer@apnaoptician.in', 'Manufacturer123@');
+  const retailer = await login('/manufacturer-seller/login', 'rayban.retailer1@apnaoptician.in', 'Retailer123@');
   const seller = await login('/seller/login', 'opticalworld@gmail.com', 'Seller123@');
   const admin = await login('/admin/auth/login', 'samedayopticians@gmail.com', 'Sameday123@');
   if (!check('brand, retailer, seller and admin sign in', !!(brand && retailer && seller && admin))) return finish();

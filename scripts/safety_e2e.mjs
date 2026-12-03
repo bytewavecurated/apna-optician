@@ -51,9 +51,9 @@ const ADDRESS = {
 };
 
 async function main() {
-  const customer = await login('/auth/login', 'demo@optikart.com', 'Demo123@');
-  const other = await login('/auth/login', 'testuser@optikart.com', 'Test123@');
-  const verifier = await login('/auth/login', 'meera.staff@optikart.com', 'Staff123@');
+  const customer = await login('/auth/login', 'demo@apnaoptician.in', 'Demo123@');
+  const other = await login('/auth/login', 'testuser@apnaoptician.in', 'Test123@');
+  const verifier = await login('/auth/login', 'meera.staff@apnaoptician.in', 'Staff123@');
   if (
     !check(
       'logins succeed (customer, second customer, verifier)',
@@ -131,7 +131,7 @@ async function main() {
 
   // Structured records are what the gate reads; find the one just created.
   const queue = (await call('/prescription-verification/pending', { token: verifier })).json.data || [];
-  const mine = queue.filter((v) => v.user && v.user.email === 'demo@optikart.com').slice(-1)[0];
+  const mine = queue.filter((v) => v.user && v.user.email === 'demo@apnaoptician.in').slice(-1)[0];
   if (
     !check(
       'new prescription appears in the verifier queue',
@@ -193,7 +193,7 @@ async function main() {
     },
   });
   const q2 = (await call('/prescription-verification/pending', { token: verifier })).json.data || [];
-  const fresh = q2.filter((v) => v.user?.email === 'demo@optikart.com').slice(-1)[0];
+  const fresh = q2.filter((v) => v.user?.email === 'demo@apnaoptician.in').slice(-1)[0];
   if (!check('second prescription queued for review', !!fresh, requeue.status)) return finish();
   const approved = await call(`/prescription-verification/${fresh._id}/approve`, {
     token: verifier,
@@ -242,8 +242,8 @@ const lineNeedsPower = (p) =>
   ['single vision', 'bifocal', 'progressive'].includes(String((p.variants || [])[0]?.lensType || '').toLowerCase());
 
 async function stockRace() {
-  const customer = await login('/auth/login', 'demo@optikart.com', 'Demo123@');
-  const second = (await login('/auth/login', 'testuser@optikart.com', 'Test123@')) || customer;
+  const customer = await login('/auth/login', 'demo@apnaoptician.in', 'Demo123@');
+  const second = (await login('/auth/login', 'testuser@apnaoptician.in', 'Test123@')) || customer;
 
   const seller = await login('/seller/login', 'opticalworld@gmail.com', 'Seller123@');
   const inventory = (await call('/seller/inventory?limit=120', { token: seller })).json;

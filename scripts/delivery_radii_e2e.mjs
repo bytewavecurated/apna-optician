@@ -44,10 +44,10 @@ const login = async (p, email, password) => (await call(p, { b: { email, passwor
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function main() {
-  const customer = await login('/auth/login', 'demo@optikart.com', 'Demo123@');
+  const customer = await login('/auth/login', 'demo@apnaoptician.in', 'Demo123@');
   const seller = await login('/seller/login', 'opticalworld@gmail.com', 'Seller123@');
   const admin = await login('/admin/auth/login', 'samedayopticians@gmail.com', 'Sameday123@');
-  const partner = await login('/delivery-partner/login', 'suresh.partner@optikart.com', 'Partner123@');
+  const partner = await login('/delivery-partner/login', 'suresh.partner@apnaoptician.in', 'Partner123@');
   if (!check('roles sign in', !!(customer && seller && admin && partner))) return finish();
 
   const partnerId = (await call('/delivery-partner/me', { t: partner })).json?.data?.partner?._id;

@@ -58,7 +58,7 @@ async function main() {
   const admin = (
     await call('/admin/auth/login', { body: { email: 'samedayopticians@gmail.com', password: 'Sameday123@' } })
   ).json?.token;
-  const customer = (await call('/auth/login', { body: { email: 'demo@optikart.com', password: 'Demo123@' } })).json
+  const customer = (await call('/auth/login', { body: { email: 'demo@apnaoptician.in', password: 'Demo123@' } })).json
     ?.token;
   if (!check('admin + customer login', !!admin && !!customer)) return finish();
 

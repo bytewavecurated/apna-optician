@@ -21,9 +21,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.join(here, '..', '.env') });
 
 const DEMO_ACCOUNTS = {
-  users: ['testuser@optikart.com', 'demo@optikart.com'],
+  users: ['testuser@apnaoptician.in', 'demo@apnaoptician.in'],
   admins: ['samedayopticians@gmail.com'],
-  staff: ['priya.staff@optikart.com', 'meera.staff@optikart.com'],
+  staff: ['priya.staff@apnaoptician.in', 'meera.staff@apnaoptician.in'],
   sellers: [
     'opticalworld@gmail.com',
     'visioncare@gmail.com',
@@ -36,14 +36,14 @@ const DEMO_ACCOUNTS = {
     'kavita.j@eye-dhiq.com',
     'arjun.r@eye-dhiq.com',
   ],
-  executives: ['executive.delivery@optikart.com'],
-  manufacturers: ['rayban.manufacturer@optikart.com'],
-  manufacturerSellers: ['rayban.retailer1@optikart.com'],
+  executives: ['executive.delivery@apnaoptician.in'],
+  manufacturers: ['rayban.manufacturer@apnaoptician.in'],
+  manufacturerSellers: ['rayban.retailer1@apnaoptician.in'],
   partners: [
-    'suresh.partner@optikart.com',
-    'anjali.partner@optikart.com',
-    'ramesh.partner@optikart.com',
-    'settlements.partner@optikart.com', // created by the demo data, MISSED by an earlier version of this very list
+    'suresh.partner@apnaoptician.in',
+    'anjali.partner@apnaoptician.in',
+    'ramesh.partner@apnaoptician.in',
+    'settlements.partner@apnaoptician.in', // created by the demo data, MISSED by an earlier version of this very list
   ],
 };
 
