@@ -60,7 +60,8 @@ const AdminReturnAnalytics = () => {
     <>
       <div className="container page-wrapper">
         <div style={{ marginBottom: '24px' }}>
-          <h1 style={{ fontSize: '28px', fontWeight: 700, marginBottom: '8px' }}>Return Analytics (Admin)</h1>
+          <span className="eyebrow">Returns across the marketplace</span>
+          <h1 style={{ fontSize: '28px', fontWeight: 700, margin: '6px 0 8px' }}>Return Analytics (Admin)</h1>
           <p style={{ color: 'var(--text-secondary)' }}>Platform-wide return tracking by seller and state</p>
         </div>
 
@@ -109,7 +110,9 @@ const AdminReturnAnalytics = () => {
               <FiPackage size={24} color="var(--primary)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Total Returns</span>
             </div>
-            <div style={{ fontSize: '32px', fontWeight: 700 }}>{summary.totalReturns}</div>
+            <div className="kpi-num" style={{ fontSize: '32px', fontWeight: 700 }}>
+              {summary.totalReturns}
+            </div>
           </div>
 
           <div className="card" style={{ padding: '20px' }}>
@@ -117,7 +120,9 @@ const AdminReturnAnalytics = () => {
               <FiTrendingUp size={24} color="var(--warning)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Overall Return Rate</span>
             </div>
-            <div style={{ fontSize: '32px', fontWeight: 700 }}>{summary.overallReturnRate}%</div>
+            <div className="kpi-num" style={{ fontSize: '32px', fontWeight: 700 }}>
+              {summary.overallReturnRate}%
+            </div>
           </div>
 
           <div className="card" style={{ padding: '20px' }}>
@@ -125,7 +130,9 @@ const AdminReturnAnalytics = () => {
               <FiDollarSign size={24} color="var(--success)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Total Refunded</span>
             </div>
-            <div style={{ fontSize: '32px', fontWeight: 700 }}>₹{summary.totalRefundAmount.toLocaleString()}</div>
+            <div className="kpi-num" style={{ fontSize: '32px', fontWeight: 700 }}>
+              ₹{summary.totalRefundAmount.toLocaleString()}
+            </div>
           </div>
         </div>
 

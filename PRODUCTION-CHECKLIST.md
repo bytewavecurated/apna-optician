@@ -214,3 +214,14 @@ Verification ledger — what CI already refuses to ship without:
 - Google-hosted fonts are gone by design; keep future type self-hosted.
 - Edge flood rule + paid-AI ceiling + chat limiter are in; Cloudflare-style
   mitigation remains the owner's next layer if traffic ever earns it.
+
+## Owner-side hygiene from the second risk PDF (videos 7-9)
+
+- [ ] GitHub repo settings: protect `main` (PR + green CI required), enable
+      secret scanning + push protection; one deploy-credential per automation.
+- [ ] Registrar: transfer-lock ON, account 2FA, renewal horizon 2+ years
+      (domain hijack defence has no code path - only this checkbox).
+- [ ] Keep ONE inventory of every credential + owner + rotation day (off-git);
+      the runbook phase names the values, this sheet names the places.
+- [ ] Optional next hardening per video 7: CAPTCHA provider on signup if
+      spike-watch events ever correlate with real traffic anomalies.

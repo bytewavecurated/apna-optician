@@ -11,6 +11,7 @@ const Register = () => {
     name: '',
     email: '',
     phone: '',
+    _company: '',
     dob: '',
     guardianName: '',
     guardianEmail: '',
@@ -119,6 +120,25 @@ const Register = () => {
           </div>
 
           <form onSubmit={handleSubmit} style={{ padding: '32px' }}>
+            {/* classic honeypot (attack 26 cheap-half): invisible to people,
+                  irresistible to naive scripts; the server answers filled
+                  submissions with a fake success and creates nothing */}
+            <div
+              aria-hidden="true"
+              style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}
+            >
+              <label>
+                Company website
+                <input
+                  type="text"
+                  name="_company"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={formData._company}
+                  onChange={handleChange}
+                />
+              </label>
+            </div>
             <div style={{ marginBottom: '16px' }}>
               <label
                 style={{

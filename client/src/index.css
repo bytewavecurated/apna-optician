@@ -1089,3 +1089,18 @@ textarea:focus {
     transform: scale(1.04);
   }
 }
+
+/* =============================================================================
+ * Premium layer 6 - analytics desks. The pages carry kpi-num + eyebrows now;
+ * these rules complete the voice: chart/list grids inherit calm separators,
+ * rank indices read like table-of-contents numbers, and the daily tables'
+ * numeric columns align via the layer-3 tabular rule already in force.
+ * ============================================================================= */
+.analytics-grid .card h3 {
+  letter-spacing: -0.01em;
+}
+/* Top-product / daily-breakdown rank markers (the small 24px squares) */
+.analytics-grid [style*='border-radius: 50%'] {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

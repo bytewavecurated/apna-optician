@@ -181,6 +181,22 @@ router.post('/', verifyToken, orderValidation, async (req, res) => {
       }
 
       /*
+       * Misuse door #1 of 2 (services/couponTrust.js): released-redemption
+       * history blocks the checkout. The SAME verdict gates the /coupons
+       * validate endpoint, so a code can never look valid at one door and be
+       * refused at the other.
+       */
+      {
+        const { couponMisuseVerdict } = await import('../services/couponTrust.js');
+        const mv = couponMisuseVerdict(coupon, userId);
+        if (mv.blocked) {
+          const { recordSecurityEvent } = await import('../services/securityEvents.js');
+          recordSecurityEvent('coupon_misuse_block', { detail: `${coupon.code} user=${userId} revoked=${mv.count}` });
+          return res.status(409).json({ success: false, code: 'coupon_misuse', message: mv.message });
+        }
+      }
+
+      /*
        * Scope first - a voucher written for eyeglasses or one brand cannot
        * discount lines it was never issued on. min-order is then assessed
        * against the IN-SCOPE base (the cart must contain that value in the

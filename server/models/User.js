@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { complianceFlags } from '../services/ageGate.js';
+import { normalizeEmail } from '../services/securityNet.js';
 import { installCodes } from '../services/entityIds.js';
 import bcrypt from 'bcryptjs';
 
@@ -140,6 +141,15 @@ userSchema.add({
   },
   marketingOptIn: { type: Boolean, default: null },
 });
+/* alias-normalised identity key (attack 25): uniqueness/lookups read this,
+   delivery still uses the literal email the customer typed. Pre-save keeps
+   legacy rows self-healing: the first save any flow performs backfills it. */
+userSchema.add({ emailAliasKey: { type: String, index: true } });
+userSchema.pre('save', function aliasKeyBeforeSave(next) {
+  if (this.email) this.emailAliasKey = normalizeEmail(this.email);
+  next();
+});
+
 userSchema.add({ dataOrigin: { type: String, enum: ['demo', 'live'], default: 'live', index: true } });
 const User = mongoose.model('User', userSchema);
 

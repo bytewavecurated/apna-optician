@@ -69,7 +69,8 @@ const SellerReturnAnalytics = () => {
       <Header />
       <div className="container page-wrapper">
         <div style={{ marginBottom: '24px' }}>
-          <h1 style={{ fontSize: '28px', fontWeight: 700, marginBottom: '8px' }}>Return Analytics</h1>
+          <span className="eyebrow">Returns & refunds</span>
+          <h1 style={{ fontSize: '28px', fontWeight: 700, margin: '6px 0 8px' }}>Return Analytics</h1>
           <p style={{ color: 'var(--text-secondary)' }}>Track return reasons, rates by product/category</p>
         </div>
 
@@ -118,7 +119,9 @@ const SellerReturnAnalytics = () => {
               <FiPackage size={24} color="var(--primary)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Total Returns</span>
             </div>
-            <div style={{ fontSize: '32px', fontWeight: 700 }}>{summary.totalReturns}</div>
+            <div className="kpi-num" style={{ fontSize: '32px', fontWeight: 700 }}>
+              {summary.totalReturns}
+            </div>
           </div>
 
           <div className="card" style={{ padding: '20px' }}>
@@ -126,7 +129,9 @@ const SellerReturnAnalytics = () => {
               <FiTrendingUp size={24} color="var(--warning)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Return Rate</span>
             </div>
-            <div style={{ fontSize: '32px', fontWeight: 700 }}>{summary.returnRate}%</div>
+            <div className="kpi-num" style={{ fontSize: '32px', fontWeight: 700 }}>
+              {summary.returnRate}%
+            </div>
           </div>
 
           <div className="card" style={{ padding: '20px' }}>
@@ -134,7 +139,9 @@ const SellerReturnAnalytics = () => {
               <FiDollarSign size={24} color="var(--success)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Total Refunded</span>
             </div>
-            <div style={{ fontSize: '32px', fontWeight: 700 }}>₹{summary.totalRefundAmount.toLocaleString()}</div>
+            <div className="kpi-num" style={{ fontSize: '32px', fontWeight: 700 }}>
+              ₹{summary.totalRefundAmount.toLocaleString()}
+            </div>
           </div>
 
           <div className="card" style={{ padding: '20px' }}>
@@ -142,7 +149,9 @@ const SellerReturnAnalytics = () => {
               <FiAlertTriangle size={24} color="var(--danger)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Pending Refunds</span>
             </div>
-            <div style={{ fontSize: '32px', fontWeight: 700 }}>₹{summary.pendingRefundAmount.toLocaleString()}</div>
+            <div className="kpi-num" style={{ fontSize: '32px', fontWeight: 700 }}>
+              ₹{summary.pendingRefundAmount.toLocaleString()}
+            </div>
           </div>
         </div>
 

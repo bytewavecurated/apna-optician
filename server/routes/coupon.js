@@ -105,6 +105,15 @@ router.post('/validate', verifyToken, async (req, res) => {
         const amount = Number(l.amount ?? Number(d.price || 0) * qty);
         return { category: d.category, brand: d.brand, amount };
       });
+      {
+        const { couponMisuseVerdict } = await import('../services/couponTrust.js');
+        const uid = req.user?._id || req.user?.id;
+        const mv = uid ? couponMisuseVerdict(scoped, uid) : { blocked: false };
+        if (mv.blocked) {
+          return res.status(409).json({ success: false, code: 'coupon_misuse', message: mv.message, valid: false });
+        }
+      }
+
       const { couponScopeResult, couponDiscountFor } = await import('../services/couponScope.js');
       const scope = couponScopeResult(scoped, cartLines, orderAmount);
       if (!scope.eligible) return res.status(400).json({ success: false, message: scope.reason });

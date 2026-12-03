@@ -176,7 +176,8 @@ const AdminDashboard = () => {
         }}
       >
         <div style={{ position: 'relative', zIndex: 1 }}>
-          <h1 style={{ fontSize: '32px', fontWeight: 800, margin: '0 0 8px 0', letterSpacing: '-0.5px' }}>
+          <span className="eyebrow">Marketplace pulse</span>
+          <h1 style={{ fontSize: '32px', fontWeight: 800, margin: '6px 0 8px 0', letterSpacing: '-0.5px' }}>
             Welcome back, Admin!
           </h1>
           <p style={{ fontSize: '16px', margin: 0, opacity: 0.95 }}>Here's what's happening with your store today.</p>
@@ -241,9 +242,8 @@ const AdminDashboard = () => {
                   {card.label}
                 </p>
                 <h3
+                  className="kpi-num"
                   style={{
-                    fontSize: '32px',
-                    fontWeight: 800,
                     color: 'var(--text-primary)',
                     margin: 0,
                     letterSpacing: '-0.5px',

@@ -1088,3 +1088,51 @@ states this rule where the operator will hit it.
   pattern-scanned for live-shaped credentials (AWS/Stripe-style/Razorpay-live/
   Mongo-with-creds/Cloudinary/PEM/JWT/generic long secrets), with placeholder-
   shape whitelist; browser-key and remote-font leaks fail the same gate.
+
+## Security net, batch 2 (second Vibe-Coding PDF: videos 7-9, attacks 20-32)
+
+- **Mass signups (26):** hidden honeypot field (`_company`) - filled submissions
+  receive a perfectly-shaped 201 lie and create nothing; every accepted signup
+  feeds a sliding-window SPIKE WATCH (20/10min default, `SIGNUP_SPIKE_PER_10M`)
+  that writes `signup_spike` into the admin security-events ring. Email-OTP on
+  LOGIN remains the structural defence the video's captcha aimed at.
+- **Leaked/classic passwords (20/7-hygiene):** top-100+classics HARD block at
+  register in every mode; composition (10+/2-modes) advises under PWD_SCREEN=warn
+  and blocks under PWD_SCREEN=enforce; optional HaveIBeenPwned range check
+  (BREACH_SCREEN=enforce, k-anonymity prefix, 2.5s budget, fails OPEN by design).
+- **Identity aliases (25):** `emailAliasKey` (plus-tag + gmail-dot folding) with
+  uniqueness enforced on it and every auth lookup alias-aware via `byEmail`;
+  the stored literal stays the delivery address. Model pre-save backfills legacy
+  rows on their next write.
+- **Reset-mail floods at a TARGET (27):** in-memory per-address sliding window
+  (3/15m, 12/day, `RESET_MAIL_TARGET_CAP`) applied BEFORE code stamping so
+  throttled requests cannot rotate a live code; responses stay byte-identical
+  to a successful send (no oracle), and suppressions land in the events ring.
+- **Coupon-then-refund abuse (30):** released redemptions no longer vanish -
+  they move to the coupon's `revoked` ledger; after COUPON_MISUSE_LIMIT (2)
+  releases for one user, the code locks for that user at BOTH doors (validate
+  endpoint and checkout) with the same verdict function and a security event.
+- **Staging invisibility (29):** `NOINDEX=true` makes the API emit
+  `X-Robots-Tag: noindex,nofollow,noarchive` on every response (env switch, not
+  hostname guessing); the staging env template ships it true.
+- **Prompt leakage (24):** assistant responses never carry the contract text -
+  proven on the wire (unit + e2e refuse any response containing the sentinel
+  phrases); the containment story stays honest: fenced DATA + no capabilities
+  - capped spend.
+- **Non-issues verified, not re-fixed:** open redirects (no redirect parameter
+  exists in the auth flows), client flag/paywall tampering (browser holds no
+  decisions; money/roles/coupons are server-computed - covered by the attack
+  suite), oversized uploads (5MB global multer cap AND per-route caps on every
+  one of the ten multer mounts - a CI rule now asserts NEW multer() calls must
+  declare limits), registrar lock / team key inventory / protected main (ops
+  checklist items, recorded).
+- Proofs live in `scripts/security_net_e2e.mjs` (wire + unit mix) and the
+  widened structural rules; harness count is now 56 groups.
+
+## Analytics desks (design pass 6)
+
+Seller Inventory/Return analytics, Seller analytics tiles, Admin dashboard pulse,
+Commission dashboard and admin return analytics now render their headline
+numbers in `kpi-num` (tabular Plex Mono, tight tracking) under section eyebrows,
+completing the mono-where-numbers rule: if a figure is on the page, the typeface
+says so. Rank markers inherit the mono voice via .analytics-grid rules.

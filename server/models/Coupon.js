@@ -28,6 +28,22 @@ const couponSchema = new mongoose.Schema(
     validUntil: { type: Date, required: true },
     usageLimit: { type: Number, default: 0 },
     usedBy: [usedBySchema],
+    /*
+     * The abuse ledger (attack 30): every redemption that was RELEASED because
+     * its order was cancelled/expired moves here instead of vanishing. usedBy
+     * alone punished honest cancellations (a customer whose order died could
+     * never use their coupon again - the hostage bug we removed); revoked alone
+     * would hide serial cancel-to-redeem cycles. The pair is the policy, and
+     * services/couponTrust.js is the ONE reader of what it means.
+     */
+    revoked: [
+      {
+        user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+        orderId: { type: mongoose.Schema.Types.ObjectId, ref: 'Order' },
+        at: { type: Date, default: Date.now },
+        reason: { type: String },
+      },
+    ],
     usageCount: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true },
     applicableCategories: [String],

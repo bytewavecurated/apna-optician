@@ -69,6 +69,16 @@ const scrub = (value, depth = 0) => {
 export function securityHeaders(req, res, next) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
+  /*
+   * Staging/preview hosts must be invisible to search engines (attack 29:
+   * "a staging site found on Google"). robots.txt at the edge is advice; this
+   * header is enforcement, switched by the ONE variable the runbook and the
+   * staging env template already carry (NOINDEX=true) - never by hostname
+   * guessing, which breaks the moment a clone environment appears.
+   */
+  if (['true', '1', 'yes'].includes(String(process.env.NOINDEX || '').toLowerCase())) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  }
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(), microphone=()');
   if (isProduction()) {

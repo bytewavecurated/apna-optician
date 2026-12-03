@@ -31,7 +31,12 @@ router.post('/login', authLimiter, async (req, res) => {
       return res.status(400).json({ success: false, message: 'Email and password are required.' });
     }
 
-    const admin = await User.findOne({ email, role: 'admin' });
+    const admin = await User.findOne({
+      $or: [
+        { email, role: 'admin' },
+        { email: String(email || '').toLowerCase(), role: 'admin' },
+      ],
+    });
     if (!admin) {
       return res.status(401).json({ success: false, message: 'Invalid email or password.' });
     }
@@ -142,7 +147,12 @@ router.post('/verify-otp', otpLimiter, async (req, res) => {
       return res.status(400).json({ success: false, message: 'Email and OTP are required.' });
     }
 
-    const admin = await User.findOne({ email, role: 'admin' });
+    const admin = await User.findOne({
+      $or: [
+        { email, role: 'admin' },
+        { email: String(email || '').toLowerCase(), role: 'admin' },
+      ],
+    });
     /*
      * NOT FOUND, WRONG CODE and EXPIRED now answer one identical sentence. The old
      * 404 "X not found" was a free oracle for enumerating console identities -

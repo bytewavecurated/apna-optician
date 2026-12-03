@@ -67,7 +67,8 @@ const CommissionDashboard = () => {
     <>
       <div className="container page-wrapper">
         <div style={{ marginBottom: '24px' }}>
-          <h1 style={{ fontSize: '28px', fontWeight: 700, marginBottom: '8px' }}>Commission Dashboard</h1>
+          <span className="eyebrow">Money between parties</span>
+          <h1 style={{ fontSize: '28px', fontWeight: 700, margin: '6px 0 8px' }}>Commission Dashboard</h1>
           <p style={{ color: 'var(--text-secondary)' }}>Track and manage platform commissions</p>
         </div>
 
@@ -117,7 +118,9 @@ const CommissionDashboard = () => {
                 <FiDollarSign size={24} color="var(--primary)" />
                 <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Total Commission</span>
               </div>
-              <div style={{ fontSize: '32px', fontWeight: 700 }}>₹{summary.totalCommission?.toLocaleString()}</div>
+              <div className="kpi-num" style={{ fontSize: '32px', fontWeight: 700 }}>
+                ₹{summary.totalCommission?.toLocaleString()}
+              </div>
             </div>
 
             <div className="card" style={{ padding: '20px' }}>
@@ -125,7 +128,9 @@ const CommissionDashboard = () => {
                 <FiTrendingUp size={24} color="var(--success)" />
                 <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Total Order Amount</span>
               </div>
-              <div style={{ fontSize: '32px', fontWeight: 700 }}>₹{summary.totalOrderAmount?.toLocaleString()}</div>
+              <div className="kpi-num" style={{ fontSize: '32px', fontWeight: 700 }}>
+                ₹{summary.totalOrderAmount?.toLocaleString()}
+              </div>
             </div>
 
             <div className="card" style={{ padding: '20px' }}>
@@ -133,7 +138,9 @@ const CommissionDashboard = () => {
                 <FiCheckCircle size={24} color="var(--success)" />
                 <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Total Orders</span>
               </div>
-              <div style={{ fontSize: '32px', fontWeight: 700 }}>{summary.totalOrders}</div>
+              <div className="kpi-num" style={{ fontSize: '32px', fontWeight: 700 }}>
+                {summary.totalOrders}
+              </div>
             </div>
 
             <div className="card" style={{ padding: '20px' }}>
@@ -141,7 +148,9 @@ const CommissionDashboard = () => {
                 <FiClock size={24} color="var(--warning)" />
                 <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Avg Commission %</span>
               </div>
-              <div style={{ fontSize: '32px', fontWeight: 700 }}>{summary.averageCommissionPercentage}%</div>
+              <div className="kpi-num" style={{ fontSize: '32px', fontWeight: 700 }}>
+                {summary.averageCommissionPercentage}%
+              </div>
             </div>
           </div>
         )}

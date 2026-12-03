@@ -60,6 +60,18 @@ export async function releaseCouponsForOrders(orders) {
       if (!owned.length) continue;
       coupon.usedBy = coupon.usedBy.filter((u) => String(u.orderId || '') !== String(order._id));
       coupon.usageCount = Math.max(0, (coupon.usageCount || 0) - owned.length);
+      /* keep the receipt (attack 30): the honest customer gets the coupon back
+         AND the serial-cancel pattern becomes visible on the same document */
+      if (!Array.isArray(coupon.revoked)) coupon.revoked = [];
+      for (const u of owned) {
+        coupon.revoked.push({
+          user: u.user || order.user,
+          orderId: order._id,
+          at: new Date(),
+          reason: String(order.cancellationReason || 'released').slice(0, 120),
+        });
+      }
+      if (coupon.revoked.length > 200) coupon.revoked = coupon.revoked.slice(-200);
       await coupon.save();
       released += owned.length;
     } catch (cErr) {

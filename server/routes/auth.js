@@ -12,10 +12,25 @@ import { registerValidation, loginValidation } from '../middleware/validate.js';
 import { authLimiter, otpLimiter, otpProbeLimiter } from '../middleware/rateLimiter.js';
 import { verifyToken, verifyAnyPrincipal } from '../middleware/auth.js';
 import { parseDob, ageBand, complianceFlags } from '../services/ageGate.js';
+import {
+  normalizeEmail,
+  weakPasswordVerdict,
+  breachedPassword,
+  honeypotFilled,
+  noteSignup,
+  resetSendAllowed,
+} from '../services/securityNet.js';
 import { uploadPrescription } from '../middleware/upload.js';
 import { describeOtpDelivery, sendOTP, sendPasswordReset } from '../services/email.js';
 import { otpBypassAllowed } from '../config/authMode.js';
 import { idleWindowMinutes, sessionState, CONTROLLED_ROLES } from '../services/sessionActivity.js';
+
+/* one email-identity finder for every auth surface (exact, legacy case,
+   or alias-normalised): the answer to 'who is this address', never the
+   answer to 'where do we mail'. */
+const byEmail = (raw) => ({
+  $or: [{ email: raw }, { email: String(raw || '').toLowerCase() }, { emailAliasKey: normalizeEmail(raw) }],
+});
 
 const router = express.Router();
 
@@ -34,6 +49,44 @@ router.post('/register', authLimiter, registerValidation, async (req, res) => {
      */
     if (/[<>]/.test(String(name || ''))) {
       return res.status(400).json({ success: false, message: 'Name cannot contain markup characters.' });
+    }
+
+    /*
+     * Mass-signup net (attacks 26/20). Order matters: the honeypot answers
+     * FIRST, with the exact success shape a real signup returns, so scripts
+     * learn nothing; the blocklist then stops the printed-top passwords even
+     * in warn mode (composition advice and HIBP only screen when configured);
+     * every accepted signup feeds a sliding-window spike watch whose trips land
+     * in the admin security-events ring. Email OTP on every login remains the
+     * structural defence the videos' captcha was aiming at.
+     */
+    if (honeypotFilled(req.body)) {
+      console.log(JSON.stringify({ event: 'honeypot_signup', ip: req.ip }));
+      return res.status(201).json({
+        success: true,
+        message: 'Registration successful.',
+        token: '',
+        user: {},
+        quiet: true,
+      });
+    }
+    const weak = weakPasswordVerdict(password);
+    if (weak.level === 'block') {
+      return res.status(400).json({ success: false, message: weak.reason });
+    }
+    if (weak.level === 'warn') {
+      const { recordSecurityEvent } = await import('../services/securityEvents.js');
+      recordSecurityEvent('weak_passwordAccepted', { detail: 'composition advisory only (PWD_SCREEN=warn)', email });
+    }
+    const breach = await breachedPassword(password);
+    if (breach.breached === true) {
+      return res
+        .status(400)
+        .json({ success: false, message: 'That password appears in known breach data. Choose another.' });
+    }
+    const aliasCollides = await User.findOne({ emailAliasKey: normalizeEmail(email) }).lean();
+    if (aliasCollides) {
+      return res.status(400).json({ success: false, message: 'Email already registered.' });
     }
     /*
      * DOB at sign-up: optional on the API (the storefront always asks, and
@@ -64,7 +117,7 @@ router.post('/register', authLimiter, registerValidation, async (req, res) => {
     }
 
     const existingUser = await User.findOne({
-      $or: [{ email }, { phone }],
+      $or: [{ email }, { email: String(email || '').toLowerCase() }, { phone }],
     });
 
     if (existingUser) {
@@ -76,6 +129,12 @@ router.post('/register', authLimiter, registerValidation, async (req, res) => {
       }
     }
 
+    const spike = noteSignup();
+    if (spike.spike) {
+      const { recordSecurityEvent } = await import('../services/securityEvents.js');
+      recordSecurityEvent('signup_spike', { detail: `${spike.count} signups in 10 minutes`, threshold: spike.count });
+      console.warn(JSON.stringify({ event: 'signup_spike', count: spike.count }));
+    }
     const user = new User({ name, email, phone, password });
     if (dobRaw) {
       user.dob = dobRaw;
@@ -120,7 +179,7 @@ router.post('/login', authLimiter, loginValidation, async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne(byEmail(email));
     if (!user) {
       return res.status(401).json({ success: false, message: 'Invalid email or password.' });
     }
@@ -367,7 +426,7 @@ router.post('/verify-login-otp', otpLimiter, async (req, res) => {
       return res.status(400).json({ success: false, message: 'Email and OTP are required.' });
     }
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne(byEmail(email));
     if (!matchOtp(user, 'loginOtp', otp) || !user.loginOtpExpiry || new Date() > user.loginOtpExpiry) {
       return res.status(400).json({ success: false, message: 'The code is invalid or has expired.' });
     }
@@ -566,7 +625,7 @@ router.post('/forgot-password', otpLimiter, otpProbeLimiter, async (req, res) =>
       return res.status(400).json({ success: false, message: 'Email is required.' });
     }
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne(byEmail(email));
     /*
      * Unknown emails get the SAME answer as known ones, minus the dev code (the
      * development fallback only exists where an account really was mailed).
@@ -579,6 +638,29 @@ router.post('/forgot-password', otpLimiter, otpProbeLimiter, async (req, res) =>
         success: true,
         message: 'If that email matches an account, reset instructions have been sent.',
       });
+    }
+
+    /*
+     * Victim-inbox flood guard (attack 27): per TARGET address, sliding
+     * window, and the answer stays byte-identical to a normal send - the
+     * scripter gets no signal, the mailbox gets relief, and the suppression
+     * lands in the security-events ring for the owner to see. Placed BEFORE
+     * stampOtp so throttled attempts cannot even rotate a live reset code.
+     */
+    {
+      const { resetSendAllowed } = await import('../services/securityNet.js');
+      const cap = resetSendAllowed(email, 'forgot');
+      if (!cap.allowed) {
+        const { recordSecurityEvent } = await import('../services/securityEvents.js');
+        recordSecurityEvent('reset_flood_suppressed', {
+          detail: `target cap reached (${cap.inWindow}/15m) for ${normalizeEmail(email)}`,
+          ip: req.ip,
+        });
+        return res.json({
+          success: true,
+          message: 'If that email matches an account, reset instructions have been sent.',
+        });
+      }
     }
 
     const otp = otpGenerator.generate(6, { upperCaseAlphabets: false, specialChars: false, lowerCaseAlphabets: false });
@@ -624,7 +706,7 @@ router.post('/reset-password', authLimiter, async (req, res) => {
         .json({ success: false, message: 'Password needs 8+ characters with upper, lower and a number.' });
     }
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne(byEmail(email));
     if (!matchOtp(user, 'resetOtp', otp) || !user.resetOtpExpiry || new Date() > user.resetOtpExpiry) {
       return res.status(400).json({ success: false, message: 'The code is invalid or has expired.' });
     }

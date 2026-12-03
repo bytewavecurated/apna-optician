@@ -76,7 +76,8 @@ const SellerInventoryAnalytics = () => {
       <Header />
       <div className="container page-wrapper">
         <div style={{ marginBottom: '24px' }}>
-          <h1 style={{ fontSize: '28px', fontWeight: 700, marginBottom: '8px' }}>Inventory Analytics</h1>
+          <span className="eyebrow">Stock position</span>
+          <h1 style={{ fontSize: '28px', fontWeight: 700, margin: '6px 0 8px' }}>Inventory Analytics</h1>
           <p style={{ color: 'var(--text-secondary)' }}>
             Monitor stock trends, fast/slow-moving items, and inventory health
           </p>
@@ -127,7 +128,9 @@ const SellerInventoryAnalytics = () => {
               <FiPackage size={24} color="var(--primary)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Total Products</span>
             </div>
-            <div style={{ fontSize: '32px', fontWeight: 700 }}>{summary.totalProducts}</div>
+            <div className="kpi-num" style={{ fontSize: '32px', fontWeight: 700 }}>
+              {summary.totalProducts}
+            </div>
           </div>
 
           <div className="card" style={{ padding: '20px' }}>
@@ -135,7 +138,9 @@ const SellerInventoryAnalytics = () => {
               <FiBarChart2 size={24} color="var(--primary)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Total Stock</span>
             </div>
-            <div style={{ fontSize: '32px', fontWeight: 700 }}>{summary.totalStock}</div>
+            <div className="kpi-num" style={{ fontSize: '32px', fontWeight: 700 }}>
+              {summary.totalStock}
+            </div>
           </div>
 
           <div className="card" style={{ padding: '20px' }}>
@@ -143,7 +148,9 @@ const SellerInventoryAnalytics = () => {
               <FiTrendingUp size={24} color="var(--success)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Stock Value</span>
             </div>
-            <div style={{ fontSize: '32px', fontWeight: 700 }}>₹{summary.totalStockValue.toLocaleString()}</div>
+            <div className="kpi-num" style={{ fontSize: '32px', fontWeight: 700 }}>
+              ₹{summary.totalStockValue.toLocaleString()}
+            </div>
           </div>
 
           {healthScore && (
@@ -161,7 +168,7 @@ const SellerInventoryAnalytics = () => {
                 />
                 <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Health Score</span>
               </div>
-              <div style={{ fontSize: '32px', fontWeight: 700 }}>
+              <div className="kpi-num" style={{ fontSize: '32px', fontWeight: 700 }}>
                 {healthScore.score}% ({healthScore.grade})
               </div>
             </div>

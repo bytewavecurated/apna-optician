@@ -41,7 +41,8 @@ const SellerAnalytics = () => {
               gap: '12px',
             }}
           >
-            <h1 style={{ fontSize: '22px', fontWeight: 700 }}>Analytics</h1>
+            <span className="eyebrow">Business overview</span>
+            <h1 style={{ fontSize: '22px', fontWeight: 700, marginTop: 6 }}>Analytics</h1>
             <div style={{ display: 'flex', gap: '8px' }}>
               {[
                 { label: '7 Days', value: '7d' },
@@ -117,7 +118,9 @@ const SellerAnalytics = () => {
                         <p style={{ fontSize: '13px', color: 'var(--text-light)', marginBottom: '4px' }}>
                           {card.label}
                         </p>
-                        <h3 style={{ fontSize: '24px', fontWeight: 700 }}>{card.value}</h3>
+                        <h3 className="kpi-num" style={{ fontSize: '24px', fontWeight: 700 }}>
+                          {card.value}
+                        </h3>
                       </div>
                       <div
                         style={{
