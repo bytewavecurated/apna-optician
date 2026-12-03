@@ -35,5 +35,10 @@
   "devDependencies": {
     "react-app-rewired": "^2.2.1",
     "react-scripts": "5.0.1"
+  },
+  "overrides": {
+    "engine.io-client": {
+      "ws": "^8.23.1"
+    }
   }
 }
