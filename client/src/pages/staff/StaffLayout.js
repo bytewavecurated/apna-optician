@@ -85,7 +85,7 @@ const StaffLayout = () => {
         >
           {sidebarOpen && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '18px', fontWeight: 700, color: 'var(--brand)' }}>OptiKart</span>
+              <span style={{ fontSize: '18px', fontWeight: 700, color: 'var(--brand)' }}>Apna Optician</span>
               <span
                 style={{
                   fontSize: '12px',

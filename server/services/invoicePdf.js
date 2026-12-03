@@ -1,4 +1,15 @@
 import PDFDocument from 'pdfkit';
+import fsBrand from 'node:fs';
+import pathBrand from 'node:path';
+
+/* brand mark resolved ONCE at module load; NULL must be as safe as present */
+const BRAND_LOGO_PATH = pathBrand.join(
+  pathBrand.dirname(new URL(import.meta.url).pathname),
+  '..',
+  'assets',
+  'brand-logo.png'
+);
+const BRAND_LOGO = fsBrand.existsSync(BRAND_LOGO_PATH) ? BRAND_LOGO_PATH : null;
 
 /*
  * One layout, two documents.
@@ -6,7 +17,7 @@ import PDFDocument from 'pdfkit';
  * What this file guarantees, copied from the way the real marketplace
  * invoices look (Flipkart/Amazon habits worth stealing):
  *  - identical header/grid/footline for BOTH kinds - it must be instantly
- *    recognisable as an OptiKart invoice whether the reader is the shopper
+ *    recognisable as an Apna Optician invoice whether the reader is the shopper
  *    or the shop;
  *  - a per-line table with HSN/SAC + quantity + taxable + GST amount +
  *    line total, then a totals block that re-adds visibly;
@@ -15,7 +26,7 @@ import PDFDocument from 'pdfkit';
  *  - status words that match the payment record: COD 'payable on delivery'
  *    with the exact amount, PAID with gateway reference, VOID with a
  *    reason across the face;
- *  - the SELLER document is services-invoiced by OptiKart: commission on
+ *  - the SELLER document is services-invoiced by Apna Optician: commission on
  *    the sale value with GST ADDED (exclusive basis) as its own rows and
  *    the settlement outcome (net credited / COD collected) as the footer
  *    story - numbers lifted from the settlement the money already moved
@@ -37,7 +48,7 @@ const money = (n) => {
 };
 const day = (d) =>
   d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
-const legalName = () => process.env.INVOICE_LEGAL_NAME || 'OptiKart Retail';
+const legalName = () => process.env.INVOICE_LEGAL_NAME || 'Apna Optician Retail';
 const gstin = () => process.env.INVOICE_GSTIN || '';
 const platformState = () => process.env.INVOICE_PLATFORM_STATE || '';
 const contactBits = () =>
@@ -45,7 +56,7 @@ const contactBits = () =>
 
 function header(doc, kindLabel, tagline) {
   doc.y = 40;
-  doc.rect(36, 36, 360, 3).fill('#2c3ed9');
+  doc.rect(36, 36, 360, 3).fill('#5a4bf4');
   doc.fontSize(17).font('Helvetica-Bold').fillColor(INK).text(legalName(), 36, 48);
   doc.fontSize(7.5).font('Helvetica').fillColor(MUT);
   const meta = [];
@@ -58,6 +69,18 @@ function header(doc, kindLabel, tagline) {
   meta.forEach((l, i) => doc.text(l, 36, 70 + i * 10.5));
   doc.fontSize(13).font('Helvetica-Bold').fillColor(INK).text(kindLabel, 340, 48, { width: 220, align: 'right' });
   doc.fontSize(7.5).fillColor(MUT).font('Helvetica').text(tagline, 340, 66, { width: 220, align: 'right' });
+  /*
+   * The brand mark rides the footer margin of the FIRST page (drawn after the
+   * header block so layout math stays untouched); absence of the asset must
+   * never break issuance - image() inside its own try. The STATUTORY identity
+   * lines above stay text: legalName/GSTIN are regulated content a picture
+   * cannot replace.
+   */
+  try {
+    if (BRAND_LOGO) doc.image(BRAND_LOGO, 430, 118, { fit: [128, 34], align: 'right' });
+  } catch {
+    /* the invoice is paperwork first; a missing brand asset never stops it */
+  }
   doc.y = 108;
 }
 
@@ -219,7 +242,7 @@ export async function renderInvoicePdf(inv, order) {
   header(
     doc,
     isCust ? 'TAX INVOICE' : 'TAX INVOICE - SERVICES',
-    isCust ? 'Original for the recipient' : 'OptiKart bills the seller: commission & services'
+    isCust ? 'Original for the recipient' : 'Apna Optician bills the seller: commission & services'
   );
 
   const supply =
@@ -466,7 +489,7 @@ export async function renderInvoicePdf(inv, order) {
       doc,
       deductRows,
       [
-        `Of which GST on OptiKart services (payable by the seller; input credit applies): ${money(inv.taxOnServicesTotal)}`,
+        `Of which GST on Apna Optician services (payable by the seller; input credit applies): ${money(inv.taxOnServicesTotal)}`,
       ],
       [
         inv.paymentMethod === 'cod' ? 'COD ORDER' : 'PREPAID ORDER',

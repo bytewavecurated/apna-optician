@@ -45,7 +45,7 @@ const ProductDetails = () => {
     description: product
       ? String(
           product.description ||
-            `${product.brand || 'OptiKart'} ${product.category || 'eyewear'} - available from verified sellers with prescription lens options.`
+            `${product.brand || 'Apna Optician'} ${product.category || 'eyewear'} - available from verified sellers with prescription lens options.`
         ).slice(0, 158)
       : undefined,
     image: product?.images?.[0] || undefined,
@@ -93,7 +93,7 @@ const ProductDetails = () => {
         setAvailability(res.data?.availability || null);
         setLowest30(Number(res.data?.lowestPrice30d) || null);
         if (prod) {
-          document.title = `${prod.title}${prod.brand ? ' ' + prod.brand : ''} | OptiKart`;
+          document.title = `${prod.title}${prod.brand ? ' ' + prod.brand : ''} | Apna Optician`;
           const meta = document.querySelector('meta[name="description"]');
           if (meta && prod.description) meta.setAttribute('content', String(prod.description).slice(0, 155));
         }
@@ -802,7 +802,7 @@ const ProductDetails = () => {
                   <div style={{ fontSize: '15px', fontWeight: 600, marginBottom: '6px' }}>Not on sale right now</div>
                   <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '6px' }}>
                     {availability?.reasonWhenUnsellable ||
-                      'This is in the OptiKart catalogue, but no shop is currently selling it. Keep it on your wishlist and we will show it the moment a seller lists it.'}{' '}
+                      'This is in the Apna Optician catalogue, but no shop is currently selling it. Keep it on your wishlist and we will show it the moment a seller lists it.'}{' '}
                     {availability?.directoryDirect ? 'Sold directly by the manufacturer with full lab support.' : ''}
                   </p>
                   <button className="btn btn-outline" onClick={toggleWishlist}>

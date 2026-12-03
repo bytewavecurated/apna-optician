@@ -37,7 +37,7 @@ export default function MyInvoices() {
           My invoices
         </h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: 13.5 }}>
-          Every tax invoice for your OptiKart orders, with GST shown separately where it applies.
+          Every tax invoice for your Apna Optician orders, with GST shown separately where it applies.
         </p>
 
         {loading ? <p style={{ color: 'var(--text-light)' }}>Loading…</p> : null}

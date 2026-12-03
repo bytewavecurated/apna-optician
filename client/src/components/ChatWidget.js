@@ -193,8 +193,8 @@ export default function ChatWidget({ userRole = 'user' }) {
       type: 'bot',
       text:
         userRole === 'seller'
-          ? 'Hi! Welcome to OptiKart Seller Support. How can I help you today?'
-          : 'Hi! Welcome to OptiKart Help Center. How can I assist you today?',
+          ? 'Hi! Welcome to Apna Optician Seller Support. How can I help you today?'
+          : 'Hi! Welcome to Apna Optician Help Center. How can I assist you today?',
     },
   ]);
   const [input, setInput] = useState('');

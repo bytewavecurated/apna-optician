@@ -75,8 +75,8 @@ const SupplyDeclaration = ({
       <p style={{ margin: '0 0 14px', fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
         {productName ? `You are listing ${productName}, which belongs to another company. ` : ''}
         Nothing in the catalogue can tell a frame the brand shipped you from one you bought elsewhere, so this is
-        stated, then confirmed by the brand, then verified by OptiKart. Until both have said yes it is not visible to
-        customers.
+        stated, then confirmed by the brand, then verified by Apna Optician. Until both have said yes it is not visible
+        to customers.
       </p>
 
       <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))' }}>

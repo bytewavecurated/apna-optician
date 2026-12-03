@@ -287,7 +287,7 @@ const ManufacturerSellerDashboard = () => {
                     live: 'Live in your store',
                     paused: 'Paused by you',
                     awaiting_manufacturer: 'Waiting on the brand',
-                    awaiting_admin: 'Waiting on OptiKart',
+                    awaiting_admin: 'Waiting on Apna Optician',
                     rejected: 'Refused by the brand',
                   }[listingState] || (isInInventory ? 'Listed' : 'Not listed');
 

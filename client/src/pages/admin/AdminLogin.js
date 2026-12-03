@@ -88,7 +88,7 @@ const AdminLogin = () => {
             {step === 1 ? 'Admin Panel' : 'Verify OTP'}
           </h1>
           <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '13px', marginTop: '4px' }}>
-            {step === 1 ? 'OptiKart Administration' : `Enter the 6-digit OTP sent to ${email}`}
+            {step === 1 ? 'Apna Optician Administration' : `Enter the 6-digit OTP sent to ${email}`}
           </p>
         </div>
 

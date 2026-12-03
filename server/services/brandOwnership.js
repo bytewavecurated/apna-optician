@@ -80,7 +80,7 @@ export const brandOwnersByFoldedName = async (selfManufacturerId) => {
 };
 
 export const clashMessage = (c) =>
-  `"${c.brand}" is already owned by ${c.owner} (declared there as "${c.ownerBrand}"). One brand name has one manufacturer - upload under a brand you own, or ask OptiKart to reassign it.`;
+  `"${c.brand}" is already owned by ${c.owner} (declared there as "${c.ownerBrand}"). One brand name has one manufacturer - upload under a brand you own, or ask Apna Optician to reassign it.`;
 
 /**
  * Validate a proposed brand list for one manufacturer.

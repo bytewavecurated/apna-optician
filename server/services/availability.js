@@ -191,7 +191,7 @@ const buildReason = (product, configs, totalSellers, legacySeller) => {
   if (configs.some((c) => c.buyable)) return null;
   if (!product.isActive) return 'This listing is not active.';
   if (configs.length === 0) {
-    return 'No shop sells this on OptiKart yet. Manufacturers list the catalogue here; shops choose what to stock.';
+    return 'No shop sells this on Apna Optician yet. Manufacturers list the catalogue here; shops choose what to stock.';
   }
   return 'Shops list this frame, but none can supply the configuration you picked right now - try another colour or size, or check back later.';
 };

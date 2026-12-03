@@ -52,7 +52,7 @@ export const getChatbotResponse = async (userMessage, userContext = {}) => {
     }
 
     // Prepare context for OpenAI
-    const systemPrompt = `You are OptiKart's AI shopping assistant. You help customers with:
+    const systemPrompt = `You are Apna Optician's AI shopping assistant. You help customers with:
     - Product recommendations based on face shape, style preferences, and budget
     - Order tracking and status updates
     - Return and exchange policies

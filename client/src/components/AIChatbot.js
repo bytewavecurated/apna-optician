@@ -8,7 +8,7 @@ const AIChatbot = () => {
   const [messages, setMessages] = useState([
     {
       id: 1,
-      text: "Hi! I'm the OptiKart assistant. Ask about orders, returns, payments or products.", // backend decides the brain; the chip under each reply says which
+      text: "Hi! I'm the Apna Optician assistant. Ask about orders, returns, payments or products.", // backend decides the brain; the chip under each reply says which
       sender: 'bot',
       timestamp: new Date(),
     },
@@ -154,7 +154,7 @@ const AIChatbot = () => {
           >
             <FiMessageCircle size={24} />
             <div>
-              <div style={{ fontWeight: 600, fontSize: '16px' }}>OptiKart AI Assistant</div>
+              <div style={{ fontWeight: 600, fontSize: '16px' }}>Apna Optician AI Assistant</div>
               <div style={{ fontSize: '12px', opacity: 0.9 }}>
                 {isAuthenticated ? 'Online' : 'Login for personalized help'}
               </div>

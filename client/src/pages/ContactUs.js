@@ -10,7 +10,7 @@ const ContactUs = () => {
   useSeo({
     title: 'Contact & support',
     description:
-      'Reach OptiKart support: order help, prescriptions, returns and business inquiries - with the hours that actually answer.',
+      'Reach Apna Optician support: order help, prescriptions, returns and business inquiries - with the hours that actually answer.',
   });
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
   const [loading, setLoading] = useState(false);
@@ -38,6 +38,7 @@ const ContactUs = () => {
       <Header />
       <main style={{ flex: 1 }}>
         <div className="container page-wrapper">
+          <span className="eyebrow">Talk to a human</span>
           <h1 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '8px' }}>Contact Us</h1>
           <p style={{ fontSize: '14px', color: 'var(--text-light)', marginBottom: '24px' }}>
             We'd love to hear from you
@@ -55,7 +56,7 @@ const ContactUs = () => {
                 {
                   icon: <FiMail size={20} />,
                   title: 'Email',
-                  info: 'support@optikart.in',
+                  info: 'support@apnaoptician.in',
                   sub: 'We reply within 24 hours',
                 },
                 {

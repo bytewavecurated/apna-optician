@@ -166,7 +166,7 @@ const main = async () => {
      * dataset owns - products, brands, stock rows, AND the demo coupons, help
      * articles and blog posts. Hand-listing content collections here was how
      * an earlier pass of this script cleared Product+Brand+SellerStock and
-     * left the demo vouchers and 'OptiKart Guides' blog sitting in a
+     * left the demo vouchers and 'Apna Optician Guides' blog sitting in a
      * supposedly-purged live database: half a purge is exactly the surprise
      * this script exists to end. The list is read from fixtures/inventory's
      * WIPABLE, MINUS the identity collections (users, sellers, manufacturers,

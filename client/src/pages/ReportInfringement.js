@@ -45,7 +45,7 @@ const ReportInfringement = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    window.location.href = `mailto:ip@optikart.in?subject=IP Infringement Report - ${formData.type}&body=Name: ${formData.name}%0AEmail: ${formData.email}%0AType: ${formData.type}%0ADescription: ${formData.description}%0AURLs: ${formData.urls}`;
+    window.location.href = `mailto:ip@apnaoptician.in?subject=IP Infringement Report - ${formData.type}&body=Name: ${formData.name}%0AEmail: ${formData.email}%0AType: ${formData.type}%0ADescription: ${formData.description}%0AURLs: ${formData.urls}`;
   };
 
   return (
@@ -55,7 +55,7 @@ const ReportInfringement = () => {
         <div className="container page-wrapper">
           <h1 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '8px' }}>Report IP Infringement</h1>
           <p style={{ fontSize: '14px', color: 'var(--text-light)', marginBottom: '32px' }}>
-            Use this form to report intellectual property violations on OptiKart
+            Use this form to report intellectual property violations on Apna Optician
           </p>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }} className="report-grid">
@@ -88,7 +88,7 @@ const ReportInfringement = () => {
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <FiMail size={14} style={{ color: 'var(--primary)' }} /> ip@optikart.in
+                    <FiMail size={14} style={{ color: 'var(--primary)' }} /> ip@apnaoptician.in
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <FiFileText size={14} style={{ color: 'var(--primary)' }} /> Include supporting documents for faster
@@ -210,9 +210,9 @@ const ReportInfringement = () => {
           <h2 style={{ fontSize: 16, marginBottom: 8, color: 'var(--text-primary)' }}>Designated copyright agent</h2>
           <p style={{ margin: '0 0 6px' }}>
             Notice-of-claimation filings under the Information Technology Act intermediary rules and DMCA §512(c)(2) are
-            accepted at <strong>legal@optikart.in</strong> (postal: OptiKart Legal - Copyright Agent, at the registered
-            office listed on the Terms page). Include: identification of the work, the exact URL, your contact details,
-            and the good-faith statement.
+            accepted at <strong>legal@apnaoptician.in</strong> (postal: Apna Optician Legal - Copyright Agent, at the
+            registered office listed on the Terms page). Include: identification of the work, the exact URL, your
+            contact details, and the good-faith statement.
           </p>
           <p style={{ margin: 0, fontSize: 13 }}>
             Counter-notice and reinstatement procedure: same address; the uploading party is notified before anything

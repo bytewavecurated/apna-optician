@@ -167,7 +167,7 @@ async function main() {
   const afterVerify = await call('/notifications?limit=50', { t: retailer });
   check(
     'and the shop is told it went live',
-    has(afterVerify.json, /verified by OptiKart/i),
+    has(afterVerify.json, /verified by Apna Optician/i),
     `rows ${rowsOf(afterVerify.json).length}`
   );
 

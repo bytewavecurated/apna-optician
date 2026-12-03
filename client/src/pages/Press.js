@@ -6,37 +6,37 @@ import Footer from '../components/Footer';
 const pressReleases = [
   {
     date: 'June 15, 2026',
-    title: 'OptiKart Crosses 2 Million Customer Milestone',
-    desc: "OptiKart announces reaching the 2 million registered customer mark, cementing its position as India's leading online eyewear platform.",
+    title: 'Apna Optician Crosses 2 Million Customer Milestone',
+    desc: "Apna Optician announces reaching the 2 million registered customer mark, cementing its position as India's leading online eyewear platform.",
     tag: 'Milestone',
   },
   {
     date: 'May 2, 2026',
-    title: 'OptiKart Launches AI-Powered Virtual Try-On 2.0',
+    title: 'Apna Optician Launches AI-Powered Virtual Try-On 2.0',
     desc: 'New virtual try-on technology uses advanced facial mapping for hyper-realistic previews of eyewear frames.',
     tag: 'Product',
   },
   {
     date: 'March 20, 2026',
-    title: 'OptiKart Partners with Ray-Ban for Exclusive Online Collection',
-    desc: 'Strategic partnership brings exclusive Ray-Ban frames to OptiKart customers with special launch pricing.',
+    title: 'Apna Optician Partners with Ray-Ban for Exclusive Online Collection',
+    desc: 'Strategic partnership brings exclusive Ray-Ban frames to Apna Optician customers with special launch pricing.',
     tag: 'Partnership',
   },
   {
     date: 'January 10, 2026',
-    title: 'OptiKart Raises INR 150 Crore in Series B Funding',
+    title: 'Apna Optician Raises INR 150 Crore in Series B Funding',
     desc: 'Funding led by Sequoia Capital India will accelerate technology development and expand delivery network.',
     tag: 'Funding',
   },
   {
     date: 'November 5, 2025',
-    title: 'OptiKart Expands to Tier-2 and Tier-3 Cities',
+    title: 'Apna Optician Expands to Tier-2 and Tier-3 Cities',
     desc: 'New logistics partnerships enable same-week delivery to over 500 additional cities across India.',
     tag: 'Expansion',
   },
   {
     date: 'August 18, 2025',
-    title: 'OptiKart Wins Best E-Commerce Startup at India Retail Awards',
+    title: 'Apna Optician Wins Best E-Commerce Startup at India Retail Awards',
     desc: 'Recognized for innovation in eyewear retail, customer experience, and technology-driven approach.',
     tag: 'Award',
   },
@@ -45,13 +45,13 @@ const pressReleases = [
 const mediaCoverage = [
   {
     outlet: 'Economic Times',
-    title: 'How OptiKart is Disrupting the INR 30,000 Crore Indian Eyewear Market',
+    title: 'How Apna Optician is Disrupting the INR 30,000 Crore Indian Eyewear Market',
     url: '#',
   },
-  { outlet: 'YourStory', title: 'From Garage to 2M Users: The OptiKart Journey', url: '#' },
-  { outlet: 'Inc42', title: "OptiKart's Virtual Try-On is Changing How India Buys Glasses", url: '#' },
+  { outlet: 'YourStory', title: 'From Garage to 2M Users: The Apna Optician Journey', url: '#' },
+  { outlet: 'Inc42', title: "Apna Optician's Virtual Try-On is Changing How India Buys Glasses", url: '#' },
   { outlet: 'Mint', title: 'Why Investors Are Betting Big on Online Eyewear', url: '#' },
-  { outlet: 'TechCrunch', title: 'Indian Eyewear Startup OptiKart Brings AI to Glasses Shopping', url: '#' },
+  { outlet: 'TechCrunch', title: 'Indian Eyewear Startup Apna Optician Brings AI to Glasses Shopping', url: '#' },
 ];
 
 const Press = () => {
@@ -70,6 +70,7 @@ const Press = () => {
               color: 'var(--text-white)',
             }}
           >
+            <span className="eyebrow">Newsroom</span>
             <h1 style={{ fontSize: '32px', fontWeight: 700, marginBottom: '12px' }}>Press & Media</h1>
             <p style={{ fontSize: '16px', opacity: 0.9, maxWidth: '600px', margin: '0 auto' }}>
               Latest news, media coverage, and brand resources for journalists and partners.
@@ -155,8 +156,8 @@ const Press = () => {
             <h2 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '24px' }}>Brand Assets</h2>
             <div className="card" style={{ padding: '32px' }}>
               <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '24px', lineHeight: 1.7 }}>
-                Access official OptiKart resources for editorial use. Please follow our brand guidelines when using our
-                assets. For high-resolution logos or specific imagery, contact our press team.
+                Access official Apna Optician resources for editorial use. Please follow our brand guidelines when using
+                our assets. For high-resolution logos or specific imagery, contact our press team.
               </p>
               <div
                 style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}
@@ -209,7 +210,7 @@ const Press = () => {
                 <FiMail style={{ color: 'var(--primary)' }} />
                 <div>
                   <p style={{ fontSize: '12px', color: 'var(--text-light)' }}>Email</p>
-                  <p style={{ fontSize: '14px', fontWeight: 500 }}>press@optikart.in</p>
+                  <p style={{ fontSize: '14px', fontWeight: 500 }}>press@apnaoptician.in</p>
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

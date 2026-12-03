@@ -7,7 +7,7 @@ const cancelSteps = [
   {
     num: '1',
     title: 'Go to My Orders',
-    desc: 'Log in to your OptiKart account and navigate to the "My Orders" section.',
+    desc: 'Log in to your Apna Optician account and navigate to the "My Orders" section.',
   },
   { num: '2', title: 'Select the Order', desc: 'Find the order you wish to cancel and click on "View Details".' },
   {

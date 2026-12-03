@@ -171,7 +171,7 @@ export default function Categories() {
   useSeo({
     title: 'Shop by category',
     description:
-      'Eyeglasses, sunglasses, contact lenses and eye care - every OptiKart collection, built the way people actually shop.',
+      'Eyeglasses, sunglasses, contact lenses and eye care - every Apna Optician collection, built the way people actually shop.',
   });
   return (
     <div style={styles.container}>

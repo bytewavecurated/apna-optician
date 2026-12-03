@@ -37,7 +37,7 @@ const EPRCompliance = () => {
                   lineHeight: 1.7,
                 }}
               >
-                OptiKart is committed to environmental sustainability and complies with all Extended Producer
+                Apna Optician is committed to environmental sustainability and complies with all Extended Producer
                 Responsibility (EPR) regulations under the E-Waste (Management) Rules, 2016 and Plastic Waste Management
                 Rules, 2016.
               </p>
@@ -145,8 +145,8 @@ const EPRCompliance = () => {
                 }}
               >
                 <p>
-                  OptiKart is committed to responsible waste management. Here's how you can participate in our recycling
-                  initiatives:
+                  Apna Optician is committed to responsible waste management. Here's how you can participate in our
+                  recycling initiatives:
                 </p>
                 <div
                   style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px' }}
@@ -225,11 +225,11 @@ const EPRCompliance = () => {
                   For any questions regarding our EPR compliance, recycling programs, or environmental initiatives,
                   please contact:
                   <br />
-                  <strong>Email:</strong> sustainability@optikart.in
+                  <strong>Email:</strong> sustainability@apnaoptician.in
                   <br />
                   <strong>Phone:</strong> +91 80-4567-8901
                   <br />
-                  <strong>Address:</strong> Sustainability Department, OptiKart Technologies Pvt. Ltd., Bangalore -
+                  <strong>Address:</strong> Sustainability Department, Apna Optician Technologies Pvt. Ltd., Bangalore -
                   560038
                 </p>
               </div>

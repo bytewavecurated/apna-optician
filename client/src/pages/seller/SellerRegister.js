@@ -126,7 +126,7 @@ const SellerRegister = () => {
         <div style={{ background: 'var(--bg-dark)', padding: '24px 32px' }}>
           <h1 style={{ color: 'var(--text-white)', fontSize: '22px', fontWeight: 700 }}>Seller Registration</h1>
           <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '13px', marginTop: '4px' }}>
-            Start selling on OptiKart
+            Start selling on Apna Optician
           </p>
         </div>
         {verified ? (

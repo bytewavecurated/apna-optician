@@ -24,7 +24,11 @@ const conditions = [
 ];
 
 const returnSteps = [
-  { num: '1', title: 'Login to Your Account', desc: 'Access your OptiKart account and go to "My Orders" section.' },
+  {
+    num: '1',
+    title: 'Login to Your Account',
+    desc: 'Access your Apna Optician account and go to "My Orders" section.',
+  },
   { num: '2', title: 'Select the Product', desc: 'Find the order containing the product you want to return.' },
   { num: '3', title: 'Click Return/Exchange', desc: 'Click the "Return" or "Exchange" button next to the product.' },
   { num: '4', title: 'Choose Reason', desc: 'Select the reason for return from the dropdown options.' },

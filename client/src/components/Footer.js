@@ -175,7 +175,7 @@ export default function Footer() {
   return (
     <footer style={styles.footer}>
       <div style={styles.topBanner}>
-        <span style={styles.bannerText}>Sell on OptiKart</span>
+        <span style={styles.bannerText}>Sell on Apna Optician</span>
         <Link to="/seller/register" style={styles.bannerBtn}>
           Become a Seller <FiChevronRight style={{ verticalAlign: 'middle' }} />
         </Link>
@@ -237,7 +237,7 @@ export default function Footer() {
       <div style={styles.bottomBar} className="footer-bottom">
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <Logo variant="onDark" size={18} />
-          <span style={styles.copyright}>© {new Date().getFullYear()} OptiKart. All rights reserved.</span>
+          <span style={styles.copyright}>© {new Date().getFullYear()} Apna Optician. All rights reserved.</span>
         </span>
 
         <div style={styles.policyLinks}>

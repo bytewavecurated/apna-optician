@@ -37,6 +37,7 @@ const HelpCategory = () => {
             </Link>{' '}
             / <span>{categoryName}</span>
           </nav>
+          <span className="eyebrow">Topic</span>
           <h1 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '24px' }}>{categoryName}</h1>
           {loading ? (
             <div style={{ display: 'flex', justifyContent: 'center', padding: '40px' }}>

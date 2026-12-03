@@ -239,18 +239,18 @@ export const sendGuardianConsentNotice = async (user) => {
   const g = user.guardianConsent || {};
   if (!g.email) return { sent: false, reason: 'no-guardian-email' };
   const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#1c2b29">
-    <h2 style="color:#0f5e53">A guardian consent was recorded on OptiKart</h2>
+    <h2 style="color:#0f5e53">A guardian consent was recorded on Apna Optician</h2>
     <p>Hello ${String(g.name || '').replace(/[<>]/g, '') || 'there'},</p>
-    <p>A parent/guardian consent record naming you was created for the OptiKart account <b>${user.email}</b>.</p>
+    <p>A parent/guardian consent record naming you was created for the Apna Optician account <b>${user.email}</b>.</p>
     <ul>
       <li>What it covers: placing orders on the account, and the personal data an order needs (name, address, prescription where applicable).</li>
       <li>What it does not cover: marketing. Accounts under 18 receive no marketing email from us.</li>
       <li>Contact lens purchases and face-photo analysis stay unavailable on under-18 accounts by policy.</li>
     </ul>
-    <p>If you did not give this consent, reply to this mail or write to privacy@optikart.in and the account is frozen until sorted.</p>
-    <p style="color:#66707a;font-size:12px">OptiKart · support@optikart.in</p>
+    <p>If you did not give this consent, reply to this mail or write to privacy@apnaoptician.in and the account is frozen until sorted.</p>
+    <p style="color:#66707a;font-size:12px">Apna Optician · support@apnaoptician.in</p>
   </div>`;
-  return sendMail({ to: g.email, subject: 'Guardian consent recorded for an OptiKart account', html });
+  return sendMail({ to: g.email, subject: 'Guardian consent recorded for an Apna Optician account', html });
 };
 
 export const sendOrderConfirmation = async (email, order) => {
@@ -585,7 +585,7 @@ const rupees = (n) => 'Rs. ' + Number(n || 0).toLocaleString('en-IN');
 export const sendEmail = async ({ to, subject, text, html }) => {
   try {
     const mailOptions = {
-      from: `"OptiKart" <${process.env.SMTP_USER}>`,
+      from: `"Apna Optician" <${process.env.SMTP_USER}>`,
       to,
       subject,
       text: text || '',
@@ -638,7 +638,7 @@ const emailShell = (title, introHtml, bodyHtml, footerNote = '') => `
         ${footerNote ? `<p style="font-size: 12px; color: #8a929e; margin: 22px 0 0;">${footerNote}</p>` : ''}
       </div>
       <div style="padding: 16px 24px; background: #f7f8fa; border-top: 1px solid #eef0f3;">
-        <p style="font-size: 12px; color: #8a929e; margin: 0;">You are receiving this because you have an OptiKart account.</p>
+        <p style="font-size: 12px; color: #8a929e; margin: 0;">You are receiving this because you have an Apna Optician account.</p>
       </div>
     </div>
   </div>
@@ -652,7 +652,7 @@ const row = (label, value) =>
  * Seller / manufacturer: one of their listings was edited (by them or staff).
  * Sent as an audit trail so an unauthorised change is noticeable.
  */
-export const sendProductUpdateNotification = async (email, product, changes, actorLabel = 'OptiKart team') => {
+export const sendProductUpdateNotification = async (email, product, changes, actorLabel = 'Apna Optician team') => {
   const subject = `Listing updated - ${product.title}`;
   const rows = Object.entries(changes || {})
     .map(([field, value]) =>
@@ -752,7 +752,7 @@ export const sendInvoiceMail = async ({ to, subject, introLines = [], pdfBuffer,
   }
   try {
     const info = await transport.sendMail({
-      from: `"${process.env.MAIL_FROM_NAME || 'OptiKart'}" <${process.env.SMTP_USER}>`,
+      from: `"${process.env.MAIL_FROM_NAME || 'Apna Optician'}" <${process.env.SMTP_USER}>`,
       to,
       subject,
       attachments: pdfBuffer.length ? [{ filename, content: pdfBuffer, contentType: 'application/pdf' }] : [],
@@ -763,7 +763,7 @@ export const sendInvoiceMail = async ({ to, subject, introLines = [], pdfBuffer,
             Your document is attached (PDF, ${Math.ceil((pdfBuffer.length / 1024) * 10) / 10} KB). Keep this copy for your records;
             it is also always available in your ${kind === 'seller' ? 'seller console' : 'account'}.
           </p>
-          <p style="color:#5b6272;font-size:12px">OptiKart</p>
+          <p style="color:#5b6272;font-size:12px">Apna Optician</p>
         </div>`,
     });
     return { success: true, delivered: info.accepted?.length > 0, reason: 'sent' };

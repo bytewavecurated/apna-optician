@@ -60,7 +60,7 @@ const Security = () => {
                   lineHeight: 1.7,
                 }}
               >
-                At OptiKart, we employ industry-leading security measures to protect your personal information,
+                At Apna Optician, we employ industry-leading security measures to protect your personal information,
                 financial data, and privacy. We continuously invest in security infrastructure to keep your data safe.
               </p>
             </div>
@@ -110,8 +110,8 @@ const Security = () => {
                 }}
               >
                 <p>
-                  All payments on OptiKart are processed through <strong>Razorpay</strong>, one of India's most trusted
-                  payment gateways. Here's how we ensure payment security:
+                  All payments on Apna Optician are processed through <strong>Razorpay</strong>, one of India's most
+                  trusted payment gateways. Here's how we ensure payment security:
                 </p>
                 <div
                   style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px' }}

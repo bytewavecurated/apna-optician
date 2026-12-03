@@ -21,10 +21,10 @@
    * Brand: deep lens-teal. An eyewear clinic's world is ground glass and
    * instrument calm, not marketplace blue; one accent, used sparingly.
    */
-  --brand: #0f5e53;
-  --brand-dark: #0a4a41;
-  --brand-tint: #e8f2f0;
-  --brand-glow: rgba(15, 94, 83, 0.16);
+  --brand: #5a4bf4; /* rebrand: follows the mark (overrides kept in sync) */
+  --brand-dark: #4638d8;
+  --brand-tint: #efedff;
+  --brand-glow: rgba(90, 75, 244, 0.16);
 
   /* Keep the old names as aliases so existing markup keeps working. */
   --primary: var(--brand);
@@ -45,14 +45,14 @@
 
   /* Neutrals: a calm grey ramp instead of competing surfaces. */
   --bg-page: #f7f8fa;
-  --bg-primary: #f6f8f8;
+  --bg-primary: #f7f7fb;
   --bg-secondary: #ffffff;
   --bg-white: #ffffff;
   --bg-elevated: #ffffff;
-  --bg-dark: #101114;
+  --bg-dark: #0e0c1c;
   --bg-subtle: #f1f3f6;
 
-  --text-primary: #0d1413;
+  --text-primary: #0d0b18;
   --text-secondary: #57606b;
   --text-light: #8a929e;
   --text-white: #ffffff;
@@ -772,7 +772,7 @@ textarea:focus {
 
 /* Process band: the shop's real sequence, numbered because it IS numbered. */
 .band {
-  background: #0c1413;
+  background: #0e0c1c;
   color: #e8efee;
   border-radius: var(--radius-xl);
   padding: 44px 40px;
@@ -780,7 +780,7 @@ textarea:focus {
 .band .step-no {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #7fd6c8;
+  color: #b3a8ff;
   letter-spacing: 0.18em;
 }
 .band h4 {
@@ -797,7 +797,7 @@ textarea:focus {
 
 /* Header: a dark-ink glass bar the page scrolls under, not a billboard. */
 .site-header {
-  background: rgba(12, 20, 19, 0.82) !important;
+  background: rgba(14, 12, 28, 0.85) !important;
   -webkit-backdrop-filter: saturate(180%) blur(14px);
   backdrop-filter: saturate(180%) blur(14px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
@@ -821,7 +821,7 @@ textarea:focus {
   }
   .btn:hover {
     transform: translateY(-1px);
-    box-shadow: 0 6px 16px -6px rgba(15, 94, 83, 0.35);
+    box-shadow: 0 6px 16px -6px rgba(90, 75, 244, 0.35);
   }
   .btn:active {
     transform: translateY(0);
@@ -934,7 +934,7 @@ textarea:focus {
   overflow: hidden;
 }
 .auth-head {
-  background: linear-gradient(135deg, #0c1413 0%, #10362f 90%) !important;
+  background: linear-gradient(135deg, #171233 0%, #4a3ad0 130%) !important;
 }
 .input-otp::placeholder {
   letter-spacing: 2px;
@@ -984,7 +984,7 @@ textarea:focus {
 .empty-state {
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-lg);
-  background: radial-gradient(120% 90% at 50% 0%, rgba(15, 94, 83, 0.04) 0%, transparent 55%), var(--bg-white);
+  background: radial-gradient(120% 90% at 50% 0%, rgba(90, 75, 244, 0.05) 0%, transparent 55%), var(--bg-white);
 }
 
 /* =============================================================================
@@ -1103,4 +1103,53 @@ textarea:focus {
 .analytics-grid [style*='border-radius: 50%'] {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* =============================================================================
+ * ═══ REBRAND: Apna Optician ═══════════════════════════════════════════════
+ * The system keeps its architecture (roles, mono numerals, hairlines, layout);
+ * the brand variables follow the supplied logo: Gotham wordmark type, and the
+ * mark's own gradient — purple #683FFB into blue #4684F8 — as --brand.
+ * Gotham is self-hosted + subset (fonttools, latin+devanagari); later rules
+ * intentionally override the same variables declared above: single edit here,
+ * the entire site follows (that is what tokens are for).
+ * ============================================================================= */
+@font-face {
+  font-family: 'Gotham';
+  src: url('./assets/fonts/gotham-book.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Gotham';
+  src: url('./assets/fonts/gotham-medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Gotham';
+  src: url('./assets/fonts/gotham-bold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Gotham';
+  src: url('./assets/fonts/gotham-black.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --font-heading: 'Gotham', 'Sora', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* derived from the mark: mid of #683FFB..#4684F8, darkened for text contrast */
+  --brand: #5a4bf4;
+  --brand-dark: #4638d8;
+  --brand-tint: #efedff;
+  --brand-glow: rgba(90, 75, 244, 0.16);
+  --bg-dark: #0e0c1c;
+  --text-primary: #0d0b18;
+  --rx-slip-rule: #b3a8ff;
 }

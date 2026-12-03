@@ -215,7 +215,8 @@ const ManufacturerProfileCard = () => {
           />
           <div style={hint}>
             <FiInfo size={11} style={{ verticalAlign: 'middle', marginRight: 4 }} />
-            Cannot be changed here - it is where the login code is sent. Contact OptiKart support to move the account.
+            Cannot be changed here - it is where the login code is sent. Contact Apna Optician support to move the
+            account.
           </div>
         </div>
       </div>
@@ -278,7 +279,7 @@ const ManufacturerProfileCard = () => {
           Reload
         </button>
         <span style={{ alignSelf: 'center', fontSize: 12, color: 'var(--text-secondary)' }}>
-          Saving notifies the OptiKart desk when tax or company details change.
+          Saving notifies the Apna Optician desk when tax or company details change.
         </span>
       </div>
     </div>

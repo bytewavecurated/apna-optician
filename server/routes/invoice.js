@@ -271,7 +271,7 @@ router.get('/:id/pdf', verifyAnyPrincipal, async (req, res) => {
       });
     }
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `inline; filename="OptiKart-${inv.invoiceNumber}.pdf"`);
+    res.setHeader('Content-Disposition', `inline; filename="Apna Optician-${inv.invoiceNumber}.pdf"`);
     fs.createReadStream(file).pipe(res);
   } catch (error) {
     res.status(500).json({ success: false, message: 'Server error.', error: error.message });
@@ -299,14 +299,14 @@ router.post('/:id/resend', verifyAnyPrincipal, async (req, res) => {
       subject:
         inv.type === 'customer'
           ? `Invoice ${inv.invoiceNumber} for order ${inv.orderNumber}`
-          : `OptiKart tax invoice ${inv.invoiceNumber} for order ${inv.orderNumber}`,
+          : `Apna Optician tax invoice ${inv.invoiceNumber} for order ${inv.orderNumber}`,
       introLines: [
         inv.type === 'customer'
           ? `Your tax invoice for order ${inv.orderNumber}.`
-          : `Invoice ${inv.invoiceNumber} - billed to you by OptiKart for order ${inv.orderNumber}.`,
+          : `Invoice ${inv.invoiceNumber} - billed to you by Apna Optician for order ${inv.orderNumber}.`,
       ],
       pdfBuffer: fs.readFileSync(file),
-      filename: `OptiKart-${inv.invoiceNumber}.pdf`,
+      filename: `Apna Optician-${inv.invoiceNumber}.pdf`,
       kind: inv.type,
     });
     inv.mail = {

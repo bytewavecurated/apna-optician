@@ -80,7 +80,7 @@ const Sitemap = () => {
         <div className="container page-wrapper">
           <h1 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '8px' }}>Sitemap</h1>
           <p style={{ fontSize: '14px', color: 'var(--text-light)', marginBottom: '32px' }}>
-            Complete directory of all pages on OptiKart
+            Complete directory of all pages on Apna Optician
           </p>
 
           <div

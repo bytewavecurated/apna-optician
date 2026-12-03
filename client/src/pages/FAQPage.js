@@ -6,24 +6,24 @@ import Footer from '../components/Footer';
 const faqData = {
   General: [
     {
-      q: 'What is OptiKart?',
-      a: "OptiKart is India's leading online eyewear platform offering sunglasses, eyeglasses, contact lenses, computer glasses, and sports eyewear from 100+ top brands. We serve customers across all 29 states and 8 union territories.",
+      q: 'What is Apna Optician?',
+      a: "Apna Optician is India's leading online eyewear platform offering sunglasses, eyeglasses, contact lenses, computer glasses, and sports eyewear from 100+ top brands. We serve customers across all 29 states and 8 union territories.",
     },
     {
-      q: 'How do I create an account on OptiKart?',
+      q: 'How do I create an account on Apna Optician?',
       a: 'Click on the "Login" button in the top-right corner, then select "New User? Register". Enter your name, email, phone number, and create a password. You can also sign up using Google or Facebook.',
     },
     {
-      q: 'Is OptiKart available on mobile?',
-      a: 'Yes, OptiKart is fully responsive and works seamlessly on all mobile browsers. We are also launching dedicated iOS and Android apps soon.',
+      q: 'Is Apna Optician available on mobile?',
+      a: 'Yes, Apna Optician is fully responsive and works seamlessly on all mobile browsers. We are also launching dedicated iOS and Android apps soon.',
     },
     {
       q: 'Do you have physical stores?',
-      a: 'OptiKart is currently an online-only platform. This allows us to offer better prices and wider selection. We plan to open experience centers in major cities in the future.',
+      a: 'Apna Optician is currently an online-only platform. This allows us to offer better prices and wider selection. We plan to open experience centers in major cities in the future.',
     },
     {
       q: 'How can I contact customer support?',
-      a: 'You can reach us via phone at 1800-123-4567 (Mon-Sat, 9am-9pm), email at support@optikart.in, or through the chat widget on our website. We also have a help center with detailed articles.',
+      a: 'You can reach us via phone at 1800-123-4567 (Mon-Sat, 9am-9pm), email at support@apnaoptician.in, or through the chat widget on our website. We also have a help center with detailed articles.',
     },
     {
       q: 'Do you ship internationally?',
@@ -53,7 +53,7 @@ const faqData = {
     },
     {
       q: 'What is the minimum order value?',
-      a: 'There is no minimum order value on OptiKart. However, free delivery is available on orders above INR 999 (platform fee of INR 16 still applies).',
+      a: 'There is no minimum order value on Apna Optician. However, free delivery is available on orders above INR 999 (platform fee of INR 16 still applies).',
     },
   ],
   Payments: [
@@ -127,7 +127,7 @@ const faqData = {
     },
     {
       q: 'Who pays for return shipping?',
-      a: 'OptiKart covers the return shipping cost for all valid returns. The pickup is arranged by our delivery partner at no charge to you.',
+      a: 'Apna Optician covers the return shipping cost for all valid returns. The pickup is arranged by our delivery partner at no charge to you.',
     },
     {
       q: 'What if I receive a damaged or wrong product?',
@@ -216,9 +216,10 @@ const FAQPage = () => {
       <Header />
       <main style={{ flex: 1 }}>
         <div className="container page-wrapper">
+          <span className="eyebrow">Answers</span>
           <h1 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '8px' }}>Frequently Asked Questions</h1>
           <p style={{ fontSize: '14px', color: 'var(--text-light)', marginBottom: '24px' }}>
-            Find answers to common questions about OptiKart
+            Find answers to common questions about Apna Optician
           </p>
 
           <div style={{ position: 'relative', marginBottom: '24px', maxWidth: '500px' }}>

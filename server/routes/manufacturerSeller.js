@@ -44,7 +44,7 @@ router.post('/products/:id/withdraw', verifyManufacturerSeller, async (req, res)
         success: false,
         reason: 'approved_listing',
         message:
-          'This listing was approved and may have orders against it. Ask OptiKart to remove it, or pause it instead.',
+          'This listing was approved and may have orders against it. Ask Apna Optician to remove it, or pause it instead.',
       });
     }
 

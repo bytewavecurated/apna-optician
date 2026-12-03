@@ -314,10 +314,10 @@ const Checkout = () => {
           key: keyId,
           amount: payload.amount || Math.round(total * 100),
           currency: payload.currency || 'INR',
-          name: 'OptiKart',
+          name: 'Apna Optician',
           order_id: razorpayOrderId,
           prefill: { name: address.fullName, contact: address.phone },
-          theme: { color: '#0f5e53' },
+          theme: { color: '#5a4bf4' },
           handler: async (response) => {
             try {
               // 3. Settle exactly the orders this payment covered.

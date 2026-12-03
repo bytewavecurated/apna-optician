@@ -13,7 +13,7 @@ const BlogPost = () => {
   useSeo({
     title: post ? post.title || post.heading : 'Eye care journal',
     description: String(
-      post?.excerpt || post?.content || 'Practical eye-care reading from the OptiKart journal.'
+      post?.excerpt || post?.content || 'Practical eye-care reading from the Apna Optician journal.'
     ).slice(0, 158),
     image: post?.image || post?.coverImage || undefined,
   });
@@ -104,6 +104,7 @@ const BlogPost = () => {
           <span className="badge badge-primary" style={{ marginBottom: '12px', display: 'inline-block' }}>
             {post.category}
           </span>
+          <span className="eyebrow">Reading</span>
           <h1 style={{ fontSize: '28px', fontWeight: 700, lineHeight: 1.3, marginBottom: '12px' }}>{post.title}</h1>
           <div
             style={{
@@ -115,7 +116,7 @@ const BlogPost = () => {
               marginBottom: '24px',
             }}
           >
-            <span>By {post.author?.name || 'OptiKart Team'}</span>
+            <span>By {post.author?.name || 'Apna Optician Team'}</span>
             <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
               <FiClock size={12} />{' '}
               {new Date(post.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}

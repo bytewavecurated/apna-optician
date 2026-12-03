@@ -25,7 +25,7 @@ export default function useSeo({ title, description, image }) {
   useEffect(() => {
     const prev = document.title;
     if (title) {
-      document.title = title.includes('OptiKart') ? title : `${title} | OptiKart`;
+      document.title = title.includes('Apna Optician') ? title : `${title} | Apna Optician`;
       setMeta('meta[property="og:title"]', 'property', title);
     }
     if (description) {

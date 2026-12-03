@@ -61,7 +61,8 @@ const BlogList = () => {
       <main style={{ flex: 1 }}>
         <div className="container page-wrapper">
           <div style={{ marginBottom: '24px' }}>
-            <h1 style={{ fontSize: '24px', fontWeight: 700, marginBottom: '8px' }}>OptiKart Blog</h1>
+            <span className="eyebrow">Journal</span>
+            <h1 style={{ fontSize: '24px', fontWeight: 700, marginBottom: '8px' }}>Apna Optician Blog</h1>
             <p style={{ fontSize: '14px', color: 'var(--text-light)' }}>
               Eye care tips, style guides, and the latest in eyewear technology
             </p>

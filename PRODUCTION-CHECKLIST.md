@@ -9,7 +9,7 @@ evidence.
 
 The application-side defaults are documented in SYSTEM.md; this file is the
 operational mirror. Nothing here is optional advice — it is the list of
-things a production OptiKart cannot work without, and the verification for
+things a production Apna Optician cannot work without, and the verification for
 each.
 
 ---

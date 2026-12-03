@@ -6,7 +6,7 @@ import { FiInbox } from 'react-icons/fi';
  * The platform half of a brand supply claim.
  *
  * A shop says where its stock came from, the brand confirms it supplied them,
- * and this queue is where OptiKart decides whether the listing itself is fit to
+ * and this queue is where Apna Optician decides whether the listing itself is fit to
  * stand in front of customers - price, details, and whether the story adds up.
  * Both sign-offs are required, in that order, and a listing that has only one is
  * not sellable: a brand and a shop that agree with each other cannot put

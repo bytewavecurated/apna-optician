@@ -304,8 +304,8 @@ const Register = () => {
                       style={{ marginTop: 3 }}
                     />
                     <span>
-                      I am the parent/guardian and consent to OptiKart processing this minor&apos;s order data under the
-                      DPDP Act. Consent can be withdrawn any time from the account.
+                      I am the parent/guardian and consent to Apna Optician processing this minor&apos;s order data
+                      under the DPDP Act. Consent can be withdrawn any time from the account.
                     </span>
                   </label>
                   {errors.guardianConsent && <span className="error-text">{errors.guardianConsent}</span>}

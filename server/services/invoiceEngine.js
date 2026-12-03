@@ -477,7 +477,7 @@ async function deliverMail(inv, order, pdf, stage) {
   const subject =
     inv.type === 'customer'
       ? `Invoice ${inv.invoiceNumber} for order ${inv.orderNumber}`
-      : `OptiKart tax invoice ${inv.invoiceNumber} for order ${inv.orderNumber}`;
+      : `Apna Optician tax invoice ${inv.invoiceNumber} for order ${inv.orderNumber}`;
   const intro =
     inv.type === 'customer'
       ? stage === 'paid'
@@ -486,7 +486,7 @@ async function deliverMail(inv, order, pdf, stage) {
             `Thank you for ordering from ${inv.sellerSnapshot.storeName}. Your tax invoice for order ${inv.orderNumber} is attached. Payment is ${inv.paymentMethod === 'cod' ? 'cash on delivery' : 'due via the selected method'}.`,
           ]
       : [
-          `Invoice for the commission and services OptiKart billed on order ${inv.orderNumber}. The net amount ${inv.paymentMethod === 'cod' ? 'collected in cash and settled' : 'credited'} to you is ₹${Number(
+          `Invoice for the commission and services Apna Optician billed on order ${inv.orderNumber}. The net amount ${inv.paymentMethod === 'cod' ? 'collected in cash and settled' : 'credited'} to you is ₹${Number(
             inv.netPayableToSeller || 0
           ).toFixed(2)}.`,
         ];
@@ -496,7 +496,7 @@ async function deliverMail(inv, order, pdf, stage) {
     subject,
     introLines: intro,
     pdfBuffer: pdf,
-    filename: `OptiKart-${inv.invoiceNumber}.pdf`,
+    filename: `Apna Optician-${inv.invoiceNumber}.pdf`,
     kind: inv.type,
   }).catch((e) => ({ success: false, delivered: false, reason: 'call-failed' }));
   inv.mail = {

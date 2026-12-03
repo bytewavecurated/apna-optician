@@ -7,7 +7,7 @@ const sections = [
   {
     icon: <FiDatabase size={20} />,
     title: '1. What Data We Collect',
-    content: 'We collect the following types of information when you use OptiKart:',
+    content: 'We collect the following types of information when you use Apna Optician:',
     items: [
       'Personal Information: Name, email address, phone number, delivery address, and date of birth.',
       'Account Information: Login credentials, profile preferences, and purchase history.',
@@ -48,7 +48,7 @@ const sections = [
   {
     icon: <FiCircle size={20} />,
     title: '4. Cookie Policy',
-    content: 'OptiKart uses cookies and similar tracking technologies to enhance your experience:',
+    content: 'Apna Optician uses cookies and similar tracking technologies to enhance your experience:',
     items: [
       'Essential Cookies: Required for the platform to function (login sessions, cart, security).',
       'Analytics Cookies: Help us understand how users interact with our platform (Google Analytics).',
@@ -90,9 +90,9 @@ const sections = [
     content:
       'If you have any questions, concerns, or requests regarding your personal data or this Privacy Policy, please contact our Data Protection Officer:',
     items: [
-      'Email: privacy@optikart.in',
+      'Email: privacy@apnaoptician.in',
       'Phone: 1800-123-4567 (Mon-Sat, 9am-9pm)',
-      'Address: Data Protection Officer, OptiKart Technologies Pvt. Ltd., 4th Floor, Prestige Tower, Indiranagar, Bangalore - 560038',
+      'Address: Data Protection Officer, Apna Optician Technologies Pvt. Ltd., 4th Floor, Prestige Tower, Indiranagar, Bangalore - 560038',
       'We will respond to all privacy-related requests within 30 days of receipt.',
     ],
   },
@@ -109,8 +109,8 @@ const PrivacyPolicy = () => {
             Last updated: June 1, 2026
           </p>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '32px', lineHeight: 1.7 }}>
-            At OptiKart, we respect your privacy and are committed to protecting your personal data. This Privacy Policy
-            explains how we collect, use, store, and protect your information when you use our platform.
+            At Apna Optician, we respect your privacy and are committed to protecting your personal data. This Privacy
+            Policy explains how we collect, use, store, and protect your information when you use our platform.
           </p>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '32px' }}>

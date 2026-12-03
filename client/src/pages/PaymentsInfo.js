@@ -60,7 +60,7 @@ const steps = [
 
 const faqs = [
   {
-    q: 'Is it safe to use my credit/debit card on OptiKart?',
+    q: 'Is it safe to use my credit/debit card on Apna Optician?',
     a: 'Yes. All card transactions are processed through Razorpay, a PCI-DSS Level 1 certified payment gateway. Your card details are encrypted using 256-bit SSL encryption and are never stored on our servers.',
   },
   {
@@ -93,7 +93,7 @@ const PaymentsInfo = () => {
         <div className="container page-wrapper">
           <h1 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '8px' }}>Payment Information</h1>
           <p style={{ fontSize: '14px', color: 'var(--text-light)', marginBottom: '32px' }}>
-            Everything you need to know about payments on OptiKart
+            Everything you need to know about payments on Apna Optician
           </p>
 
           <div style={{ marginBottom: '40px' }}>

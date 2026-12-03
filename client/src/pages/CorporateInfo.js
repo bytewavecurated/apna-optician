@@ -40,17 +40,18 @@ const offices = [
   {
     city: 'Bangalore (Headquarters)',
     address:
-      'OptiKart Technologies Pvt. Ltd., 4th Floor, Prestige Tower, 100 Feet Road, Indiranagar, Bangalore - 560038, Karnataka',
+      'Apna Optician Technologies Pvt. Ltd., 4th Floor, Prestige Tower, 100 Feet Road, Indiranagar, Bangalore - 560038, Karnataka',
     phone: '+91 80-4567-8900',
   },
   {
     city: 'Mumbai (Regional Office)',
-    address: 'OptiKart Technologies Pvt. Ltd., 12th Floor, Nariman Bhavan, Nariman Point, Mumbai - 400021, Maharashtra',
+    address:
+      'Apna Optician Technologies Pvt. Ltd., 12th Floor, Nariman Bhavan, Nariman Point, Mumbai - 400021, Maharashtra',
     phone: '+91 22-4567-8900',
   },
   {
     city: 'Delhi NCR (Regional Office)',
-    address: 'OptiKart Technologies Pvt. Ltd., 8th Floor, Cyber City Tower, Sector 24, Gurugram - 122002, Haryana',
+    address: 'Apna Optician Technologies Pvt. Ltd., 8th Floor, Cyber City Tower, Sector 24, Gurugram - 122002, Haryana',
     phone: '+91 124-456-7890',
   },
 ];
@@ -71,7 +72,7 @@ const CorporateInfo = () => {
             <div className="card" style={{ padding: '24px' }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }} className="reg-grid">
                 {[
-                  { label: 'Company Name', value: 'OptiKart Technologies Private Limited' },
+                  { label: 'Company Name', value: 'Apna Optician Technologies Private Limited' },
                   { label: 'CIN', value: 'U72200KA2020PTC134567' },
                   { label: 'GSTIN', value: '29AABCO1234A1Z5' },
                   { label: 'PAN', value: 'AABCO1234A' },

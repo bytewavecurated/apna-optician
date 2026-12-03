@@ -171,7 +171,7 @@ const Header = () => {
         <Link
           to="/"
           className="nav-logo"
-          aria-label="OptiKart home"
+          aria-label="Apna Optician home"
           style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}
         >
           <Logo variant="onDark" size={22} tagline />

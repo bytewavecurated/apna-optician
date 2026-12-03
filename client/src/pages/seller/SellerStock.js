@@ -23,7 +23,7 @@ const rowStateChip = (row) => {
 
   const map = {
     awaiting_manufacturer: ['Waiting on the brand', 'warning'],
-    awaiting_admin: ['Waiting on OptiKart', 'warning'],
+    awaiting_admin: ['Waiting on Apna Optician', 'warning'],
     live: ['Approved and live', 'success'],
     rejected: ['Refused by the brand', 'danger'],
     paused: ['Paused by you', 'muted'],
@@ -632,7 +632,7 @@ export default function SellerStock() {
       } else {
         toast.info(
           listing.brandLinked === true
-            ? 'Paused. Your price and stock are kept; listing it again needs the brand and OptiKart to say yes once more.'
+            ? 'Paused. Your price and stock are kept; listing it again needs the brand and Apna Optician to say yes once more.'
             : 'Hidden from buyers. Your price and stock are kept.'
         );
       }
@@ -680,7 +680,7 @@ export default function SellerStock() {
       });
       toast.success(
         draftBrandLinked(draft)
-          ? 'Sent to the brand for approval. It stays hidden from buyers until the brand and OptiKart have both said yes.'
+          ? 'Sent to the brand for approval. It stays hidden from buyers until the brand and Apna Optician have both said yes.'
           : 'Listing added'
       );
       setShowAdd(false);

@@ -87,7 +87,7 @@ const buildEmail = ({ sellerName, product, stock, fromPrice, toPrice, expiresAt,
     'If either link does not work, paste it into your browser address bar, or',
     'open your seller dashboard and confirm it from the price-change prompt.',
     '',
-    '- OptiKart',
+    '- Apna Optician',
   ];
   return lines.join('\n');
 };

@@ -9,7 +9,7 @@ import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 
 /*
- * Stocking another company's brand at OptiKart.
+ * Stocking another company's brand at Apna Optician.
  *
  * This page is why the supply-claim rule is real rather than paperwork. A
  * listing of a branded frame is a statement that the brand supplied this shop,
@@ -29,8 +29,8 @@ const STATE_META = {
     tone: 'warning',
   },
   awaiting_admin: {
-    label: 'Waiting on OptiKart',
-    detail: 'The brand confirmed it supplied you. OptiKart verifies the listing itself before it can sell.',
+    label: 'Waiting on Apna Optician',
+    detail: 'The brand confirmed it supplied you. Apna Optician verifies the listing itself before it can sell.',
     tone: 'warning',
   },
   live: {
@@ -219,7 +219,7 @@ const SellerBrandStock = () => {
               }}
             >
               Frames from a brand that supply you. Each listing is a claim about where your stock came from, so the
-              brand confirms it and OptiKart verifies the listing before buyers can see it.
+              brand confirms it and Apna Optician verifies the listing before buyers can see it.
             </p>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>

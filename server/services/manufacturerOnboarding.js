@@ -154,17 +154,17 @@ export const issueVerificationMail = async ({ m, baseUrl = process.env.FRONTEND_
     .join('');
   const result = await sendEmail({
     to: m.email,
-    subject: 'Confirm your OptiKart manufacturer details',
+    subject: 'Confirm your Apna Optician manufacturer details',
     html: `
       <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#1a1a1a">
-        <h2 style="margin-bottom:4px">Confirm your OptiKart manufacturer details</h2>
+        <h2 style="margin-bottom:4px">Confirm your Apna Optician manufacturer details</h2>
         <p style="color:#555;margin-top:0">Our desk recorded the following for <strong>${String(m.companyName).replace(/[<>&]/g, '')}</strong>. Please check every line.</p>
         <table style="border-collapse:collapse;background:#f6f6f8;border-radius:8px">${summary}</table>
         <p style="margin-top:18px"><a href="${link}" style="background:#111;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Everything is correct - verify</a></p>
         <p><a href="${link}?mode=update" style="color:#111;border:1px solid #111;padding:9px 17px;border-radius:8px;text-decoration:none">Something changed - update info</a></p>
-        <p style="color:#666;font-size:12px">Verify sends a one-time code to this email; the account activates only when you finish with it. Links expire ${expiresAt.toDateString()}. Expected none of this? Contact OptiKart support.</p>
+        <p style="color:#666;font-size:12px">Verify sends a one-time code to this email; the account activates only when you finish with it. Links expire ${expiresAt.toDateString()}. Expected none of this? Contact Apna Optician support.</p>
       </div>`,
-    text: `Confirm your OptiKart manufacturer details for ${m.companyName}.\n\n${link}\nUpdate info: ${link}?mode=update\n\nThe link expires ${expiresAt.toDateString()}. Verify sends a one-time code; activation completes only with it.`,
+    text: `Confirm your Apna Optician manufacturer details for ${m.companyName}.\n\n${link}\nUpdate info: ${link}?mode=update\n\nThe link expires ${expiresAt.toDateString()}. Verify sends a one-time code; activation completes only with it.`,
   });
   const attemptedOk = !!(result && result.success !== false);
   await Manufacturer.updateOne(

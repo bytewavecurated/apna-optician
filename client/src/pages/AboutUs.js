@@ -92,6 +92,7 @@ const AboutUs = () => {
               color: 'var(--text-white)',
             }}
           >
+            <span className="eyebrow">Who we are</span>
             <h1
               style={{
                 fontSize: 'clamp(26px, 4vw, 32px)',
@@ -116,13 +117,13 @@ const AboutUs = () => {
                 Our Story
               </h2>
               <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: '12px' }}>
-                OptiKart was born from a simple observation: buying eyewear online in India was complicated, expensive,
-                and often unreliable. Founded in 2020 by Arjun Mehta and Priya Sharma, we set out to change that by
-                creating a platform that combines the convenience of e-commerce with the expertise of a traditional
-                optician.
+                Apna Optician was born from a simple observation: buying eyewear online in India was complicated,
+                expensive, and often unreliable. Founded in 2020 by Arjun Mehta and Priya Sharma, we set out to change
+                that by creating a platform that combines the convenience of e-commerce with the expertise of a
+                traditional optician.
               </p>
               <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.8 }}>
-                Today, OptiKart serves over 2 million customers across India, offering everything from prescription
+                Today, Apna Optician serves over 2 million customers across India, offering everything from prescription
                 eyeglasses and contact lenses to premium sunglasses and computer glasses. We partner with 500+ verified
                 sellers and 100+ top brands to bring you the widest selection at the best prices.
               </p>
@@ -231,7 +232,7 @@ const AboutUs = () => {
 
           <div style={{ marginBottom: '32px' }}>
             <h2 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '24px', textAlign: 'center' }}>
-              Why Choose OptiKart?
+              Why Choose Apna Optician?
             </h2>
             <div
               style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px' }}

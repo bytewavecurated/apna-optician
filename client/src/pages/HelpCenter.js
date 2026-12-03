@@ -70,6 +70,7 @@ const HelpCenter = () => {
       <Header />
       <main style={{ flex: 1 }}>
         <div style={{ background: 'var(--primary)', padding: '40px 16px', textAlign: 'center' }}>
+          <span className="eyebrow">Help centre</span>
           <h1 style={{ fontSize: '28px', fontWeight: 700, color: 'var(--text-white)', marginBottom: '8px' }}>
             How can we help you?
           </h1>

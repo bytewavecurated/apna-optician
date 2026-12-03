@@ -91,7 +91,7 @@ const applyProfileEdit = (manufacturer, body = {}) => {
   if (body.email !== undefined && text(body.email).toLowerCase() !== String(manufacturer.email || '').toLowerCase()) {
     errors.push({
       field: 'email',
-      message: 'The sign-in email cannot be changed here. Ask OptiKart support to move the account.',
+      message: 'The sign-in email cannot be changed here. Ask Apna Optician support to move the account.',
     });
   }
 

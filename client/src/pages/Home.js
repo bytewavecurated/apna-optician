@@ -157,7 +157,7 @@ const gridStyle = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, min
 
 const Home = () => {
   useSeo({
-    title: 'OptiKart - prescription eyewear, ground to your numbers',
+    title: 'Apna Optician - prescription eyewear, ground to your numbers',
     description:
       'Frames from verified brands and shops with lenses priced and ground to your exact prescription - single vision to progressive, blue-cut to photochromic. Live tracking, 7-day returns.',
   });
@@ -258,7 +258,7 @@ const Home = () => {
          * precision, and the object beside it is the prescription slip itself -
          * specimen values, honest label, zero stock-photo theatre.
          */}
-        <section className="container home-hero" aria-label="What OptiKart does">
+        <section className="container home-hero" aria-label="What Apna Optician does">
           <div className="home-hero-grid">
             <div className="rise">
               <span className="eyebrow">Rx-verified · partner optical labs</span>

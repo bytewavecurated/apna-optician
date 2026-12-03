@@ -271,7 +271,7 @@ router.post('/admin/price-changes/:stockId/propose', verifyToken, async (req, re
       sellerId: stock.seller,
       product: { title: stock.modelNumber || stock.brand, brand: stock.brand },
       newPrice: req.body.newPrice,
-      actorLabel: req.body.reason || 'OptiKart pricing',
+      actorLabel: req.body.reason || 'Apna Optician pricing',
     });
     if (!result.success) return res.status(400).json({ success: false, message: result.error });
     res.json(result);

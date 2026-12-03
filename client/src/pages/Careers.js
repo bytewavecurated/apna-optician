@@ -144,12 +144,13 @@ const Careers = () => {
               color: 'var(--text-white)',
             }}
           >
-            <h1 style={{ fontSize: '32px', fontWeight: 700, marginBottom: '12px' }}>Join the OptiKart Team</h1>
+            <span className="eyebrow">Work with us</span>
+            <h1 style={{ fontSize: '32px', fontWeight: 700, marginBottom: '12px' }}>Join the Apna Optician Team</h1>
             <p style={{ fontSize: '16px', opacity: 0.9, maxWidth: '600px', margin: '0 auto 20px' }}>
               Help us revolutionize how India buys eyewear. We're looking for passionate people who want to make a
               difference.
             </p>
-            <a href="mailto:careers@optikart.in" className="btn btn-secondary btn-lg">
+            <a href="mailto:careers@apnaoptician.in" className="btn btn-secondary btn-lg">
               View Open Positions
             </a>
           </div>
@@ -213,7 +214,7 @@ const Careers = () => {
                     <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{job.desc}</p>
                   </div>
                   <a
-                    href={`mailto:careers@optikart.in?subject=Application for ${job.title}`}
+                    href={`mailto:careers@apnaoptician.in?subject=Application for ${job.title}`}
                     className="btn btn-primary btn-sm"
                     style={{ whiteSpace: 'nowrap' }}
                   >
@@ -296,9 +297,9 @@ const Careers = () => {
             <FiMail size={32} style={{ color: 'var(--primary)', marginBottom: '12px' }} />
             <h3 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '8px' }}>Ready to Join Us?</h3>
             <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '20px' }}>
-              Send your resume to careers@optikart.in or apply directly to any open position above.
+              Send your resume to careers@apnaoptician.in or apply directly to any open position above.
             </p>
-            <a href="mailto:careers@optikart.in?subject=Job Application" className="btn btn-primary btn-lg">
+            <a href="mailto:careers@apnaoptician.in?subject=Job Application" className="btn btn-primary btn-lg">
               <FiMail /> Send Your Resume
             </a>
           </div>

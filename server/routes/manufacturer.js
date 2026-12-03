@@ -583,8 +583,8 @@ router.post('/login', authLimiter, async (req, res) => {
           onboarding: st,
           message:
             st === 'update_requested'
-              ? 'Your update request is with the OptiKart desk. Sign-in opens once they re-create the invitation and you confirm it.'
-              : 'This company record is awaiting email confirmation - open the newest confirmation mail from OptiKart and finish with Verify + the code we send.',
+              ? 'Your update request is with the Apna Optician desk. Sign-in opens once they re-create the invitation and you confirm it.'
+              : 'This company record is awaiting email confirmation - open the newest confirmation mail from Apna Optician and finish with Verify + the code we send.',
         });
       }
       return res.status(403).json({ success: false, message: 'Account has been deactivated.' });
@@ -1244,7 +1244,7 @@ router.post('/products/bulk-upload', verifyManufacturer, upload.single('file'), 
         // this rule prevents.
         const taken = foreignBrands.get(foldBrand(brand));
         errors.push(
-          `Row ${line}: brand "${brand}" belongs to ${taken.owner} (declared there as "${taken.ownerBrand}"). One brand name can only have one manufacturer. Upload it under the brand you own, or ask OptiKart to reassign the brand.`
+          `Row ${line}: brand "${brand}" belongs to ${taken.owner} (declared there as "${taken.ownerBrand}"). One brand name can only have one manufacturer. Upload it under the brand you own, or ask Apna Optician to reassign the brand.`
         );
         continue;
       } else if (allowedBrands.size && !allowedBrands.has(brand.toLowerCase())) {

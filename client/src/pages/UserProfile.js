@@ -310,6 +310,7 @@ const UserProfile = () => {
                       marginBottom: '24px',
                     }}
                   >
+                    <span className="eyebrow">Your account</span>
                     <h2 style={{ fontSize: '18px', fontWeight: 600 }}>Profile Information</h2>
                     {!editing && (
                       <button

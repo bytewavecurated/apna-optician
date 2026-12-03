@@ -79,8 +79,8 @@ const ShippingInfo = () => {
                 <div>
                   <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '8px' }}>Shipping Charges</h3>
                   <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: '8px' }}>
-                    OptiKart charges a flat <strong>INR 16 platform fee</strong> on all orders. Additionally, standard
-                    Shiprocket delivery charges apply based on the weight and destination of your order.
+                    Apna Optician charges a flat <strong>INR 16 platform fee</strong> on all orders. Additionally,
+                    standard Shiprocket delivery charges apply based on the weight and destination of your order.
                   </p>
                   <ul className="list-clean">
                     <li>
@@ -194,7 +194,7 @@ const ShippingInfo = () => {
                   {
                     icon: <FiPackage size={20} />,
                     title: 'My Orders Page',
-                    desc: 'Track all your orders from your OptiKart account dashboard.',
+                    desc: 'Track all your orders from your Apna Optician account dashboard.',
                   },
                   {
                     icon: <FiMapPin size={20} />,

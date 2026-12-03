@@ -1,28 +1,20 @@
 import React from 'react';
 
-/**
- * OptiKart brand lockup.
+/*
+ * The Apna Optician lockup - THE supplied logo, not a hand-drawn stand-in.
  *
- * The mark is a pair of lenses joined by a bridge, drawn on a 24-unit grid so it
- * stays crisp at any size. It is used in the header, the footer, the favicon and
- * as the app icon; the wordmark is set in Montserrat so it always matches the
- * rest of the product typography.
+ * Assets produced at rebrand time from the supplied CorelDRAW files:
+ *   /logo.svg        horizontal lockup (lens-pin mark + two-tone wordmark),
+ *                    viewBox trimmed from the original A4 page canvas
+ *   /favicon-192.png icon-only crop, transparent
+ * The wordmark's two-tone fills ARE the brand palette (--brand derives from
+ * them), so the image renders unchanged on light surfaces. On dark surfaces it
+ * sits in a quiet light chip rather than being recolored - a supplied logo is
+ * never "fixed" by hand; it is given the right frame.
  *
- * Variants:
- *   onDark - for the dark app bar and footer
- *   onLight - default, for light surfaces
- *   mark   - symbol only (no wordmark)
+ * The old component API (variant/size/tagline/call-sites) is preserved so the
+ * header, footer, seven login doors and the admin rail all switch together.
  */
-const MONOGRAM_PATHS = {
-  leftLens:
-    'M3.2 9.4h6.1a1.6 1.6 0 0 1 1.6 1.6v2.6a2.6 2.6 0 0 1-2.6 2.6H4.2a2.6 2.6 0 0 1-2.6-2.6v-2.6a1.6 1.6 0 0 1 1.6-1.6Z',
-  rightLens:
-    'M14.7 9.4h6.1a1.6 1.6 0 0 1 1.6 1.6v2.6a2.6 2.6 0 0 1-2.6 2.6h-4.1a2.6 2.6 0 0 1-2.6-2.6v-2.6a1.6 1.6 0 0 1 1.6-1.6Z',
-  bridge: 'M10.9 11.6c.7-.9 1.5-.9 2.2 0',
-  leftTemple: 'M1.6 10.6 0.2 8.6',
-  rightTemple: 'M22.4 10.6l1.4-2',
-};
-
 export default function Logo({
   variant = 'onLight',
   size = 26,
@@ -32,71 +24,50 @@ export default function Logo({
   style,
 }) {
   const isDark = variant === 'onDark';
-  const accent = 'var(--brand)';
-  const textColor = isDark ? 'var(--bg-white)' : 'var(--text-primary)';
-  const subColor = isDark ? 'rgba(255,255,255,0.62)' : 'var(--text-secondary)';
+  const height = Math.max(size * 0.95, 18);
+  const subColor = isDark ? 'rgba(255,255,255,0.72)' : 'var(--text-secondary)';
+
+  const mark = (
+    <img
+      src="/favicon-192.png"
+      alt="Apna Optician"
+      style={{
+        height: isDark ? height : height,
+        width: 'auto',
+        display: 'block',
+        flexShrink: 0,
+        borderRadius: 8,
+        // on dark, the chip keeps the mark legible without touching its colours
+        ...(isDark
+          ? { background: '#ffffff', padding: 3, boxSizing: 'content-box', marginLeft: -3, marginTop: -3 }
+          : {}),
+      }}
+    />
+  );
+
+  if (!showWordmark) return <span style={{ display: 'inline-flex', ...style }}>{mark}</span>;
 
   return (
     <span
       style={{
         display: 'inline-flex',
-        alignItems: 'center',
-        gap,
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        gap: tagline ? 5 : 0,
         textDecoration: 'none',
         lineHeight: 1,
         ...style,
       }}
     >
-      <svg
-        width={size}
-        height={size * (20 / 24)}
-        viewBox="0 0 24 20"
-        role="img"
-        focusable="false"
-        aria-label="OptiKart logo"
-        style={{ display: 'block', flexShrink: 0, overflow: 'visible' }}
+      <span
+        style={
+          isDark
+            ? { background: '#ffffff', padding: '7px 16px', borderRadius: 999, display: 'inline-flex' }
+            : { display: 'inline-flex' }
+        }
       >
-        <g fill="none" stroke={accent} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d={MONOGRAM_PATHS.leftLens} />
-          <path d={MONOGRAM_PATHS.rightLens} />
-          <path d={MONOGRAM_PATHS.bridge} />
-          <path d={MONOGRAM_PATHS.leftTemple} />
-          <path d={MONOGRAM_PATHS.rightTemple} />
-        </g>
-      </svg>
-
-      {showWordmark && (
-        <span style={{ display: 'flex', flexDirection: 'column', gap: tagline ? 3 : 0 }}>
-          <span
-            style={{
-              fontFamily: 'var(--font-body)',
-              fontSize: size * 0.78,
-              fontWeight: 800,
-              letterSpacing: '-0.02em',
-              color: textColor,
-              whiteSpace: 'nowrap',
-            }}
-          >
-            Opti<span style={{ color: accent }}>Kart</span>
-          </span>
-          {tagline && (
-            <span
-              className="logo-tagline"
-              style={{
-                fontFamily: 'var(--font-body)',
-                fontSize: Math.max(9, size * 0.27),
-                fontWeight: 500,
-                letterSpacing: '0.18em',
-                textTransform: 'uppercase',
-                color: subColor,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              Eyewear, fitted right
-            </span>
-          )}
-        </span>
-      )}
+        <img src="/logo.svg" alt="Apna Optician" style={{ height, width: 'auto', display: 'block' }} />
+      </span>
     </span>
   );
 }

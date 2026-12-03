@@ -80,7 +80,7 @@ const ManufacturerOnboarding = () => {
     pending_verification: 'Step 1: confirm the recorded details below, or ask for corrections.',
     pending_otp: 'A 6-digit activation code has been sent to the email above. Enter it to finish.',
     update_requested:
-      'Your corrections are with the OptiKart desk. Nothing is live yet; a fresh confirmation mail follows when they re-create the invitation.',
+      'Your corrections are with the Apna Optician desk. Nothing is live yet; a fresh confirmation mail follows when they re-create the invitation.',
     active: 'This manufacturer record is confirmed and active. Sign in from the manufacturer console.',
     declined: 'This invitation was closed by the desk.',
   };
@@ -269,8 +269,8 @@ const ManufacturerOnboarding = () => {
           <form className="card" style={{ padding: 20, marginBottom: 16 }} onSubmit={onUpdate}>
             <h2 style={{ fontSize: 16, marginTop: 0 }}>Propose corrections</h2>
             <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-              Only fill what is wrong. These go to the OptiKart desk as a proposal - a fresh confirmation mail arrives
-              once they apply them, and nothing is live until you verify that one.
+              Only fill what is wrong. These go to the Apna Optician desk as a proposal - a fresh confirmation mail
+              arrives once they apply them, and nothing is live until you verify that one.
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               {UPD_FIELDS.map((f) => (

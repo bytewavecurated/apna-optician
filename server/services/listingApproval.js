@@ -284,7 +284,7 @@ export const decideAsManufacturer = async ({ listingKind, id, decision, reason, 
     stage: chosen === 'approve' ? 'approved by the brand' : 'refused by the brand',
     title:
       chosen === 'approve'
-        ? 'The brand confirmed it supplied this stock; OptiKart verifies it next'
+        ? 'The brand confirmed it supplied this stock; Apna Optician verifies it next'
         : 'The brand says it did not supply this stock',
     reason: String(reason || ''),
   });
@@ -390,11 +390,11 @@ export const decideAsAdmin = async ({ listingKind, id, decision, reason, actorLa
   await notifyShop({
     doc,
     kind,
-    stage: chosen === 'approve' ? 'verified by OptiKart' : 'refused by OptiKart',
+    stage: chosen === 'approve' ? 'verified by Apna Optician' : 'refused by Apna Optician',
     title:
       chosen === 'approve'
         ? 'Verified - this listing is now visible to buyers'
-        : 'OptiKart did not verify this listing',
+        : 'Apna Optician did not verify this listing',
     reason: String(reason || ''),
   });
   await doc.save();
