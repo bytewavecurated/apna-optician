@@ -1,5 +1,6 @@
 import axios from 'axios';
 import hotToast from 'react-hot-toast';
+import { TOKEN_KEY, ROLE_KEY, USER_KEY, SESSION_EXPIRY_KEY } from './storageKeys';
 
 // Default to same-origin `/api`. That works both under the CRA dev server
 // (which proxies /api to the backend, see package.json) and when the Express
@@ -21,7 +22,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('optikart_token');
+    const token = localStorage.getItem(TOKEN_KEY);
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -34,7 +35,7 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error.response?.status;
-    const role = localStorage.getItem('optikart_role');
+    const role = localStorage.getItem(ROLE_KEY);
     const path = window.location.pathname;
 
     // Login endpoints must surface their own error instead of triggering a
@@ -60,10 +61,10 @@ api.interceptors.response.use(
       // requires it. A 401 from an optional call on a public page must not
       // log a signed-in seller out of their dashboard.
       if (onProtectedArea) {
-        localStorage.removeItem('optikart_token');
-        localStorage.removeItem('optikart_role');
-        localStorage.removeItem('optikart_user');
-        localStorage.removeItem('optikart_session_expiry');
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(ROLE_KEY);
+        localStorage.removeItem(USER_KEY);
+        localStorage.removeItem(SESSION_EXPIRY_KEY);
 
         if (onSellerArea || role === 'seller') {
           window.location.href = '/seller/login';

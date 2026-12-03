@@ -1137,6 +1137,20 @@ numbers in `kpi-num` (tabular Plex Mono, tight tracking) under section eyebrows,
 completing the mono-where-numbers rule: if a figure is on the page, the typeface
 says so. Rank markers inherit the mono voice via .analytics-grid rules.
 
+**Infra identifiers — pre-launch completion (Dec 2026):** once the owner confirmed no
+launch had happened (no live sessions, no production volumes), browser storage keys and
+compose project/volume names migrated to `apnaoptician*` as well: keys now live in ONE
+module (`client/src/services/storageKeys.js`, replacing literals scattered across seven
+files — the drift hazard that makes this rename dangerous once real), compose project
+`apnaoptician`, staging override `apnaoptician-staging`, nginx upstream/`proxy_pass`
+`apna_api`. ONE-TIME on the owner's existing local/staging hosts: carry volumes
+(`docker run --rm -v optikart_mongo-data:/from -v apnaoptician_mongo-data:/to alpine cp -a /from/. /to/`,
+same for uploads) or accept a clean slate. Renaming the GitHub repo (`optikart-test`) is a
+console action whenever convenient; then `git remote set-url origin <new>`. Intentional
+survivors, BY DUTY: `optikart`/`optikart123` remain in the signup password BLOCKLIST (a
+retired brand password is exactly what staff will type — the list refuses it), and the
+golive audit keeps its `@optikart.` remnant detector (a scanner must know its prey).
+
 **Type faces (rebrand addendum):** the base font of the entire site is the
 supplied Gotham family - ten self-hosted subset faces (Thin 100 through Black
 900 plus Book/Medium italics, ~110KB total, latin+devanagari+₹) wired through

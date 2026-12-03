@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
 import toast from 'react-hot-toast';
 import CardImage from './CardImage.jsx';
+import { COMPARE_KEY } from '../services/storageKeys';
 
 const styles = {
   card: {
@@ -229,7 +230,7 @@ export default function ProductCard({ product }) {
     e.stopPropagation();
 
     // Get current compare list from localStorage
-    const compareList = JSON.parse(localStorage.getItem('optikart_compare') || '[]');
+    const compareList = JSON.parse(localStorage.getItem(COMPARE_KEY) || '[]');
 
     // Check if product already in compare list
     if (compareList.find((p) => p._id === (id || _id))) {
@@ -245,7 +246,7 @@ export default function ProductCard({ product }) {
 
     // Add product to compare list
     compareList.push({ _id: id || _id, name: title, brand, image, price });
-    localStorage.setItem('optikart_compare', JSON.stringify(compareList));
+    localStorage.setItem(COMPARE_KEY, JSON.stringify(compareList));
 
     toast.success('Added to comparison');
   };

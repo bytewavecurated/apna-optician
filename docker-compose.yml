@@ -28,7 +28,7 @@
 #    no read-only fs, no storage provider forced.
 # =============================================================================
 
-name: optikart
+name: apnaoptician
 
 services:
   mongo:

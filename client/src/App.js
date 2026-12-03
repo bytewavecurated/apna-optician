@@ -143,7 +143,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 
   /*
    * The role used to be read straight from localStorage, and any page could put
-   * whatever it liked in that key: writing optikart_role="staff" while signed in
+   * whatever it liked in that key: writing apnaoptician_role="staff" while signed in
    * as a manufacturer was enough to walk into the staff panel. The role now comes
    * from the identity the server returned at sign-in, and a session with no
    * identity behind it is treated as signed out.

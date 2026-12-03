@@ -2,12 +2,9 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import api from '../services/api';
 import { connectSocket, disconnectSocket } from '../services/socket';
 import toast from 'react-hot-toast';
+import { TOKEN_KEY, ROLE_KEY, USER_KEY, SESSION_EXPIRY_KEY } from '../services/storageKeys';
 
 const AuthContext = createContext(null);
-
-const TOKEN_KEY = 'optikart_token';
-const ROLE_KEY = 'optikart_role';
-const USER_KEY = 'optikart_user';
 
 /*
  * The role a shopper's session carries.
@@ -21,7 +18,6 @@ const USER_KEY = 'optikart_user';
  */
 export const STORAGE_ROLE_USER = 'user';
 export const CUSTOMER_ROLE = 'customer';
-const SESSION_EXPIRY_KEY = 'optikart_session_expiry';
 
 const SESSION_DURATION = {
   user: 30 * 24 * 60 * 60 * 1000,

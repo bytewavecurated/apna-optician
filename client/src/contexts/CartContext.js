@@ -2,11 +2,9 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { useUserBehavior } from './UserBehaviorContext';
 import { useAuth } from './AuthContext';
 import toast from 'react-hot-toast';
+import { CART_KEY, DESELECT_KEY, COUPON_KEY } from '../services/storageKeys';
 
 const CartContext = createContext(null);
-
-const CART_KEY = 'optikart_cart';
-const DESELECT_KEY = 'optikart_cart_deselected';
 
 // Stable identity for a cart line, so selection survives reordering.
 export const lineKey = (item) =>
@@ -16,7 +14,6 @@ export const lineKey = (item) =>
     item?.variant?.size || '',
     item?.variant?.lensType || '',
   ].join('|');
-const COUPON_KEY = 'optikart_coupon';
 // Logged-in shoppers may hold up to 25 line items in the cart.
 const MAX_ITEMS = 25;
 const DELIVERY_CHARGE_PER_ITEM = 16;
@@ -38,7 +35,7 @@ export const CartProvider = ({ children }) => {
   // the common case needs no interaction.
   const [deselected, setDeselectedRaw] = useState(() => {
     try {
-      const raw = localStorage.getItem('optikart_cart_deselected');
+      const raw = localStorage.getItem(DESELECT_KEY);
       return raw ? new Set(JSON.parse(raw)) : new Set();
     } catch {
       return new Set();

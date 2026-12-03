@@ -19,6 +19,7 @@ import {
   FiAlertTriangle,
 } from 'react-icons/fi';
 import { toastError } from '../../services/errors.js';
+import { TOKEN_KEY, ROLE_KEY } from '../../services/storageKeys';
 
 /**
  * One leg of a route. Shows an embedded map only when real coordinates exist,
@@ -170,8 +171,8 @@ const DeliveryPartnerDashboard = () => {
       });
     } catch (error) {
       if (error.response?.status === 401) {
-        localStorage.removeItem('optikart_token');
-        localStorage.removeItem('optikart_role');
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(ROLE_KEY);
         navigate('/delivery-partner/login');
         return;
       }

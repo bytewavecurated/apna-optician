@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FiClock } from 'react-icons/fi';
 import api, { auth as authApi } from '../services/api';
 import { toast } from '../services/api';
+import { TOKEN_KEY, ROLE_KEY, USER_KEY, SESSION_EXPIRY_KEY } from '../services/storageKeys';
 
 /*
  * Signs a console out when it has genuinely been left alone.
@@ -44,16 +45,14 @@ const SessionIdleWatch = () => {
     async (message) => {
       if (signedOut.current) return;
       signedOut.current = true;
-      const role = localStorage.getItem('optikart_role');
+      const role = localStorage.getItem(ROLE_KEY);
       try {
         const path = role === 'seller' ? '/seller/logout' : LOGIN_BY_ROLE[role] ? `/auth/logout` : '/auth/logout';
         await api.post(path).catch(() => {});
       } finally {
         // The console-specific logout actions also clear context state; a plain
         // reload does the same job without importing every role's context.
-        ['optikart_token', 'optikart_role', 'optikart_user', 'optikart_session_expiry'].forEach((k) =>
-          localStorage.removeItem(k)
-        );
+        [TOKEN_KEY, ROLE_KEY, USER_KEY, SESSION_EXPIRY_KEY].forEach((k) => localStorage.removeItem(k));
         toast.info(message || 'Signed out after a period of inactivity.');
         navigate(LOGIN_BY_ROLE[role] || '/login', { replace: true });
         window.setTimeout(() => window.location.reload(), 150);
@@ -67,8 +66,8 @@ const SessionIdleWatch = () => {
     let timer = null;
 
     const tick = async () => {
-      const role = localStorage.getItem('optikart_role');
-      if (!role || !LOGIN_BY_ROLE[role] || !localStorage.getItem('optikart_token')) {
+      const role = localStorage.getItem(ROLE_KEY);
+      if (!role || !LOGIN_BY_ROLE[role] || !localStorage.getItem(TOKEN_KEY)) {
         if (!stopped) setCountdown(null);
         return;
       }
