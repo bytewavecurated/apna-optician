@@ -196,7 +196,7 @@ jobs:
 
       - name: Edge serves the SPA
         run: |
-          curl -fsS http://127.0.0.1:18080/ | grep -qi "OptiKart"
+          curl -fsS http://127.0.0.1:18080/ | grep -qi "Apna Optician"
           docker compose ps api | tail -1 | grep -i "(healthy)"
 
       # 42 = socket namespace refused without a token, which is the
