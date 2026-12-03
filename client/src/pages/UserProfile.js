@@ -13,6 +13,7 @@ import {
   FiLogOut,
   FiFileText,
   FiCheck,
+  FiCalendar,
 } from 'react-icons/fi';
 import { useAuth } from '../contexts/AuthContext';
 import { auth } from '../services/api';
@@ -43,6 +44,7 @@ const UserProfile = () => {
     name: user?.name || '',
     email: user?.email || '',
     phone: user?.phone || '',
+    dob: (user && user.dob) || '',
   });
 
   useEffect(() => {
@@ -83,6 +85,8 @@ const UserProfile = () => {
     const result = await updateProfile({
       name: formData.name,
       phone: formData.phone,
+      // server-side: validates, refuses implausible dates, keeps minors honest
+      ...(formData.dob ? { dob: formData.dob } : {}),
     });
     if (result.success) {
       setEditing(false);
@@ -332,6 +336,22 @@ const UserProfile = () => {
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         disabled={!editing}
+                      />
+                    </div>
+                    <div className="input-group">
+                      <label>
+                        <FiCalendar size={14} style={{ marginRight: '6px' }} />
+                        Date of birth
+                      </label>
+                      {/* One line of enforcement for two reasons: the law wants
+                          an age on file, the checkout gate will ask anyway -
+                          offering it here is the Polite version of the same rule. */}
+                      <input
+                        type="date"
+                        value={formData.dob || ''}
+                        onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
+                        disabled={!editing}
+                        max={new Date().toISOString().slice(0, 10)}
                       />
                     </div>
                     <div className="input-group">

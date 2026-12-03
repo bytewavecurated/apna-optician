@@ -36,6 +36,7 @@ const writeDemoData = async () => {
       email: 'samedayopticians@gmail.com',
       password: 'Sameday123@',
       role: 'admin',
+      dob: '1988-07-14',
       phone: '9999999999',
     });
     console.log('Admin created:', admin.email);
@@ -47,6 +48,7 @@ const writeDemoData = async () => {
         email: 'testuser@optikart.com',
         password: 'Test123@',
         role: 'user',
+        dob: '1988-07-14',
         phone: '9876543219',
         isActive: true,
       },
@@ -55,6 +57,7 @@ const writeDemoData = async () => {
         email: 'demo@optikart.com',
         password: 'Demo123@',
         role: 'user',
+        dob: '1988-07-14',
         phone: '9876543218',
         isActive: true,
       },

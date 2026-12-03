@@ -252,6 +252,7 @@ export default function ProductCard({ product }) {
 
   return (
     <Link
+      className="p-card"
       to={`/product/${id || _id}`}
       style={{
         ...styles.card,
@@ -262,7 +263,7 @@ export default function ProductCard({ product }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      <div style={styles.imageWrap}>
+      <div className="p-imgwrap" style={styles.imageWrap}>
         <CardImage src={image} alt={title} style={styles.image} imgStyle={styles.image} />
         <button
           style={styles.compareBtn}

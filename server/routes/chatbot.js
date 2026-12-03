@@ -1,4 +1,20 @@
 import express from 'express';
+import { chatbotLimiter, paidAiLimiter } from '../middleware/rateLimiter.js';
+
+/*
+ * Channel limit AND spend limit: the paid ceiling only matters while a paid
+ * provider is actually configured, so paidAiLimiter joins the chain exactly
+ * then (decided per request, not at import - flipping CHATBOT keys on needs no
+ * redeploy of middleware).
+ */
+const chatbotGate = (req, res, next) => {
+  chatbotLimiter(req, res, (err) => {
+    if (err) return next(err);
+    const paidOn = Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY !== 'your_openai_api_key_here');
+    return paidOn ? paidAiLimiter(req, res, next) : next();
+  });
+};
+
 import { getChatbotResponse, updateKnowledgeBase, getKnowledgeBase } from '../services/chatbot.js';
 import { verifyToken } from '../middleware/auth.js';
 
@@ -8,7 +24,7 @@ const router = express.Router();
  * POST /api/chatbot/message
  * Send a message to the chatbot and get a response
  */
-router.post('/message', async (req, res) => {
+router.post('/message', chatbotGate, async (req, res) => {
   try {
     const { message, userContext } = req.body;
 
@@ -115,7 +131,7 @@ router.put('/knowledge', verifyToken, async (req, res) => {
  * POST /api/chatbot/suggestions
  * Get suggested questions for the chatbot
  */
-router.post('/suggestions', async (req, res) => {
+router.post('/suggestions', chatbotGate, async (req, res) => {
   try {
     const { context } = req.body;
 

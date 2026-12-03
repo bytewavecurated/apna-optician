@@ -73,6 +73,13 @@ router.post('/register', authLimiter, sellerRegisterValidation, async (req, res)
       email,
       phone,
       password,
+      ...(await (async () => {
+        const { parseDob } = await import('../services/ageGate.js');
+        if (!req.body.dob) return {};
+        const d = parseDob(req.body.dob);
+        if (!d) throw Object.assign(new Error('OWNER_DOB_INVALID'), { status: 400 });
+        return { dob: d };
+      })()),
       gstNumber,
       aadharNumber,
       panNumber,

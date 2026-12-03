@@ -7,7 +7,37 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 
 const Register = () => {
-  const [formData, setFormData] = useState({ name: '', email: '', phone: '', password: '', confirmPassword: '' });
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    dob: '',
+    guardianName: '',
+    guardianEmail: '',
+    guardianConsent: false,
+    password: '',
+    confirmPassword: '',
+  });
+  /*
+   * Age is computed client-side ONLY to shape the form (show guardian fields,
+   * block obviously-under-13 early). None of it is a decision: the server
+   * re-derives everything from the date with its own validator, because a
+   * browser can type anything into its own clock.
+   */
+  const ageOf = (iso) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return null;
+    const d = new Date(`${iso}T00:00:00Z`);
+    if (Number.isNaN(d.getTime()) || d.getTime() > Date.now()) return null;
+    let a = new Date().getUTCFullYear() - d.getUTCFullYear();
+    const now = new Date();
+    const passed =
+      now.getUTCMonth() > d.getUTCMonth() ||
+      (now.getUTCMonth() === d.getUTCMonth() && now.getUTCDate() >= d.getUTCDate());
+    if (!passed) a -= 1;
+    return a >= 0 && a < 130 ? a : null;
+  };
+  const age = ageOf(formData.dob);
+  const isMinor = age !== null && age < 18;
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
@@ -27,7 +57,15 @@ const Register = () => {
     if (!formData.email.trim()) newErrors.email = 'Email is required';
     else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = 'Enter a valid email';
     if (!formData.phone.trim()) newErrors.phone = 'Phone is required';
-    else if (!/^\d{10}$/.test(formData.phone)) newErrors.phone = 'Enter a valid 10-digit phone number';
+    if (!formData.dob) newErrors.dob = 'Date of birth is required';
+    else if (ageOf(formData.dob) === null) newErrors.dob = 'Enter a real past date';
+    else if (ageOf(formData.dob) < 13)
+      newErrors.dob = 'Accounts need age 13+ - a parent/guardian can register for a younger wearer later';
+    else if (ageOf(formData.dob) < 18) {
+      if (!formData.guardianName.trim()) newErrors.guardianName = 'Guardian name is required for under-18 accounts';
+      if (!/\S+@\S+\.\S+/.test(formData.guardianEmail)) newErrors.guardianEmail = 'A valid guardian email is required';
+      if (!formData.guardianConsent) newErrors.guardianConsent = 'Guardian consent is required to create this account';
+    } else if (!/^\d{10}$/.test(formData.phone)) newErrors.phone = 'Enter a valid 10-digit phone number';
     if (!formData.password) newErrors.password = 'Password is required';
     else if (formData.password.length < 8) newErrors.password = 'Use 8+ characters with upper, lower and a number';
     if (formData.password !== formData.confirmPassword) newErrors.confirmPassword = 'Passwords do not match';
@@ -187,6 +225,72 @@ const Register = () => {
                 />
               </div>
               {errors.phone && <span className="error-text">{errors.phone}</span>}
+            </div>
+
+            <div style={{ marginBottom: '16px' }}>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 500, marginBottom: '6px' }}>
+                Date of birth <span style={{ color: 'var(--danger)' }}>*</span>
+              </label>
+              <input
+                type="date"
+                name="dob"
+                value={formData.dob}
+                onChange={handleChange}
+                max={new Date().toISOString().slice(0, 10)}
+                className={`input ${errors.dob ? 'input-error' : ''}`}
+              />
+              {errors.dob && <span className="error-text">{errors.dob}</span>}
+              {age !== null && age < 18 && age >= 13 && !errors.dob && (
+                <>
+                  <div style={{ height: '12px' }} />
+                  <div
+                    style={{
+                      fontSize: '12.5px',
+                      color: 'var(--text-secondary)',
+                      background: 'var(--brand-tint)',
+                      borderRadius: 'var(--radius-sm)',
+                      padding: '8px 10px',
+                      marginBottom: '10px',
+                    }}
+                  >
+                    Under-18 accounts keep order history with a guardian copied, never receive marketing, and cannot buy
+                    contact lenses or use face analysis.
+                  </div>
+                  <input
+                    type="text"
+                    name="guardianName"
+                    value={formData.guardianName}
+                    onChange={handleChange}
+                    placeholder="Parent / guardian name"
+                    className={`input ${errors.guardianName ? 'input-error' : ''}`}
+                    style={{ marginBottom: '10px' }}
+                  />
+                  {errors.guardianName && <span className="error-text">{errors.guardianName}</span>}
+                  <input
+                    type="email"
+                    name="guardianEmail"
+                    value={formData.guardianEmail}
+                    onChange={handleChange}
+                    placeholder="Parent / guardian email (gets a copy of the consent)"
+                    className={`input ${errors.guardianEmail ? 'input-error' : ''}`}
+                    style={{ marginBottom: '10px' }}
+                  />
+                  {errors.guardianEmail && <span className="error-text">{errors.guardianEmail}</span>}
+                  <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13, marginBottom: 4 }}>
+                    <input
+                      type="checkbox"
+                      checked={formData.guardianConsent}
+                      onChange={(e) => setFormData({ ...formData, guardianConsent: e.target.checked })}
+                      style={{ marginTop: 3 }}
+                    />
+                    <span>
+                      I am the parent/guardian and consent to OptiKart processing this minor&apos;s order data under the
+                      DPDP Act. Consent can be withdrawn any time from the account.
+                    </span>
+                  </label>
+                  {errors.guardianConsent && <span className="error-text">{errors.guardianConsent}</span>}
+                </>
+              )}
             </div>
 
             <div style={{ marginBottom: '16px' }}>

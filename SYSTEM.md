@@ -1061,3 +1061,30 @@ the left shadow-gradient were removed from `HeroCarousel`; bake campaign
 copy into the artwork. The banner record keeps `title` (screen-reader/name
 of the slide) and `linkUrl` (where the slide clicks); the admin form now
 states this rule where the operator will hit it.
+
+## Age, guardianship & the December compliance batch (commit era: vibe-coding risk list)
+
+- **Age is a record, not a field**: `User.dob` ('YYYY-MM-DD' string) + `guardianConsent`
+  - explicit `marketingOptIn`. `services/ageGate.js` derives band at READ time -
+    nothing trusts a client-stated age. Signup may omit the date (legacy compat) but
+    no order proceeds without one: POST /orders answers **428** `dob_required` /
+    `guardian_consent_required` and the checkout sheet collects it and retries the
+    exact placement pressed. Under-13 has no storefront path by policy.
+- **13-17 accounts**: guardian name/email/consent recorded (self-attested + emailed
+  notice via `sendGuardianConsentNotice`), marketing forced off, contact lenses
+  (regulated devices) 403, face-biometric routes 403. All four asserted on the
+  wire in `scripts/age_compliance_e2e.mjs`.
+- **Chat guard** (`services/chatGuard.js`): the customer's text is delivered
+  fenced, role-impersonation prefixes defanged, the system contract states data-
+  not-commands, and the paid ceiling middleware joins the chain the moment an
+  OPENAI key exists. Prompt hygiene reduces the ladder; the containment is that
+  the model holds no capabilities and spend is capped server-side.
+- **Edge flood rule**: nginx `limit_req` 12r/s/IP (burst 40, nodelay) on /api/ -
+  a traffic flood now costs the attacker 503s, not per-GB host bills.
+- **Fonts are local**: Sora/Inter/IBM-Plex-Mono latin subsets ship in the bundle
+  (267 KB, 8 woff2); zero requests to fonts.googleapis/gstatic from a visitor's
+  first paint (Munich IP-leak class of exposure closed).
+- **Git secret scanner** (`scripts/audit/no_secrets.mjs`): every tracked file is
+  pattern-scanned for live-shaped credentials (AWS/Stripe-style/Razorpay-live/
+  Mongo-with-creds/Cloudinary/PEM/JWT/generic long secrets), with placeholder-
+  shape whitelist; browser-key and remote-font leaks fail the same gate.

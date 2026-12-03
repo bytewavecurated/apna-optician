@@ -92,10 +92,16 @@ async function main() {
   const attackerEmail = `atk-${uuid().slice(0, 8)}@attck.test`;
   const attackerPhone = String(9000000000 + Math.floor(Math.random() * 99999999));
   const R = await call('/auth/register', {
-    body: { name: 'Victim One', email: victimEmail, phone: uphone('9'), password: 'Victim!Pass1' },
+    body: { name: 'Victim One', email: victimEmail, phone: uphone('9'), password: 'Victim!Pass1', dob: '1991-01-01' },
   });
   const R2 = await call('/auth/register', {
-    body: { name: 'Attacker Two', email: attackerEmail, phone: attackerPhone.slice(0, 10), password: 'Attack!Pass2' },
+    body: {
+      name: 'Attacker Two',
+      email: attackerEmail,
+      phone: attackerPhone.slice(0, 10),
+      password: 'Attack!Pass2',
+      dob: '1991-01-01',
+    },
   });
   const victim = R.json?.token;
   const attacker = R2.json?.token;
@@ -134,6 +140,7 @@ async function main() {
         email: rogueEmail,
         phone: uphone('8'),
         password: 'Rogue!Pass9',
+        dob: '1991-01-01',
         role: 'admin',
         isAdmin: true,
       },
@@ -619,6 +626,7 @@ async function main() {
         email: `p-${uuid().slice(0, 8)}@attck.test`,
         phone: uphone('7'),
         password: 'Proto!Pass1',
+        dob: '1991-01-01',
         ...JSON.parse('{"__proto__":{"polluted":"yes"}}'),
       },
     });

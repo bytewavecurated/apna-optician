@@ -64,6 +64,30 @@ router.post('/', verifyToken, orderValidation, async (req, res) => {
       return res.status(403).json({ success: false, code: rxGate.code, message: rxGate.message });
     }
 
+    /*
+     * Age/guardianship gate (services/ageGate.js). Placed after the
+     * prescription gate and before ANY reservation: a refused checkout must
+     * leave no stock, coupon or payment debt behind. 428 Precondition-Required
+     * is deliberate - it is the status that says "the account needs exactly
+     * one thing you can give it right here", and the client's checkout sheet
+     * turns it into that form rather than a dead error page. Under-13 and
+     * missing-guardian states refuse outright (403/422 with codes).
+     */
+    {
+      const { complianceFlags, minorRestrictedCategories } = await import('../services/ageGate.js');
+      req.user.__comp = complianceFlags(req.user);
+      const co = req.user.__comp.canOrder;
+      if (!co.ok) {
+        const status = co.code === 'dob_required' || co.code === 'guardian_consent_required' ? 428 : 403;
+        return res.status(status).json({
+          success: false,
+          code: co.code,
+          message: co.message,
+          compliance: req.user.__comp,
+        });
+      }
+    }
+
     let subtotal = 0;
     // per-line {category, brand, amount} for coupon scope enforcement - the
     // same decision services/couponScope applies at the validate door, so a
@@ -86,6 +110,18 @@ router.post('/', verifyToken, orderValidation, async (req, res) => {
 
       if (!product.isActive) {
         return res.status(400).json({ success: false, message: `Product "${product.title}" is no longer available.` });
+      }
+
+      /* contact lenses are regulated devices; no minor order, consent or not */
+      if (req.user.__comp && req.user.__comp.minor) {
+        const { minorRestrictedCategories } = await import('../services/ageGate.js');
+        if (minorRestrictedCategories(product.category)) {
+          return res.status(403).json({
+            success: false,
+            code: 'minor_restricted_category',
+            message: 'Contact lenses cannot be purchased on an account registered as under-18.',
+          });
+        }
       }
 
       // Price and availability come from the exact colour/size the buyer chose,

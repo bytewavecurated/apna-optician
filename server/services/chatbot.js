@@ -42,6 +42,8 @@ const knowledgeBase = {
 /**
  * Get intelligent response from OpenAI or fallback to knowledge base
  */
+import { sanitizeChatInput, wrapUserMessage, PROMPT_CONTRACT } from './chatGuard.js';
+
 export const getChatbotResponse = async (userMessage, userContext = {}) => {
   try {
     // If OpenAI is not configured, use knowledge base
@@ -67,8 +69,8 @@ export const getChatbotResponse = async (userMessage, userContext = {}) => {
     const completion = await openai.chat.completions.create({
       model: process.env.OPENAI_MODEL || 'gpt-3.5-turbo',
       messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userMessage },
+        { role: 'system', content: systemPrompt + PROMPT_CONTRACT },
+        { role: 'user', content: wrapUserMessage(userMessage) },
       ],
       max_tokens: parseInt(process.env.CHATBOT_MAX_TOKENS) || 500,
       temperature: parseFloat(process.env.CHATBOT_TEMPERATURE) || 0.7,

@@ -100,6 +100,7 @@ export const auth = {
   verifyOTP: (phone, otp) => api.post('/auth/verify-otp', { phone, otp }),
   getMe: () => api.get('/auth/me'),
   updateProfile: (data) => api.put('/auth/update-profile', data),
+  setDob: (data) => api.post('/auth/dob', data),
   logout: () => api.post('/auth/logout'),
   // Idle window as the server enforces it, so the console's countdown cannot
   // disagree with the rule that ends the session.

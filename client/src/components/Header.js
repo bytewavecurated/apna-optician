@@ -168,7 +168,12 @@ const Header = () => {
         }}
       >
         {/* Logo */}
-        <Link to="/" aria-label="OptiKart home" style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+        <Link
+          to="/"
+          className="nav-logo"
+          aria-label="OptiKart home"
+          style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}
+        >
           <Logo variant="onDark" size={22} tagline />
         </Link>
 
@@ -273,7 +278,7 @@ const Header = () => {
         </form>
 
         {/* Desktop Nav */}
-        <nav className="hide-mobile" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+        <nav className="hide-mobile header-actions" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           {isCustomerAuthenticated ? <NotificationBell /> : null}
 
           {isCustomerAuthenticated ? (

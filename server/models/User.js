@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { complianceFlags } from '../services/ageGate.js';
 import { installCodes } from '../services/entityIds.js';
 import bcrypt from 'bcryptjs';
 
@@ -106,6 +107,10 @@ userSchema.methods.toJSON = function () {
   delete obj.resetOtp;
   delete obj.resetOtpExpiry;
   delete obj.loginTokenExpiry;
+  /* Every payload that carries a user also carries what the CLIENT must do
+     about age - login, /me and admin lists all inherit this one line, so the
+     storefront gate and the console view cannot drift from the API's truth. */
+  obj.compliance = complianceFlags(this);
   return obj;
 };
 installCodes(userSchema, 'user', 'User');
@@ -116,6 +121,25 @@ installCodes(userSchema, 'user', 'User');
 // dataOrigin: 'demo' rows come only from fixtures; 'live' rows are real business. Bulk purge tooling may
 // only remove demo data - a live row leaves the database only through services/accountDelete.js (admin click +
 // open-business guard). Owner rule 2026-11: real data is never collateral damage.
+/*
+ * Age & guardianship (services/ageGate.js): dob stays a STRING 'YYYY-MM-DD' -
+ * a Date drags timezone rounding into an age decision, and an age decision is
+ * a legal line, not a timestamp. guardianConsent is the DPFP-facing record
+ * (name, email, method, when); marketing consent becomes explicit (null =
+ * never asked) so a minor's forced-off state is distinguishable from an
+ * adult's unasked state instead of silently sharing `false`.
+ */
+userSchema.add({
+  dob: { type: String, trim: true },
+  guardianConsent: {
+    name: { type: String, trim: true },
+    email: { type: String, trim: true, lowercase: true },
+    method: { type: String },
+    source: { type: String },
+    consentAt: { type: Date },
+  },
+  marketingOptIn: { type: Boolean, default: null },
+});
 userSchema.add({ dataOrigin: { type: String, enum: ['demo', 'live'], default: 'live', index: true } });
 const User = mongoose.model('User', userSchema);
 

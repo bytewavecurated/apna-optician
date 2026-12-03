@@ -133,6 +133,7 @@ async function main() {
       name: 'Code Probe One',
       email: `probe.${stamp}a@example.test`,
       password: 'Str0ngPass!',
+      dob: '1991-01-01',
       phone: '9812340001',
     },
   });

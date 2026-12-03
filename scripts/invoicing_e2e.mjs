@@ -53,7 +53,9 @@ const call = async (path, { token, method, body } = {}) => {
 const rnd = () => String(crypto.randomInt(100000000, 999999999));
 
 async function loginCustomer(email, phone, name = 'Invoice User') {
-  const r = await call('/auth/register', { body: { name, email, phone, password: 'Invoice!Pass9' } });
+  const r = await call('/auth/register', {
+    body: { name, email, phone, password: 'Invoice!Pass9', dob: '1991-01-01' },
+  });
   if (r.json?.token) return r.json.token;
   if (r.json?.devCode) {
     const v = await call('/auth/verify-login-otp', { body: { email, otp: r.json.devCode } });

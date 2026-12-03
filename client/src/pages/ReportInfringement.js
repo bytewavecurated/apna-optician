@@ -201,6 +201,24 @@ const ReportInfringement = () => {
             </div>
           </div>
         </div>
+        {/* Copyright Act §512(c)(2) designated-agent disclosure: the address
+            uploads must be able to find, not a form field. */}
+        <section
+          className="card"
+          style={{ marginTop: 28, padding: '22px 24px', fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.6 }}
+        >
+          <h2 style={{ fontSize: 16, marginBottom: 8, color: 'var(--text-primary)' }}>Designated copyright agent</h2>
+          <p style={{ margin: '0 0 6px' }}>
+            Notice-of-claimation filings under the Information Technology Act intermediary rules and DMCA §512(c)(2) are
+            accepted at <strong>legal@optikart.in</strong> (postal: OptiKart Legal - Copyright Agent, at the registered
+            office listed on the Terms page). Include: identification of the work, the exact URL, your contact details,
+            and the good-faith statement.
+          </p>
+          <p style={{ margin: 0, fontSize: 13 }}>
+            Counter-notice and reinstatement procedure: same address; the uploading party is notified before anything
+            goes back live.
+          </p>
+        </section>
       </main>
       <Footer />
       <style>{`

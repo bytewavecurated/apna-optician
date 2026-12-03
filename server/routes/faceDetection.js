@@ -36,6 +36,23 @@ router.post('/detect', optionalAuth, paidAiLimiter, upload.single('image'), asyn
     }
 
     // Detect face shape
+    /*
+     * Even with a provider configured, the biometric-adjacent rule holds: an
+     * account whose record says under-18 (or whose guardian status is unknown
+     * once a record exists) does not photograph faces through us. Unknown-dob
+     * users pass through here - the checkout gate collects it; this gate
+     * refuses only what it can SEE as a minor.
+     */
+    if (req.user && req.user.dob) {
+      const { ageBand } = await import('../services/ageGate.js');
+      if (ageBand(req.user.dob) !== 'adult') {
+        return res.status(403).json({
+          success: false,
+          code: 'minor_restricted_feature',
+          message: 'Face analysis is not available on accounts registered as under-18.',
+        });
+      }
+    }
     const result = await detectFaceShape(req.file.buffer);
 
     /*

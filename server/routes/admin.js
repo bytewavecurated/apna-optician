@@ -457,6 +457,17 @@ router.post('/staff', verifyToken, verifyAdmin, async (req, res) => {
       password: tempPassword,
       role: 'staff',
     });
+    /* desk people are people: the same optional-validated DOB capture applies,
+       an admin who records it records it through the one validator. */
+    if (req.body.dob) {
+      const { parseDob } = await import('../services/ageGate.js');
+      const d = parseDob(req.body.dob);
+      if (!d)
+        return res
+          .status(400)
+          .json({ success: false, message: 'Date of birth must be a real past date (YYYY-MM-DD).' });
+      user.dob = d;
+    }
     await user.save();
 
     const staff = new StaffRole({

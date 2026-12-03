@@ -17,6 +17,28 @@ const Checkout = () => {
   const [couponCode, setCouponCode] = useState('');
   const [applyingCoupon, setApplyingCoupon] = useState(false);
   const [processing, setProcessing] = useState(false);
+  /*
+   * Age-verification sheet: opened when POST /orders answers 428 (dob_required
+   * or guardian_consent_required). It collects exactly what the server's
+   * /auth/dob route expects; once saved, the placement the customer already
+   * pressed for happens automatically - compliance should interrupt once, with
+   * a form, not twice, with explanations.
+   */
+  const [ageGate, setAgeGate] = useState(null);
+  const [ageForm, setAgeForm] = useState({ dob: '', guardianName: '', guardianEmail: '', guardianConsent: false });
+  const [ageBusy, setAgeBusy] = useState(false);
+  const ageOfIso = (iso) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return null;
+    const d = new Date(`${iso}T00:00:00Z`);
+    if (Number.isNaN(d.getTime()) || d > new Date()) return null;
+    let a = new Date().getUTCFullYear() - d.getUTCFullYear();
+    const n = new Date();
+    const passed =
+      n.getUTCMonth() > d.getUTCMonth() || (n.getUTCMonth() === d.getUTCMonth() && n.getUTCDate() >= d.getUTCDate());
+    if (!passed) a -= 1;
+    return a >= 0 && a < 130 ? a : null;
+  };
+
   const [address, setAddress] = useState({
     fullName: user?.name || '',
     phone: user?.phone || '',
@@ -295,7 +317,7 @@ const Checkout = () => {
           name: 'OptiKart',
           order_id: razorpayOrderId,
           prefill: { name: address.fullName, contact: address.phone },
-          theme: { color: 'var(--brand)' },
+          theme: { color: '#0f5e53' },
           handler: async (response) => {
             try {
               // 3. Settle exactly the orders this payment covered.
@@ -326,11 +348,38 @@ const Checkout = () => {
       }
     } catch (err) {
       console.error(err);
-      toast.error(
-        (err.response && err.response.data && err.response.data.message) || err.message || 'Failed to place order'
-      );
+      const d = err.response && err.response.data;
+      if (
+        err.response &&
+        err.response.status === 428 &&
+        (d.code === 'dob_required' || d.code === 'guardian_consent_required')
+      ) {
+        setAgeGate({ code: d.code, message: d.message || 'A date of birth is required to place an order.' });
+      } else {
+        toast.error((d && d.message) || err.message || 'Failed to place order');
+      }
     } finally {
       setProcessing(false);
+    }
+  };
+
+  const saveAgeAndRetry = async () => {
+    setAgeBusy(true);
+    try {
+      await auth.setDob({
+        dob: ageForm.dob,
+        ...(ageForm.guardianName ? { guardianName: ageForm.guardianName } : {}),
+        ...(ageForm.guardianEmail ? { guardianEmail: ageForm.guardianEmail } : {}),
+        ...(ageForm.guardianConsent ? { guardianConsent: true } : {}),
+      });
+      setAgeGate(null);
+      setAgeForm({ dob: '', guardianName: '', guardianEmail: '', guardianConsent: false });
+      handlePlaceOrder();
+    } catch (e2) {
+      const d2 = e2.response && e2.response.data;
+      toast.error((d2 && d2.message) || 'Could not save the date of birth.');
+    } finally {
+      setAgeBusy(false);
     }
   };
 
@@ -879,6 +928,92 @@ const Checkout = () => {
           </div>
         </div>
       </main>
+      {ageGate && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Age verification"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(12,20,19,0.55)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 300,
+            padding: 16,
+          }}
+          onClick={(e) => e.target === e.currentTarget && setAgeGate(null)}
+        >
+          <div className="rx-slip" style={{ width: '100%', maxWidth: 460, padding: '28px 28px 24px' }}>
+            <span className="eyebrow">One-time check</span>
+            <h3 style={{ margin: '8px 0 4px', fontSize: 18 }}>Who is this pair for?</h3>
+            <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', marginTop: 0 }}>{ageGate.message}</p>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 500, margin: '14px 0 6px' }}>
+              Your date of birth
+            </label>
+            <input
+              type="date"
+              className="input"
+              value={ageForm.dob}
+              max={new Date().toISOString().slice(0, 10)}
+              onChange={(e) => setAgeForm({ ...ageForm, dob: e.target.value })}
+              autoFocus
+            />
+            {ageOfIso(ageForm.dob) !== null && ageOfIso(ageForm.dob) < 13 && (
+              <p style={{ color: 'var(--danger)', fontSize: 12.5 }}>
+                Orders need a shopper aged 13+; a parent or guardian can be the account holder.
+              </p>
+            )}
+            {ageOfIso(ageForm.dob) !== null && ageOfIso(ageForm.dob) >= 13 && ageOfIso(ageForm.dob) < 18 && (
+              <>
+                <input
+                  className="input"
+                  placeholder="Parent / guardian name"
+                  style={{ marginTop: 10 }}
+                  value={ageForm.guardianName}
+                  onChange={(e) => setAgeForm({ ...ageForm, guardianName: e.target.value })}
+                />
+                <input
+                  className="input"
+                  placeholder="Parent / guardian email"
+                  type="email"
+                  style={{ marginTop: 10 }}
+                  value={ageForm.guardianEmail}
+                  onChange={(e) => setAgeForm({ ...ageForm, guardianEmail: e.target.value })}
+                />
+                <label style={{ display: 'flex', gap: 8, fontSize: 13, marginTop: 10 }}>
+                  <input
+                    type="checkbox"
+                    checked={ageForm.guardianConsent}
+                    onChange={(e) => setAgeForm({ ...ageForm, guardianConsent: e.target.checked })}
+                  />
+                  <span>I am the guardian and consent to this purchase for a minor (DPDP records apply).</span>
+                </label>
+              </>
+            )}
+            <div style={{ display: 'flex', gap: 10, marginTop: 18, justifyContent: 'flex-end' }}>
+              <button className="btn btn-outline" onClick={() => setAgeGate(null)}>
+                Not now
+              </button>
+              <button
+                className="btn btn-primary"
+                disabled={
+                  !ageForm.dob ||
+                  ageBusy ||
+                  (ageOfIso(ageForm.dob) !== null &&
+                    ageOfIso(ageForm.dob) < 18 &&
+                    !(ageForm.guardianName && ageForm.guardianEmail && ageForm.guardianConsent))
+                }
+                onClick={saveAgeAndRetry}
+              >
+                {ageBusy ? 'Saving…' : 'Save & place order'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <Footer />
       <style>{`
         @media (max-width: 768px) {

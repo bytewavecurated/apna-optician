@@ -180,6 +180,23 @@ export const paidAiLimiter = rateLimit({
   validate: VALIDATE,
 });
 
+/*
+ * Chat assistant channel limiter (risk video 6's denial-of-wallet entry, the
+ * "spam the AI chatbot" variant): the global apiLimiter is sized for browsing;
+ * an answer-generation endpoint is a different cost class. 20 exchanges per
+ * 10 minutes per visitor - generous for real questions, cheap to enforce, and
+ * routes that reach a PAID provider additionally pass paidAiLimiter, so the
+ * spend ceiling (PAID_AI_MAX_PER_HOUR) actually caps spend, not just traffic.
+ */
+export const chatbotLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => `chat:${ipKeyGenerator(req.ip)}`,
+  message: { success: false, message: 'The assistant needs a breather - try again in a few minutes.' },
+});
+
 export const otpProbeLimiter = rateLimit({
   handler: throttleHandler('otp-ip-probe'),
   windowMs: 5 * 60 * 1000,

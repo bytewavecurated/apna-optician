@@ -160,6 +160,13 @@ installCodes(sellerSchema, 'seller', 'Seller');
 // only remove demo data - a live row leaves the database only through services/accountDelete.js (admin click +
 // open-business guard). Owner rule 2026-11: real data is never collateral damage.
 sellerSchema.add({ dataOrigin: { type: String, enum: ['demo', 'live'], default: 'live', index: true } });
+/* business rows carry the owner-person's age record too (optional, validated
+   at the route): "everyone in every case" cannot stop at consumer logins. */
+sellerSchema.add({
+  dob: { type: String, trim: true },
+  guardianConsent: { name: String, email: String, method: String, source: String, consentAt: Date },
+});
+
 const Seller = mongoose.model('Seller', sellerSchema);
 
 export default Seller;

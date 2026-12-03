@@ -200,3 +200,17 @@ Verification ledger — what CI already refuses to ship without:
 - CSP enforce default smoke (incl. the PHI 410 door)
 - production-OTP/bypass refusal pilot drill; seed guard; backup restore drill
   The rest of this checklist is the part that only exists in YOUR environment.
+
+## December compliance batch (age + vibes-risk addendum)
+
+- Age/guardian enforcement lands in code (see SYSTEM.md); launch-time owner
+  actions: confirm the legal review of the guardian-consent wording; confirm the
+  under-13 refusal posture matches the counsel's advice for the target market.
+- Newsletter/marketing mail is NOT wired (all sends are transactional; minors
+  are consent-flagged off at the account). If marketing mail launches later:
+  unsubscribe link + postal address + opt-in records, per the risk-video list.
+- DMCA: the designated-agent wording now ships on the infringement page; file
+  the agent registration with the Copyright Office before UGC-heavy marketing.
+- Google-hosted fonts are gone by design; keep future type self-hosted.
+- Edge flood rule + paid-AI ceiling + chat limiter are in; Cloudflare-style
+  mitigation remains the owner's next layer if traffic ever earns it.

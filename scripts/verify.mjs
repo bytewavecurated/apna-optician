@@ -86,12 +86,14 @@ const SUITES = [
   ['attack suite: auth, object-access, uploads, mongo, money, sockets', 'scripts/security_attacks_e2e.mjs'],
   ['invoicing: mint, invariants, access walls, settlement, rules', 'scripts/invoicing_e2e.mjs'],
   ['go-live brief: money binding, expiry release, lens orders, honesty, discovery', 'scripts/golive_brief_e2e.mjs'],
+  ['age & guardianship compliance (the child-rules wire proof)', 'scripts/age_compliance_e2e.mjs'],
   ['staging boot refusals (production-mode, stub env, zero secrets)', 'scripts/staging_boot_guard.mjs'],
 ];
 
 // Static checks: no server needed, but they gate the same push.
 const AUDITS = [
   ['go-live brief structural audit', 'scripts/audit/golive_brief.mjs'],
+  ['secret-hygiene git scan (nothing live may be tracked)', 'scripts/audit/no_secrets.mjs'],
   ['mutating-route authorization audit', 'scripts/audit/mutation_authz.mjs'],
   /*
    * Registration note for whoever reads a "19 groups" number somewhere in the

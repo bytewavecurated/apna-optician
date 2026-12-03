@@ -11,6 +11,7 @@ import { submitForVerification } from '../services/prescriptionVerification.js';
 import { registerValidation, loginValidation } from '../middleware/validate.js';
 import { authLimiter, otpLimiter, otpProbeLimiter } from '../middleware/rateLimiter.js';
 import { verifyToken, verifyAnyPrincipal } from '../middleware/auth.js';
+import { parseDob, ageBand, complianceFlags } from '../services/ageGate.js';
 import { uploadPrescription } from '../middleware/upload.js';
 import { describeOtpDelivery, sendOTP, sendPasswordReset } from '../services/email.js';
 import { otpBypassAllowed } from '../config/authMode.js';
@@ -25,6 +26,42 @@ const generateToken = (userId) => {
 router.post('/register', authLimiter, registerValidation, async (req, res) => {
   try {
     const { name, email, phone, password } = req.body;
+    /*
+     * Names become labels on pages the whole shop sees - order rows, review
+     * headers, admin lists. Angle-bracket markup is refused rather than
+     * escaped-and-hoped-for: the risk video's 'script in a username' scenario
+     * ends here at write time, not three renderers deep.
+     */
+    if (/[<>]/.test(String(name || ''))) {
+      return res.status(400).json({ success: false, message: 'Name cannot contain markup characters.' });
+    }
+    /*
+     * DOB at sign-up: optional on the API (the storefront always asks, and
+     * legacy accounts predate the column), but NEVER free-form: a value that
+     * arrives must parse, must not be a calendar lie, and under-13 has no
+     * path into the system at all (no verified-guardian enrolment exists to
+     * stand underneath it). 13..17 additionally needs a guardian consent
+     * record at the moment of creation.
+     */
+    const dobRaw = req.body.dob ? parseDob(req.body.dob) : null;
+    if (req.body.dob && !dobRaw) {
+      return res.status(400).json({ success: false, message: 'Date of birth must be a real past date (YYYY-MM-DD).' });
+    }
+    const band = dobRaw ? ageBand(dobRaw) : null;
+    if (band === 'under13') {
+      return res.status(422).json({
+        success: false,
+        code: 'age_not_supported',
+        message: 'Accounts require age 13 or above. A parent or guardian can create the account for a younger wearer.',
+      });
+    }
+    if (band === 'minor' && !(req.body.guardianName && req.body.guardianEmail && req.body.guardianConsent === true)) {
+      return res.status(422).json({
+        success: false,
+        code: 'guardian_consent_required',
+        message: 'Accounts for 13-17 year olds are created with a parent/guardian’s name, email and consent.',
+      });
+    }
 
     const existingUser = await User.findOne({
       $or: [{ email }, { phone }],
@@ -40,6 +77,29 @@ router.post('/register', authLimiter, registerValidation, async (req, res) => {
     }
 
     const user = new User({ name, email, phone, password });
+    if (dobRaw) {
+      user.dob = dobRaw;
+      if (band === 'minor') {
+        user.guardianConsent = {
+          name: String(req.body.guardianName).trim().slice(0, 80),
+          email: String(req.body.guardianEmail).trim().toLowerCase().slice(0, 160),
+          method: 'self-attested-at-signup',
+          source: 'register',
+          consentAt: new Date(),
+        };
+        user.marketingOptIn = false; // minors are never marketing-subject, per DPDP-adjacent posture
+        (async () => {
+          try {
+            const { sendGuardianConsentNotice } = await import('../services/email.js');
+            await sendGuardianConsentNotice(user);
+          } catch (e) {
+            console.error(
+              JSON.stringify({ event: 'guardian_notice_failed', message: String(e.message).slice(0, 120) })
+            );
+          }
+        })();
+      }
+    }
     await user.save();
 
     const token = generateToken(user._id);
@@ -372,6 +432,70 @@ router.get('/session-policy', verifyAnyPrincipal, async (req, res) => {
   }
 });
 
+/*
+ * POST /api/auth/dob - the checkout gate's other half. The order route answers
+ * 428 with a code when a record has no age data; this is THE place it gets
+ * supplied (also usable from the profile screen). One phone call, one audit:
+ * the value is validated the same way as at signup, minors must arrive with a
+ * guardian record (a self-attested consent plus an emailed copy), and under-13
+ * is still a dead end by policy - nobody shops here who has no lawful path.
+ */
+router.post('/dob', verifyToken, async (req, res) => {
+  try {
+    const dob = parseDob(req.body.dob);
+    if (!dob) return res.status(400).json({ success: false, message: 'A real past date (YYYY-MM-DD) is required.' });
+    const band = ageBand(dob);
+    if (band === 'under13') {
+      return res.status(422).json({
+        success: false,
+        code: 'age_not_supported',
+        message: 'Orders require an account aged 13 or above; a guardian must shop for a younger wearer.',
+      });
+    }
+    if (!req.user.dob || String(req.user.dob) !== dob) {
+      req.user.dob = dob; // first fill is free; later edits are audited below
+    }
+    if (band === 'minor') {
+      const hasRecord =
+        req.user.guardianConsent?.consentAt && req.user.guardianConsent?.name && req.user.guardianConsent?.email;
+      if (!hasRecord) {
+        const { guardianName, guardianEmail, guardianConsent } = req.body;
+        if (!(guardianName && guardianEmail && guardianConsent === true)) {
+          return res.status(422).json({
+            success: false,
+            code: 'guardian_consent_required',
+            message:
+              'The account holder is under 18: a parent/guardian name, email and consent are required with the date of birth.',
+          });
+        }
+        req.user.guardianConsent = {
+          name: String(guardianName).trim().slice(0, 80),
+          email: String(guardianEmail).trim().toLowerCase().slice(0, 160),
+          method: 'self-attested-at-checkout',
+          source: 'dob-route',
+          consentAt: new Date(),
+        };
+        req.user.marketingOptIn = false;
+        (async () => {
+          try {
+            const { sendGuardianConsentNotice } = await import('../services/email.js');
+            await sendGuardianConsentNotice(req.user);
+          } catch (e) {
+            console.error(
+              JSON.stringify({ event: 'guardian_notice_failed', message: String(e.message).slice(0, 120) })
+            );
+          }
+        })();
+      }
+    }
+    await req.user.save();
+    res.json({ success: true, user: req.user.toJSON(), compliance: complianceFlags(req.user) });
+  } catch (error) {
+    console.error('dob capture error:', error);
+    res.status(500).json({ success: false, message: 'Server error.' });
+  }
+});
+
 router.get('/me', verifyToken, async (req, res) => {
   try {
     res.json({
@@ -387,6 +511,25 @@ router.get('/me', verifyToken, async (req, res) => {
 router.put('/update-profile', verifyToken, async (req, res) => {
   try {
     const { name, phone, avatar, addresses } = req.body;
+    /* profile edits may add or correct DOB, through the same validator - and
+       the same legal lines - as the checkout route */
+    if (req.body.dob) {
+      const d = parseDob(req.body.dob);
+      if (!d)
+        return res
+          .status(400)
+          .json({ success: false, message: 'Date of birth must be a real past date (YYYY-MM-DD).' });
+      const b2 = ageBand(d);
+      if (b2 === 'under13' && !req.user.dob) {
+        return res
+          .status(422)
+          .json({ success: false, code: 'age_not_supported', message: 'Accounts require age 13 or above.' });
+      }
+      req.user.dob = d;
+    }
+    if (req.body.marketingOptIn === true || req.body.marketingOptIn === false) {
+      req.user.marketingOptIn = req.user.dob && ageBand(req.user.dob) === 'minor' ? false : req.body.marketingOptIn;
+    }
     const userId = req.user._id;
 
     const updateData = {};

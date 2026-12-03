@@ -124,6 +124,7 @@ async function main() {
         email: buyer,
         phone: '9' + String(crypto.randomInt(100000000, 999999999)),
         password: 'Ops!Buyer23',
+        dob: '1991-01-01',
       },
     });
     let btok = br.json?.token;
@@ -251,6 +252,7 @@ async function main() {
         email: liveEmail,
         phone: '7' + String(crypto.randomInt(100000000, 999999999)),
         password: 'Ops!Live23',
+        dob: '1991-01-01',
       },
     });
     const u = await User.findOne({ email: liveEmail }).lean();
