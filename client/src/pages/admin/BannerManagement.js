@@ -385,7 +385,20 @@ const BannerManagement = () => {
               <div key={banner._id} className="card" style={{ padding: '20px' }}>
                 <div style={{ display: 'flex', gap: '20px' }}>
                   <img
-                    src={banner.images?.desktop?.url || banner.images?.mobile?.url || banner.image}
+                    src={banner.images?.desktop?.url || banner.images?.mobile?.url || banner.image || ''}
+                    onError={(e) => {
+                      /* a row whose bytes went missing (purged storage, old
+                           record) degrades to a label, never a shredded icon */
+                      if (e.currentTarget.dataset.fallback) return;
+                      e.currentTarget.dataset.fallback = '1';
+                      e.currentTarget.style.display = 'none';
+                      const note = document.createElement('span');
+                      note.textContent = 'no image on file — edit to upload';
+                      note.className = 'mono-sub';
+                      note.style.cssText =
+                        'font-size:11px;color:var(--text-light);display:inline-block;padding:18px 8px';
+                      e.currentTarget.parentElement.insertBefore(note, e.currentTarget);
+                    }}
                     alt={banner.title}
                     style={{ width: '200px', height: '120px', objectFit: 'cover', borderRadius: 'var(--radius-md)' }}
                   />

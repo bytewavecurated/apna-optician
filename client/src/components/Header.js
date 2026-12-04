@@ -51,6 +51,7 @@ const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [profileDropdown, setProfileDropdown] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
   const [showLeftIndicator, setShowLeftIndicator] = useState(false);
   const [showRightIndicator, setShowRightIndicator] = useState(true);
   // The arrow buttons only appear when the strip genuinely overflows; on a wide
@@ -156,972 +157,326 @@ const Header = () => {
   const displayName = user?.name || seller?.storeName || seller?.businessName || 'Account';
 
   return (
-    <header className="site-header" style={{ background: 'var(--bg-dark)', position: 'sticky', top: 0, zIndex: 50 }}>
-      <div
-        className="container header-row"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          height: 'var(--header-height)',
-          gap: '28px',
-          paddingBlock: 'var(--header-pad-block)',
-        }}
-      >
-        {/* Logo */}
-        <Link
-          to="/"
-          className="nav-logo"
-          aria-label="Apna Optician home"
-          style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}
-        >
-          <Logo variant="onDark" size={22} tagline />
-        </Link>
-
-        {/* Search Bar */}
-        <form
-          onSubmit={handleSearch}
-          style={{ flex: 1, maxWidth: '560px', position: 'relative' }}
-          className="hide-on-small-mobile"
-        >
-          <input
-            type="text"
-            placeholder="Search eyewear, brands, prescriptions…"
-            aria-label="Search for sunglasses, eyeglasses, contact lenses and more"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '10px 84px 10px 42px',
-              borderRadius: '999px',
-              border: '1px solid transparent',
-              fontSize: '14px',
-              background: 'var(--bg-white)',
-              color: 'var(--text-primary)',
-              transition: 'border-color .15s ease, box-shadow .15s ease',
-            }}
-          />
-          <FiSearch
-            style={{
-              position: 'absolute',
-              left: '12px',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              color: 'var(--action)',
-              fontSize: '18px',
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              right: '8px',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              display: 'flex',
-              gap: '8px',
-            }}
-          >
+    <>
+      {/*
+       * The floating glass bar (owner reference 1): a rounded, blurred navy
+       * pane that the page scrolls under — not a wall-fixed strip. The old
+       * SECOND ROW (the category rail) is gone BY DESIGN: those destinations
+       * now live where users expect them — the Shop dropdown on desktop
+       * (reference 4) and the drawer on mobile (reference 3) — one voice, two
+       * surfaces, zero duplicate navigation.
+       */}
+      <div className="hdr-float">
+        <header className="hdr-glass">
+          <div className="hdr-inner">
+            {/* Mobile hamburger (reference 2) — small screens only */}
             <button
               type="button"
-              onClick={() => navigate('/face-shape-guide')}
-              style={{
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                padding: '4px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--text-light)',
-                transition: 'color 0.2s',
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--action)')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-light)')}
-              title="Face Shape Guide"
+              className="hdr-icon-btn hdr-burger"
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen((v) => !v)}
             >
-              <FiCamera size={18} />
+              {mobileMenuOpen ? <FiX size={20} /> : <FiMenu size={20} />}
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-                  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-                  const recognition = new SpeechRecognition();
-                  recognition.lang = 'en-US';
-                  recognition.onresult = (event) => {
-                    const transcript = event.results[0][0].transcript;
-                    setSearchQuery(transcript);
-                    navigate(`/search?q=${encodeURIComponent(transcript)}`);
-                  };
-                  recognition.start();
-                } else {
-                  alert('Voice search is not supported in your browser');
-                }
-              }}
-              style={{
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                padding: '4px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--text-light)',
-                transition: 'color 0.2s',
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--action)')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-light)')}
-              title="Voice Search"
-            >
-              <FiMic size={18} />
-            </button>
-          </div>
-        </form>
 
-        {/* Desktop Nav */}
-        <nav className="hide-mobile header-actions" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          {isCustomerAuthenticated ? <NotificationBell /> : null}
+            <Link to="/" className="hdr-logo" aria-label="Apna Optician home">
+              <img src="/logo.svg" alt="Apna Optician" style={{ height: 30, width: 'auto', display: 'block' }} />
+            </Link>
 
-          {isCustomerAuthenticated ? (
-            <div style={{ position: 'relative' }}>
-              <button
-                onClick={() => setProfileDropdown(!profileDropdown)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  color: 'var(--text-white)',
-                  fontSize: '14px',
-                  fontWeight: 500,
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                }}
-              >
-                <FiUser size={18} />
-                <span>{displayName}</span>
-                <FiChevronDown size={14} />
-              </button>
-              <AnimatePresence>
-                {profileDropdown && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    style={{
-                      position: 'absolute',
-                      top: '100%',
-                      right: 0,
-                      marginTop: '8px',
-                      background: 'var(--bg-white)',
-                      borderRadius: 'var(--radius-xs)',
-                      boxShadow: 'var(--shadow-lg)',
-                      minWidth: '200px',
-                      zIndex: 100,
-                      overflow: 'hidden',
-                    }}
-                  >
-                    {isCustomerAuthenticated && (
-                      <>
-                        <Link
-                          to="/profile"
-                          onClick={() => setProfileDropdown(false)}
-                          style={{
-                            display: 'block',
-                            padding: '12px 16px',
-                            fontSize: '14px',
-                            color: 'var(--text-primary)',
-                            borderBottom: '1px solid var(--border)',
-                            textDecoration: 'none',
-                          }}
-                        >
-                          My Profile
-                        </Link>
-                        <Link
-                          to="/orders"
-                          onClick={() => setProfileDropdown(false)}
-                          style={{
-                            display: 'block',
-                            padding: '12px 16px',
-                            fontSize: '14px',
-                            color: 'var(--text-primary)',
-                            borderBottom: '1px solid var(--border)',
-                            textDecoration: 'none',
-                          }}
-                        >
-                          Orders
-                        </Link>
-                        <Link
-                          to="/wishlist"
-                          onClick={() => setProfileDropdown(false)}
-                          style={{
-                            display: 'block',
-                            padding: '12px 16px',
-                            fontSize: '14px',
-                            color: 'var(--text-primary)',
-                            borderBottom: '1px solid var(--border)',
-                            textDecoration: 'none',
-                          }}
-                        >
-                          Wishlist
-                        </Link>
-                      </>
-                    )}
-                    {/*
-                     * The role's own destinations, from the same table the console
-                     * link above uses. This block used to hard-code three seller
-                     * routes, so a manufacturer signed in at this header saw a
-                     * "Seller Products" entry that was not theirs and a "Customer
-                     * Profile" entry that 401s for a console token.
-                     */}
-                    {CONSOLE_LINKS[activeRole] && (
-                      <>
-                        {CONSOLE_LINKS[activeRole].map((l) => (
-                          <Link
-                            key={l.path}
-                            to={l.path}
-                            onClick={() => setProfileDropdown(false)}
-                            style={{
-                              display: 'block',
-                              padding: '10px 16px',
-                              fontSize: '14px',
-                              color: 'var(--text-primary)',
-                              textDecoration: 'none',
-                              borderBottom: '1px solid var(--border-light)',
-                            }}
-                          >
-                            {l.label}
+            {/* Desktop primary row */}
+            <nav className="hdr-links hide-mobile" aria-label="Primary">
+              <div className="hdr-shop" onMouseEnter={() => setProfileDropdown(profileDropdown)}>
+                <button
+                  type="button"
+                  className={`hdr-link hdr-shop-btn ${shopOpen ? 'is-open' : ''}`}
+                  aria-expanded={shopOpen}
+                  onClick={() => setShopOpen((v) => !v)}
+                >
+                  Shop{' '}
+                  <FiChevronDown
+                    size={13}
+                    style={{ transform: shopOpen ? 'rotate(180deg)' : 'none', transition: 'transform .18s ease' }}
+                  />
+                </button>
+                <AnimatePresence>
+                  {shopOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 6, scale: 0.985 }}
+                      transition={{ duration: 0.18, ease: 'easeOut' }}
+                      className="hdr-pop glass"
+                      role="menu"
+                      onMouseLeave={() => setShopOpen(false)}
+                    >
+                      <div className="hdr-pop-grid">
+                        {STOREFRONT_NAV.map((n) => (
+                          <Link key={n.path} to={n.path} role="menuitem" onClick={() => setShopOpen(false)}>
+                            <span className="hdr-pop-name">{n.name}</span>
+                            <span className="hdr-pop-go">Browse →</span>
                           </Link>
                         ))}
-                      </>
-                    )}
-                    <button
-                      onClick={handleLogout}
-                      style={{
-                        display: 'block',
-                        width: '100%',
-                        textAlign: 'left',
-                        padding: '12px 16px',
-                        fontSize: '14px',
-                        color: 'var(--danger)',
-                        background: 'none',
-                        border: 'none',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      Logout
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          ) : roleConsole ? null : (
-            <Link
-              to="/login"
-              className="hdr-pill"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '7px',
-                color: 'var(--text-white)',
-                fontSize: '13px',
-                fontWeight: 600,
-                letterSpacing: '.015em',
-                padding: '7px 14px',
-                background: 'transparent',
-                border: '1px solid rgba(255,255,255,0.4)',
-                borderRadius: '999px',
-                textDecoration: 'none',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              <FiUser size={15} />
-              Login
-            </Link>
-          )}
+                      </div>
+                      <div className="hdr-pop-foot">
+                        <Link to="/categories" onClick={() => setShopOpen(false)}>
+                          All categories
+                        </Link>
+                        <Link to="/offers" onClick={() => setShopOpen(false)}>
+                          Live offers
+                        </Link>
+                        <Link to="/face-shape-guide" onClick={() => setShopOpen(false)}>
+                          Face &amp; fit guide
+                        </Link>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+              <NavLink to="/offers" className="hdr-link" onClick={() => setShopOpen(false)}>
+                Offers
+              </NavLink>
+              <NavLink to="/coupons" className="hdr-link" onClick={() => setShopOpen(false)}>
+                Prescription
+              </NavLink>
+              <NavLink to="/help" className="hdr-link" onClick={() => setShopOpen(false)}>
+                Help
+              </NavLink>
+            </nav>
 
-          {/*
-            A staff, seller, manufacturer, executive or partner session is not a
-            shopping session. Rather than fake a customer account, the bar offers
-            the way back into their own console and out of it.
-          */}
-          {roleConsole && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <Link
-                to={roleConsole.path}
-                title={`Signed in as ${activeRole}`}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  color: 'var(--text-white)',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  padding: '7px 12px',
-                  border: '1px solid rgba(255,255,255,0.45)',
-                  borderRadius: '999px',
-                  textDecoration: 'none',
-                  whiteSpace: 'nowrap',
-                }}
-                className="hdr-pill"
-              >
-                <FiUser size={15} />
-                {roleConsole.label}
-              </Link>
-              <button
-                onClick={signOutRole}
-                style={{
-                  color: 'rgba(255,255,255,0.85)',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontSize: '13px',
-                  padding: '7px 8px',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                Sign out
-              </button>
-            </div>
-          )}
-
-          {!roleConsole && (
-            <Link
-              to="/wishlist"
-              aria-label="Wishlist"
-              className="hdr-act"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                color: 'var(--text-white)',
-                fontSize: '14px',
-                fontWeight: 500,
-                padding: '6px 8px',
-                borderRadius: '999px',
-                textDecoration: 'none',
-              }}
-            >
-              <FiHeart size={18} />
-            </Link>
-          )}
-
-          {!roleConsole && (
-            <Link
-              to="/cart"
-              aria-label="Shopping cart"
-              className="hdr-act"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                color: 'var(--text-white)',
-                fontSize: '13px',
-                fontWeight: 500,
-                position: 'relative',
-                padding: '6px 12px',
-                borderRadius: '999px',
-                textDecoration: 'none',
-              }}
-            >
-              <FiShoppingCart size={18} />
-              {totalItems > 0 && (
-                <span
-                  style={{
-                    position: 'absolute',
-                    top: '-8px',
-                    right: '-8px',
-                    background: 'var(--secondary)',
-                    color: 'var(--text-primary)',
-                    fontSize: '10px',
-                    fontWeight: 700,
-                    width: '18px',
-                    height: '18px',
-                    borderRadius: '50%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {totalItems}
-                </span>
-              )}
-              Cart
-            </Link>
-          )}
-        </nav>
-
-        {/* Mobile Icons - Flipkart style */}
-        <div
-          className="mobile-icons"
-          style={{ display: 'none', alignItems: 'center', gap: '12px', marginLeft: 'auto', flexShrink: 0 }}
-        >
-          {/* Mobile search toggle */}
-          <button
-            onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
-            style={{
-              color: 'var(--text-white)',
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-            }}
-          >
-            <FiSearch size={22} />
-          </button>
-
-          {/* Cart icon: a console session has no shopping cart to open. */}
-          {!roleConsole && (
-            <Link
-              to="/cart"
-              style={{
-                position: 'relative',
-                color: 'var(--text-white)',
-                display: 'flex',
-                alignItems: 'center',
-                padding: '4px',
-              }}
-            >
-              <FiShoppingCart size={22} />
-              {totalItems > 0 && (
-                <span
-                  style={{
-                    position: 'absolute',
-                    top: '-6px',
-                    right: '-8px',
-                    background: 'var(--primary)',
-                    color: '#fff',
-                    fontSize: '10px',
-                    fontWeight: '700',
-                    minWidth: '16px',
-                    height: '16px',
-                    borderRadius: '8px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: '0 4px',
-                  }}
-                >
-                  {totalItems}
-                </span>
-              )}
-            </Link>
-          )}
-
-          {/*
-           * The person icon means "your shopping account". In a console session it
-           * pointed at a customer profile the API refuses for a seller, admin or
-           * partner token, so a shop saw an account menu whose every entry failed.
-           * Consoles get the labelled link above instead.
-           */}
-          {/* bell: inboxes the shopper cannot otherwise see while the tab is closed */}
-          {isCustomerAuthenticated ? <NotificationBell /> : null}
-
-          {isCustomerAuthenticated ? (
-            <Link to="/profile" style={{ color: 'var(--text-white)', display: 'flex', alignItems: 'center' }}>
-              <FiUser size={22} />
-            </Link>
-          ) : roleConsole ? null : (
-            <Link
-              to="/login"
-              style={{
-                color: 'var(--text-white)',
-                display: 'flex',
-                alignItems: 'center',
-                fontSize: '13px',
-                fontWeight: 600,
-                gap: '4px',
-              }}
-            >
-              <FiUser size={20} />
-              <span style={{ fontSize: '12px' }}>Login</span>
-            </Link>
-          )}
-
-          {/* Hamburger menu */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            style={{
-              color: 'var(--text-white)',
-              fontSize: '24px',
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-            }}
-          >
-            {mobileMenuOpen ? <FiX /> : <FiMenu />}
-          </button>
-        </div>
-
-        {/* Desktop hamburger (hidden) */}
-        <button
-          className="hide-desktop"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          style={{
-            color: 'var(--text-white)',
-            fontSize: '24px',
-            marginLeft: 'auto',
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            display: 'none',
-          }}
-        >
-          {mobileMenuOpen ? <FiX /> : <FiMenu />}
-        </button>
-      </div>
-
-      {/* Mobile Search Bar */}
-      <AnimatePresence>
-        {mobileSearchOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            style={{
-              background: 'var(--bg-white)',
-              overflow: 'hidden',
-              position: 'absolute',
-              width: '100%',
-              zIndex: 98,
-              boxShadow: 'var(--shadow)',
-            }}
-            className="mobile-search-bar"
-          >
-            <form onSubmit={handleSearch} style={{ padding: '12px 16px', display: 'flex', gap: '8px' }}>
+            {/* Search rides the middle (voice + face-guide affordances kept) */}
+            <form onSubmit={handleSearch} className="hdr-search hide-on-small-mobile" role="search">
+              <FiSearch size={16} />
               <input
                 type="text"
-                placeholder="Search for eyewear..."
+                placeholder="Search eyewear, brands, prescriptions…"
+                aria-label="Search for sunglasses, eyeglasses, contact lenses and more"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                style={{
-                  flex: 1,
-                  padding: '10px 16px',
-                  borderRadius: 'var(--radius-xs)',
-                  border: '1px solid var(--border)',
-                  fontSize: '14px',
-                }}
-                autoFocus
               />
               <button
-                type="submit"
-                style={{
-                  padding: '10px 16px',
-                  background: 'var(--primary)',
-                  color: 'var(--text-white)',
-                  border: 'none',
-                  borderRadius: 'var(--radius-xs)',
-                  cursor: 'pointer',
+                type="button"
+                title="Search by face photo"
+                aria-label="Face shape guide"
+                onClick={() => navigate('/face-shape-guide')}
+              >
+                <FiCamera size={16} />
+              </button>
+              <button
+                type="button"
+                title="Voice search"
+                aria-label="Voice search"
+                onClick={() => {
+                  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                  if (SR) {
+                    const rec = new SR();
+                    rec.lang = 'en-US';
+                    rec.onresult = (ev) => {
+                      const t = ev.results[0][0].transcript;
+                      setSearchQuery(t);
+                      navigate(`/search?q=${encodeURIComponent(t)}`);
+                    };
+                    rec.start();
+                  } else {
+                    alert('Voice search is not supported in your browser');
+                  }
                 }}
               >
-                <FiSearch size={18} />
+                <FiMic size={16} />
               </button>
             </form>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
-      {/* Category sub-nav (desktop). Links are padded pills rather than bare text
-          on a 40px strip, and the rail scrolls by arrow on wide screens. */}
-      <div
-        className="hide-mobile"
-        style={{ background: 'var(--bg-white)', borderTop: '1px solid var(--border)', position: 'relative' }}
-      >
-        <div
-          className="container category-nav-wrap"
-          style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '4px' }}
-        >
-          {railOverflow && (
-            <button
-              type="button"
-              onClick={() => scrollRail(-1)}
-              disabled={!showLeftIndicator}
-              aria-label="Scroll categories left"
-              className="rail-arrow"
-              style={{ opacity: showLeftIndicator ? 1 : 0.3 }}
-            >
-              <FiChevronLeft size={18} />
-            </button>
-          )}
-          <div
-            ref={categoryNavRef}
-            className="category-nav-scroll"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowRight') {
-                e.preventDefault();
-                scrollRail(1);
-              }
-              if (e.key === 'ArrowLeft') {
-                e.preventDefault();
-                scrollRail(-1);
-              }
-            }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '2px',
-              height: '46px',
-              overflowX: 'auto',
-              overflowY: 'hidden',
-              scrollbarWidth: 'none',
-              msOverflowStyle: 'none',
-              scrollBehavior: 'smooth',
-              flex: 1,
-              minWidth: 0,
-            }}
-          >
-            {categories.map((cat) => (
-              <NavLink
-                key={cat.path}
-                to={cat.path}
-                className="cat-nav-link"
-                style={{
-                  fontSize: '13.5px',
-                  fontWeight: 500,
-                  color: 'var(--text-primary)',
-                  whiteSpace: 'nowrap',
-                  textDecoration: 'none',
-                  flexShrink: 0,
-                }}
-              >
-                {cat.name}
-              </NavLink>
-            ))}
-            <NavLink
-              to="/brands"
-              className="cat-nav-link"
-              style={{
-                fontSize: '13.5px',
-                fontWeight: 500,
-                color: 'var(--text-primary)',
-                whiteSpace: 'nowrap',
-                textDecoration: 'none',
-                flexShrink: 0,
-              }}
-            >
-              All Brands
-            </NavLink>
-            <NavLink
-              to="/virtual-tryon"
-              className="cat-nav-link"
-              style={{
-                fontSize: '13.5px',
-                fontWeight: 500,
-                color: 'var(--primary)',
-                whiteSpace: 'nowrap',
-                textDecoration: 'none',
-                flexShrink: 0,
-              }}
-            >
-              Virtual Try-On
-            </NavLink>
-            <NavLink
-              to="/prescription"
-              className="cat-nav-link"
-              style={{
-                fontSize: '13.5px',
-                fontWeight: 500,
-                color: 'var(--text-primary)',
-                whiteSpace: 'nowrap',
-                textDecoration: 'none',
-                flexShrink: 0,
-              }}
-            >
-              Upload Prescription
-            </NavLink>
-            <NavLink
-              to="/offers"
-              className="cat-nav-link"
-              style={{
-                fontSize: '13.5px',
-                fontWeight: 500,
-                color: 'var(--secondary)',
-                whiteSpace: 'nowrap',
-                textDecoration: 'none',
-                flexShrink: 0,
-              }}
-            >
-              Offers
-            </NavLink>
-            <NavLink
-              to="/blog"
-              className="cat-nav-link"
-              style={{
-                fontSize: '13.5px',
-                fontWeight: 500,
-                color: 'var(--text-primary)',
-                whiteSpace: 'nowrap',
-                textDecoration: 'none',
-                flexShrink: 0,
-              }}
-            >
-              Blog
-            </NavLink>
-            <NavLink
-              to="/help"
-              className="cat-nav-link"
-              style={{
-                fontSize: '13.5px',
-                fontWeight: 500,
-                color: 'var(--text-primary)',
-                whiteSpace: 'nowrap',
-                textDecoration: 'none',
-                flexShrink: 0,
-              }}
-            >
-              Help
-            </NavLink>
+            <div className="hdr-actions">
+              <Link to="/wishlist" className="hdr-icon-btn" aria-label="Wishlist">
+                <FiHeart size={19} />
+              </Link>
+              <Link to="/cart" className="hdr-icon-btn" aria-label={`Cart, ${totalItems} items`}>
+                <FiShoppingCart size={19} />
+                {totalItems > 0 && <span className="hdr-badge">{totalItems > 99 ? '99+' : totalItems}</span>}
+              </Link>
+              {isCustomerAuthenticated ? <NotificationBell /> : null}
+
+              {/* Console / account — the same role map, tidied into one card */}
+              {roleConsole ? (
+                <Link to={roleConsole.path} className="hdr-pill hdr-pill-console">
+                  {roleConsole.label}
+                </Link>
+              ) : null}
+
+              <div className="hdr-acc">
+                <button
+                  type="button"
+                  className={`hdr-icon-btn ${profileDropdown ? 'is-on' : ''}`}
+                  aria-label="Account"
+                  aria-expanded={profileDropdown}
+                  onClick={() => setProfileDropdown((v) => !v)}
+                >
+                  <FiUser size={19} />
+                </button>
+                <AnimatePresence>
+                  {profileDropdown && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 6, scale: 0.985 }}
+                      transition={{ duration: 0.16, ease: 'easeOut' }}
+                      className="hdr-pop glass hdr-pop-account"
+                      onMouseLeave={() => setProfileDropdown(false)}
+                    >
+                      {isAuthenticated ? (
+                        <>
+                          <div className="hdr-pop-hello">
+                            <strong>{displayName}</strong>
+                            <span>
+                              {activeRole ? String(activeRole).replace('manufacturerSeller', 'retailer') : 'customer'}
+                            </span>
+                          </div>
+                          <Link to="/profile" onClick={() => setProfileDropdown(false)}>
+                            Your account
+                          </Link>
+                          <Link to="/orders" onClick={() => setProfileDropdown(false)}>
+                            Orders &amp; tracking
+                          </Link>
+                          <Link to="/wishlist" onClick={() => setProfileDropdown(false)}>
+                            Wishlist
+                          </Link>
+                          <Link to="/prescriptions" onClick={() => setProfileDropdown(false)}>
+                            Prescriptions
+                          </Link>
+                          <button type="button" className="hdr-pop-signout" onClick={signOutRole}>
+                            Sign out
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <div className="hdr-pop-hello">
+                            <strong>Sign in</strong>
+                            <span>orders, wishlist, one-time passwords</span>
+                          </div>
+                          <Link to="/login" onClick={() => setProfileDropdown(false)}>
+                            Login / Sign up
+                          </Link>
+                          <Link to="/seller/register" onClick={() => setProfileDropdown(false)}>
+                            Sell on Apna Optician
+                          </Link>
+                        </>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
           </div>
-          {railOverflow && (
-            <button
-              type="button"
-              onClick={() => scrollRail(1)}
-              disabled={!showRightIndicator}
-              aria-label="Scroll categories right"
-              className="rail-arrow"
-              style={{ opacity: showRightIndicator ? 1 : 0.3 }}
-            >
-              <FiChevronRight size={18} />
-            </button>
-          )}
-        </div>
+        </header>
       </div>
 
-      {/* Mobile dropdown menu */}
+      {/* Backdrop + drawer (references 2 & 3): the whole navigation, mobile-first */}
       <AnimatePresence>
         {mobileMenuOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            style={{
-              background: 'var(--bg-white)',
-              overflow: 'hidden',
-              position: 'absolute',
-              width: '100%',
-              zIndex: 99,
-              maxHeight: 'calc(100vh - 60px)',
-              overflowY: 'auto',
-            }}
-          >
-            <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <form onSubmit={handleSearch} style={{ display: 'flex', gap: '8px', marginBottom: '4px' }}>
+          <>
+            <motion.div
+              key="bd"
+              className="hdr-scrim"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            <motion.aside
+              key="drawer"
+              className="hdr-drawer glass"
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'tween', duration: 0.22, ease: 'easeOut' }}
+              aria-label="Menu"
+            >
+              <div className="hdr-drawer-top">
+                <img src="/logo.svg" alt="Apna Optician" style={{ height: 26 }} />
+                <button
+                  type="button"
+                  className="hdr-icon-btn"
+                  aria-label="Close menu"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <FiX size={20} />
+                </button>
+              </div>
+              <form
+                onSubmit={(e) => {
+                  handleSearch(e);
+                  setMobileMenuOpen(false);
+                }}
+                className="hdr-drawer-search"
+              >
+                <FiSearch size={16} />
                 <input
-                  type="text"
-                  placeholder="Search for eyewear..."
+                  placeholder="Search eyewear, brands…"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  style={{
-                    flex: 1,
-                    padding: '10px 16px',
-                    borderRadius: 'var(--radius-xs)',
-                    border: '1px solid var(--border)',
-                    fontSize: '14px',
-                  }}
+                  aria-label="Search"
                 />
-                <button
-                  type="submit"
-                  style={{
-                    padding: '10px 16px',
-                    background: 'var(--primary)',
-                    color: 'var(--text-white)',
-                    border: 'none',
-                    borderRadius: 'var(--radius-xs)',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <FiSearch size={18} />
-                </button>
               </form>
-              {categories.map((cat) => (
-                <Link
-                  key={cat.path}
-                  to={cat.path}
-                  onClick={() => setMobileMenuOpen(false)}
-                  style={{
-                    fontSize: '14px',
-                    fontWeight: 500,
-                    padding: '8px 0',
-                    borderBottom: '1px solid var(--border-light)',
-                    textDecoration: 'none',
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  {cat.name}
+              <div className="hdr-drawer-scope">Shop</div>
+              <div className="hdr-drawer-grid">
+                {STOREFRONT_NAV.map((n) => (
+                  <Link key={n.path} to={n.path} onClick={() => setMobileMenuOpen(false)}>
+                    {n.name}
+                  </Link>
+                ))}
+              </div>
+              <div className="hdr-drawer-scope">More</div>
+              {[
+                ['/offers', 'Live offers'],
+                ['/prescription', 'Prescription service'],
+                ['/face-shape-guide', 'Face & fit guide'],
+                ['/coupons', 'Coupon centre'],
+                ['/help', 'Help centre'],
+                ['/categories', 'All categories'],
+              ].map(([p, label]) => (
+                <Link key={p} to={p} className="hdr-drawer-row" onClick={() => setMobileMenuOpen(false)}>
+                  {label}
                 </Link>
               ))}
-              <Link
-                to="/brands"
-                onClick={() => setMobileMenuOpen(false)}
-                style={{ fontSize: '14px', padding: '8px 0', textDecoration: 'none', color: 'var(--text-primary)' }}
-              >
-                All Brands
-              </Link>
-              <Link
-                to="/virtual-tryon"
-                onClick={() => setMobileMenuOpen(false)}
-                style={{ fontSize: '14px', padding: '8px 0', color: 'var(--primary)', textDecoration: 'none' }}
-              >
-                Virtual Try-On
-              </Link>
-              <Link
-                to="/prescription"
-                onClick={() => setMobileMenuOpen(false)}
-                style={{ fontSize: '14px', padding: '8px 0', textDecoration: 'none', color: 'var(--text-primary)' }}
-              >
-                Upload Prescription
-              </Link>
-              <Link
-                to="/offers"
-                onClick={() => setMobileMenuOpen(false)}
-                style={{ fontSize: '14px', padding: '8px 0', textDecoration: 'none', color: 'var(--text-primary)' }}
-              >
-                Offers
-              </Link>
-              <Link
-                to="/blog"
-                onClick={() => setMobileMenuOpen(false)}
-                style={{ fontSize: '14px', padding: '8px 0', textDecoration: 'none', color: 'var(--text-primary)' }}
-              >
-                Blog
-              </Link>
-              <Link
-                to="/help"
-                onClick={() => setMobileMenuOpen(false)}
-                style={{ fontSize: '14px', padding: '8px 0', textDecoration: 'none', color: 'var(--text-primary)' }}
-              >
-                Help
-              </Link>
-              {isCustomerAuthenticated && (
+              <div className="hdr-drawer-scope">Account</div>
+              {isAuthenticated ? (
                 <>
-                  <Link
-                    to="/profile"
-                    onClick={() => setMobileMenuOpen(false)}
-                    style={{ fontSize: '14px', padding: '8px 0', textDecoration: 'none', color: 'var(--text-primary)' }}
-                  >
-                    My Profile
+                  <Link to="/profile" className="hdr-drawer-row" onClick={() => setMobileMenuOpen(false)}>
+                    Your account
                   </Link>
-                  <Link
-                    to="/orders"
-                    onClick={() => setMobileMenuOpen(false)}
-                    style={{ fontSize: '14px', padding: '8px 0', textDecoration: 'none', color: 'var(--text-primary)' }}
-                  >
-                    My Orders
-                  </Link>
-                  <Link
-                    to="/wishlist"
-                    onClick={() => setMobileMenuOpen(false)}
-                    style={{ fontSize: '14px', padding: '8px 0', textDecoration: 'none', color: 'var(--text-primary)' }}
-                  >
-                    Wishlist
+                  <Link to="/orders" className="hdr-drawer-row" onClick={() => setMobileMenuOpen(false)}>
+                    Orders &amp; tracking
                   </Link>
                   <button
+                    type="button"
+                    className="hdr-drawer-row hdr-drawer-signout"
                     onClick={() => {
-                      handleLogout();
                       setMobileMenuOpen(false);
-                    }}
-                    style={{
-                      fontSize: '14px',
-                      padding: '10px',
-                      color: 'var(--danger)',
-                      background: 'none',
-                      border: '1px solid var(--danger)',
-                      borderRadius: 'var(--radius-xs)',
-                      cursor: 'pointer',
-                      fontWeight: 600,
+                      signOutRole();
                     }}
                   >
-                    Logout
+                    Sign out
                   </button>
                 </>
+              ) : (
+                <Link to="/login" className="hdr-drawer-cta" onClick={() => setMobileMenuOpen(false)}>
+                  Login / Sign up
+                </Link>
               )}
-            </div>
-          </motion.div>
+              {roleConsole && (
+                <Link
+                  to={roleConsole.path}
+                  className="hdr-drawer-cta hdr-drawer-console"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  {roleConsole.label}
+                </Link>
+              )}
+            </motion.aside>
+          </>
         )}
       </AnimatePresence>
-
-      <style>{`
-        /* Category rail: padded pills with a quiet hover, and round arrow buttons
-           that sit outside the scrolling strip. */
-        .cat-nav-link {
-          padding: 7px 13px;
-          border-radius: 999px;
-          transition: background-color .15s ease, color .15s ease;
-        }
-        .cat-nav-link:hover { background: var(--bg-secondary); }
-        .cat-nav-link.active {
-          background: var(--brand-tint);
-          color: var(--brand);
-          font-weight: 700;
-        }
-        .rail-arrow {
-          flex-shrink: 0;
-          width: 30px;
-          height: 30px;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          border: 1px solid var(--border);
-          border-radius: 50%;
-          background: #fff;
-          color: var(--text-secondary);
-          cursor: pointer;
-          transition: background-color .15s ease, color .15s ease;
-        }
-        .rail-arrow:hover:not(:disabled) { background: var(--bg-secondary); color: var(--text-primary); }
-        .rail-arrow:disabled { cursor: default; }
-        @media (min-width: 769px) {
-          .header-row { gap: 30px; }
-          .header-row .container { padding-left: 0; padding-right: 0; }
-          .category-nav-wrap { padding-top: 5px; padding-bottom: 5px; }
-        }
-        /* The desktop nav and the category rail are marked .hide-mobile; without
-           this rule they rendered on phones and forced a horizontal scrollbar. */
-        @media (max-width: 768px) {
-          /* The logo tagline and the wide gaps pushed the icon cluster past the
-             viewport edge on phones, creating a 7px horizontal scroll. */
-          .logo-tagline { display: none !important; }
-          .header-row { gap: 10px !important; }
-          .header-row > div.container, .header-row .container { padding-left: 0; padding-right: 0; }
-          .hide-mobile {
-            display: none !important;
-          }
-          .mobile-icons {
-            display: flex !important;
-          }
-          .hide-on-small-mobile {
-            display: none !important;
-          }
-        }
-        @media (min-width: 769px) {
-          .mobile-icons {
-            display: none !important;
-          }
-          .mobile-search-bar {
-            display: none !important;
-          }
-        }
-        /* Header action affordances: hover belongs in CSS, not 40px of inline
-           handlers that would need wiring into blur/touch states. */
-        .hdr-pill { transition: background-color .15s ease, border-color .15s ease; }
-        .hdr-pill:hover { background: rgba(255, 255, 255, 0.12) !important; border-color: rgba(255, 255, 255, 0.75); }
-        .hdr-act { transition: background-color .15s ease; }
-        .hdr-act:hover { background: rgba(255, 255, 255, 0.1); }
-        /* Hide scrollbar for category nav */
-        .category-nav-scroll::-webkit-scrollbar {
-          display: none;
-        }
-        /* Category nav hover effects */
-        .category-nav-scroll a:hover {
-          color: var(--primary) !important;
-        }
-        /* Scroll indicators visibility based on scroll position */
-        .category-nav-wrapper {
-          position: relative;
-        }
-      `}</style>
-    </header>
+    </>
   );
 };
 

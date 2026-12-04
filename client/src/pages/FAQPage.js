@@ -248,10 +248,15 @@ const FAQPage = () => {
               <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>
                 Search Results ({filteredFaqs.length})
               </h2>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div className="faq2-list" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {filteredFaqs.map((faq) => (
-                  <div key={faq.key} className="card" style={{ overflow: 'hidden' }}>
+                  <div
+                    key={faq.key}
+                    className={`faq2-item card ${openItems[faq.key] ? 'open' : ''}`}
+                    style={{ overflow: 'hidden' }}
+                  >
                     <button
+                      className="faq2-q"
                       onClick={() => toggleItem(faq.key)}
                       style={{
                         width: '100%',
@@ -291,10 +296,11 @@ const FAQPage = () => {
             </div>
           ) : (
             <>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '24px' }}>
+              <div className="faq2-chips">
                 {categories.map((cat) => (
                   <button
                     key={cat}
+                    className={`faq2-chip ${activeCategory === cat ? 'on' : ''}`}
                     onClick={() => setActiveCategory(cat)}
                     style={{
                       padding: '8px 16px',
@@ -313,12 +319,20 @@ const FAQPage = () => {
                 ))}
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '32px' }}>
+              <div
+                className="faq2-list"
+                style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '32px' }}
+              >
                 {faqData[activeCategory].map((faq, idx) => {
                   const key = `${activeCategory}-${idx}`;
                   return (
-                    <div key={key} className="card" style={{ overflow: 'hidden' }}>
+                    <div
+                      key={key}
+                      className={`faq2-item card ${openItems[key] ? 'open' : ''}`}
+                      style={{ overflow: 'hidden' }}
+                    >
                       <button
+                        className="faq2-q"
                         onClick={() => toggleItem(key)}
                         style={{
                           width: '100%',

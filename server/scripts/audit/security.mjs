@@ -590,16 +590,22 @@ check('the framework banner header is explicitly disabled', /app\.disable\('x-po
   check('console DELETE routes remove rows (no silent soft-deactivate)', soft.length === 0, soft.join(' | '));
 }
 
-// (12c) the hero strip must fall EMPTY, not to fake demo campaigns, when
-// nothing is configured — placeholders belong in design files, not a live
-// storefront the owner has already cleared of demo data.
+// (12c) the hero strip's EMPTY state shows the store's OWN brand slide — never
+// invented promo artwork, never demo campaign vectors, never a void that reads
+// as breakage. Rebranded doctrine (design v3): what is banned is fabrication of
+// campaigns; representing yourself honestly is not a fallback, it is the brand.
 {
   const hero = fs.existsSync(path.join(SERVER, '..', 'client', 'src', 'components', 'HeroCarousel.js'))
     ? fs.readFileSync(path.join(SERVER, '..', 'client', 'src', 'components', 'HeroCarousel.js'), 'utf8')
     : fs.readFileSync(path.join(SERVER, '..', 'client', 'src', 'components', 'HeroCarousel.jsx'), 'utf8');
   check(
-    'hero renders nothing rather than fallback demo banners',
-    !/DEFAULT_BANNERS/u.test(hero) && /bannerList\.length === 0\) return null/u.test(hero)
+    'hero empty-state is the brand slide: zero invented promo, real identity + CTAs only',
+    !/DEFAULT_BANNERS/u.test(hero) &&
+      !/assets\/banner-\d/u.test(hero) &&
+      /hero-brand-slide/u.test(hero) &&
+      /\/logo\.svg/u.test(hero),
+    'rule history: hide-on-empty read as breakage; invented placeholder campaigns read as fraud. ' +
+      'The honest middle is the store showing its OWN face until a real campaign exists.'
   );
 }
 

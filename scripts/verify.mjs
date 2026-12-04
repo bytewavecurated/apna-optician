@@ -88,6 +88,7 @@ const SUITES = [
   ['go-live brief: money binding, expiry release, lens orders, honesty, discovery', 'scripts/golive_brief_e2e.mjs'],
   ['age & guardianship compliance (the child-rules wire proof)', 'scripts/age_compliance_e2e.mjs'],
   ['security net batch 2: bots, aliases, floods, abuse ledger, noindex', 'scripts/security_net_e2e.mjs'],
+  ['banner round-trip (the owner-reported admin banner error, now a contract)', 'scripts/banner_roundtrip_e2e.mjs'],
   ['staging boot refusals (production-mode, stub env, zero secrets)', 'scripts/staging_boot_guard.mjs'],
 ];
 

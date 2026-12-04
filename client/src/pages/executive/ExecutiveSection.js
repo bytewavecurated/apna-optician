@@ -8,6 +8,8 @@ import { toastError } from '../../services/errors.js';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import { FiTruck, FiArrowLeft, FiMapPin, FiClock, FiPackage, FiAlertTriangle, FiCheck } from 'react-icons/fi';
+import PortalFrame from '../../components/PortalFrame';
+import { EXECUTIVE_NAV as NAV } from '../../utils/portalNav';
 
 const th = {
   padding: '10px 12px',
@@ -526,43 +528,47 @@ export default function ExecutiveSection({ section = 'deliveries' }) {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg-primary)' }}>
-      <Header />
-      <main className="container" style={{ flex: 1, maxWidth: 1400 }}>
-        <div style={{ display: 'flex', gap: 8, margin: '20px 0' }}>
-          <Link
-            to="/executive/dashboard"
-            className="btn btn-outline"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-          >
-            <FiPackage size={15} /> Dashboard
-          </Link>
-          <Link
-            to="/executive/deliveries"
-            className={`btn ${section === 'deliveries' ? 'btn-primary' : 'btn-outline'}`}
-          >
-            Deliveries
-          </Link>
-          <Link to="/executive/customers" className={`btn ${section === 'customers' ? 'btn-primary' : 'btn-outline'}`}>
-            Customers
-          </Link>
-          <Link to="/executive/reports" className={`btn ${section === 'reports' ? 'btn-primary' : 'btn-outline'}`}>
-            Reports
-          </Link>
-          <Link to="/executive/team" className={`btn ${section === 'team' ? 'btn-primary' : 'btn-outline'}`}>
-            Desk team
-          </Link>
-        </div>
+    <PortalFrame role="executive" items={NAV}>
+      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg-primary)' }}>
+        <main className="container" style={{ flex: 1, maxWidth: 1400 }}>
+          <div style={{ display: 'flex', gap: 8, margin: '20px 0' }}>
+            <Link
+              to="/executive/dashboard"
+              className="btn btn-outline"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+            >
+              <FiPackage size={15} /> Dashboard
+            </Link>
+            <Link
+              to="/executive/deliveries"
+              className={`btn ${section === 'deliveries' ? 'btn-primary' : 'btn-outline'}`}
+            >
+              Deliveries
+            </Link>
+            <Link
+              to="/executive/customers"
+              className={`btn ${section === 'customers' ? 'btn-primary' : 'btn-outline'}`}
+            >
+              Customers
+            </Link>
+            <Link to="/executive/reports" className={`btn ${section === 'reports' ? 'btn-primary' : 'btn-outline'}`}>
+              Reports
+            </Link>
+            <Link to="/executive/team" className={`btn ${section === 'team' ? 'btn-primary' : 'btn-outline'}`}>
+              Desk team
+            </Link>
+          </div>
 
-        {title(...(headings[section] || headings.deliveries))}
+          {title(...(headings[section] || headings.deliveries))}
 
-        {section === 'deliveries' && <DeliveriesView />}
-        {section === 'team' && <ExecutiveTeam />}
-        {section === 'customers' && <CustomersView />}
-        {section === 'reports' && <ReportsView />}
-        {section === 'detail' && <DetailView />}
-      </main>
-      <Footer />
-    </div>
+          {section === 'deliveries' && <DeliveriesView />}
+          {section === 'team' && <ExecutiveTeam />}
+          {section === 'customers' && <CustomersView />}
+          {section === 'reports' && <ReportsView />}
+          {section === 'detail' && <DetailView />}
+        </main>
+        <Footer />
+      </div>
+    </PortalFrame>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+
 import { Link } from 'react-router-dom';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { banners } from '../services/api';
@@ -157,23 +158,53 @@ export default function HeroCarousel() {
     return () => clearInterval(timer);
   }, [next, paused, bannerList.length]);
 
-  if (loading || bannerList.length === 0) {
+  if (loading) return <div style={{ height: 300, background: 'var(--bg-subtle)' }} />;
+  if (bannerList.length === 0) {
+    /*
+     * No live campaign is NOT an empty hero: instead of hiding the strip (the
+     * previous rule, which read as a broken site) or inventing promo artwork
+     * (the behaviour the audit bans), the store shows its OWN face - the real
+     * brand slide, with real destinations. Zero fake creativity, zero void.
+     */
     return (
-      <div
-        style={{
-          ...styles.container,
-          height: '400px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <div className="spinner" />
-      </div>
+      <section className="container hero-brand-slide" aria-label="Welcome">
+        <div className="hbs-glass glass">
+          <div>
+            <span className="eyebrow" style={{ color: '#9adccf' }}>
+              Apna Optician
+            </span>
+            <h2
+              style={{
+                fontFamily: 'var(--font-heading)',
+                fontSize: 'clamp(22px, 3.4vw, 36px)',
+                color: '#fff',
+                margin: '8px 0 10px',
+                letterSpacing: '-0.02em',
+              }}
+            >
+              Eyewear, ground to your numbers.
+            </h2>
+            <p style={{ color: 'rgba(233,244,246,0.8)', fontSize: 14.5, margin: 0, maxWidth: '46ch' }}>
+              Verified frames from real optical shops. Prescription lenses priced on screen, checked before they ship.
+            </p>
+            <div style={{ display: 'flex', gap: 10, marginTop: 18, flexWrap: 'wrap' }}>
+              <Link to="/products" className="btn btn-primary">
+                Browse frames
+              </Link>
+              <Link
+                to="/prescription"
+                className="btn btn-outline"
+                style={{ borderColor: 'rgba(255,255,255,0.4)', color: '#fff' }}
+              >
+                Prescription service
+              </Link>
+            </div>
+          </div>
+          <img src="/logo.svg" alt="" aria-hidden="true" className="hbs-logo" />
+        </div>
+      </section>
     );
   }
-
-  if (!bannerList || bannerList.length === 0) return null;
   const slideWidth = 100 / cardsToShow;
   const translateValue = -(currentIndex * slideWidth);
 

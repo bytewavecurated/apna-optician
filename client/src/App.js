@@ -236,375 +236,377 @@ const StaffRoute = ({ children }) => <ProtectedRoute allowedRoles={['staff']}>{c
 
 function App() {
   return (
-    <Suspense fallback={<LoadingFallback />}>
-      {/*
-       * Mounted once, above the routes, rather than inside each console layout:
-       * six consoles duplicating an idle timer is six chances for five of them to
-       * disagree with the server. The component no-ops unless the session belongs
-       * to a controlled role, so a shopper never sees it.
-       */}
-      <SessionIdleWatch />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/seller/login" element={<SellerLogin />} />
-        <Route path="/seller/register" element={<SellerRegister />} />
-        <Route
-          path="/seller/dashboard"
-          element={
-            <SellerRoute>
-              <SellerDashboard />
-            </SellerRoute>
-          }
-        />
-        <Route
-          path="/seller/products"
-          element={
-            <SellerRoute>
-              <SellerProducts />
-            </SellerRoute>
-          }
-        />
-        <Route
-          path="/seller/invoices"
-          element={
-            <SellerRoute>
-              <SellerInvoices />
-            </SellerRoute>
-          }
-        />
-        <Route
-          path="/seller/orders"
-          element={
-            <SellerRoute>
-              <SellerOrders />
-            </SellerRoute>
-          }
-        />
-        <Route
-          path="/seller/analytics"
-          element={
-            <SellerRoute>
-              <SellerAnalytics />
-            </SellerRoute>
-          }
-        />
-        <Route
-          path="/seller/profile"
-          element={
-            <SellerRoute>
-              <SellerProfile />
-            </SellerRoute>
-          }
-        />
-        <Route
-          path="/seller/payouts"
-          element={
-            <SellerRoute>
-              <SellerPayouts />
-            </SellerRoute>
-          }
-        />
-        <Route
-          path="/seller/inventory"
-          element={
-            <SellerRoute>
-              <SellerInventory />
-            </SellerRoute>
-          }
-        />
-        <Route
-          path="/seller/stock"
-          element={
-            <SellerRoute>
-              <SellerStock />
-            </SellerRoute>
-          }
-        />
-        <Route
-          path="/seller/brand-stock"
-          element={
-            <SellerRoute>
-              <SellerBrandStock />
-            </SellerRoute>
-          }
-        />
-        <Route
-          path="/seller/returns"
-          element={
-            <SellerRoute>
-              <SellerReturns />
-            </SellerRoute>
-          }
-        />
-        <Route
-          path="/seller/inventory-analytics"
-          element={
-            <SellerRoute>
-              <SellerInventoryAnalytics />
-            </SellerRoute>
-          }
-        />
-        <Route
-          path="/seller/return-analytics"
-          element={
-            <SellerRoute>
-              <SellerReturnAnalytics />
-            </SellerRoute>
-          }
-        />
-        <Route
-          path="/seller/commission"
-          element={
-            <SellerRoute>
-              <SellerCommission />
-            </SellerRoute>
-          }
-        />
-        <Route path="/admin/login" element={<AdminLogin />} />
-        <Route
-          path="/admin"
-          element={
-            <AdminRoute>
-              <AdminLayout />
-            </AdminRoute>
-          }
-        >
-          <Route index element={<AdminDashboard />} />
-          <Route path="users" element={<ManageUsers />} />
-          <Route path="users/:id" element={<UserDetailView />} />
-          <Route path="sellers" element={<ManageSellers />} />
-          <Route path="sellers/:id" element={<SellerDetailView />} />
-          <Route path="orders" element={<ManageOrders />} />
-          <Route path="invoices" element={<ManageInvoices />} />
-          <Route path="revenue" element={<Revenue />} />
-          <Route path="staff" element={<StaffManagement />} />
-          <Route path="coupons" element={<Coupons />} />
-          <Route path="blogs" element={<BlogManagement />} />
-          <Route path="delivery" element={<DeliveryManagement />} />
-          <Route path="delivery-partners" element={<ManageDeliveryPartners />} />
-          <Route path="site-content" element={<SiteContentManagement />} />
-          {/* Brand supply claims waiting on the platform's own verification. */}
-          <Route path="supply-claims" element={<SupplyClaims />} />
-          {/* Cash collected at the door, reconciled against what was due. */}
-          <Route path="cash-reconciliation" element={<CashReconciliation />} />
-          <Route path="storage" element={<StorageManagement />} />
-          {/* Partner withdrawals awaiting a bank settlement. */}
-          <Route path="partner-payouts" element={<PartnerPayoutQueue />} />
-          <Route path="site-footer" element={<SiteFooterManagement />} />
-          <Route path="prescriptions" element={<AdminPrescriptionQueue />} />
-          <Route path="sale-events" element={<SaleEvents />} />
-          <Route path="banners" element={<BannerManagement />} />
-          <Route path="executives" element={<ManageExecutives />} />
-          <Route path="manufacturers" element={<ManageManufacturers />} />
-          <Route path="commissions" element={<Commissions />} />
-          <Route path="chatbot" element={<ChatbotManagement />} />
-          <Route path="return-analytics" element={<AdminReturnAnalytics />} />
-          <Route path="commission" element={<CommissionDashboard />} />
-          <Route path="order-assignment" element={<OrderAssignment />} />
-          <Route path="product-verification" element={<ProductVerification />} />
-        </Route>
-        <Route path="/product/:productId/lenses" element={<LensSelection />} />
-        <Route path="/staff/login" element={<StaffLogin />} />
-        <Route
-          path="/staff"
-          element={
-            <StaffRoute>
-              <StaffLayout />
-            </StaffRoute>
-          }
-        >
-          <Route index element={<StaffWorkspace view="overview" />} />
-          <Route path="dashboard" element={<StaffWorkspace view="overview" />} />
-          <Route path="blogs" element={<StaffWorkspace view="overview" />} />
-          <Route path="blogs/manage" element={<StaffWorkspace view="blogs" />} />
-          <Route path="support" element={<StaffWorkspace view="overview" />} />
-          <Route path="support/tickets" element={<StaffWorkspace view="returns" />} />
-          <Route path="prescriptions" element={<StaffWorkspace view="prescriptions" />} />
-          <Route path="products" element={<StaffWorkspace view="overview" />} />
-          <Route path="products/manage" element={<StaffWorkspace view="products" />} />
-          <Route path="orders" element={<StaffWorkspace view="overview" />} />
-          <Route path="orders/manage" element={<StaffWorkspace view="orders" />} />
-        </Route>
-        <Route path="/product/:id" element={<ProductDetails />} />
-        <Route path="/cart" element={<Cart />} />
-        <Route path="/checkout" element={<Checkout />} />
-        <Route
-          path="/invoices"
-          element={
-            <UserRoute>
-              <MyInvoices />
-            </UserRoute>
-          }
-        />
+    <div className="site-shell">
+      <Suspense fallback={<LoadingFallback />}>
+        {/*
+         * Mounted once, above the routes, rather than inside each console layout:
+         * six consoles duplicating an idle timer is six chances for five of them to
+         * disagree with the server. The component no-ops unless the session belongs
+         * to a controlled role, so a shopper never sees it.
+         */}
+        <SessionIdleWatch />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/seller/login" element={<SellerLogin />} />
+          <Route path="/seller/register" element={<SellerRegister />} />
+          <Route
+            path="/seller/dashboard"
+            element={
+              <SellerRoute>
+                <SellerDashboard />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/seller/products"
+            element={
+              <SellerRoute>
+                <SellerProducts />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/seller/invoices"
+            element={
+              <SellerRoute>
+                <SellerInvoices />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/seller/orders"
+            element={
+              <SellerRoute>
+                <SellerOrders />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/seller/analytics"
+            element={
+              <SellerRoute>
+                <SellerAnalytics />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/seller/profile"
+            element={
+              <SellerRoute>
+                <SellerProfile />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/seller/payouts"
+            element={
+              <SellerRoute>
+                <SellerPayouts />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/seller/inventory"
+            element={
+              <SellerRoute>
+                <SellerInventory />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/seller/stock"
+            element={
+              <SellerRoute>
+                <SellerStock />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/seller/brand-stock"
+            element={
+              <SellerRoute>
+                <SellerBrandStock />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/seller/returns"
+            element={
+              <SellerRoute>
+                <SellerReturns />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/seller/inventory-analytics"
+            element={
+              <SellerRoute>
+                <SellerInventoryAnalytics />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/seller/return-analytics"
+            element={
+              <SellerRoute>
+                <SellerReturnAnalytics />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/seller/commission"
+            element={
+              <SellerRoute>
+                <SellerCommission />
+              </SellerRoute>
+            }
+          />
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route
+            path="/admin"
+            element={
+              <AdminRoute>
+                <AdminLayout />
+              </AdminRoute>
+            }
+          >
+            <Route index element={<AdminDashboard />} />
+            <Route path="users" element={<ManageUsers />} />
+            <Route path="users/:id" element={<UserDetailView />} />
+            <Route path="sellers" element={<ManageSellers />} />
+            <Route path="sellers/:id" element={<SellerDetailView />} />
+            <Route path="orders" element={<ManageOrders />} />
+            <Route path="invoices" element={<ManageInvoices />} />
+            <Route path="revenue" element={<Revenue />} />
+            <Route path="staff" element={<StaffManagement />} />
+            <Route path="coupons" element={<Coupons />} />
+            <Route path="blogs" element={<BlogManagement />} />
+            <Route path="delivery" element={<DeliveryManagement />} />
+            <Route path="delivery-partners" element={<ManageDeliveryPartners />} />
+            <Route path="site-content" element={<SiteContentManagement />} />
+            {/* Brand supply claims waiting on the platform's own verification. */}
+            <Route path="supply-claims" element={<SupplyClaims />} />
+            {/* Cash collected at the door, reconciled against what was due. */}
+            <Route path="cash-reconciliation" element={<CashReconciliation />} />
+            <Route path="storage" element={<StorageManagement />} />
+            {/* Partner withdrawals awaiting a bank settlement. */}
+            <Route path="partner-payouts" element={<PartnerPayoutQueue />} />
+            <Route path="site-footer" element={<SiteFooterManagement />} />
+            <Route path="prescriptions" element={<AdminPrescriptionQueue />} />
+            <Route path="sale-events" element={<SaleEvents />} />
+            <Route path="banners" element={<BannerManagement />} />
+            <Route path="executives" element={<ManageExecutives />} />
+            <Route path="manufacturers" element={<ManageManufacturers />} />
+            <Route path="commissions" element={<Commissions />} />
+            <Route path="chatbot" element={<ChatbotManagement />} />
+            <Route path="return-analytics" element={<AdminReturnAnalytics />} />
+            <Route path="commission" element={<CommissionDashboard />} />
+            <Route path="order-assignment" element={<OrderAssignment />} />
+            <Route path="product-verification" element={<ProductVerification />} />
+          </Route>
+          <Route path="/product/:productId/lenses" element={<LensSelection />} />
+          <Route path="/staff/login" element={<StaffLogin />} />
+          <Route
+            path="/staff"
+            element={
+              <StaffRoute>
+                <StaffLayout />
+              </StaffRoute>
+            }
+          >
+            <Route index element={<StaffWorkspace view="overview" />} />
+            <Route path="dashboard" element={<StaffWorkspace view="overview" />} />
+            <Route path="blogs" element={<StaffWorkspace view="overview" />} />
+            <Route path="blogs/manage" element={<StaffWorkspace view="blogs" />} />
+            <Route path="support" element={<StaffWorkspace view="overview" />} />
+            <Route path="support/tickets" element={<StaffWorkspace view="returns" />} />
+            <Route path="prescriptions" element={<StaffWorkspace view="prescriptions" />} />
+            <Route path="products" element={<StaffWorkspace view="overview" />} />
+            <Route path="products/manage" element={<StaffWorkspace view="products" />} />
+            <Route path="orders" element={<StaffWorkspace view="overview" />} />
+            <Route path="orders/manage" element={<StaffWorkspace view="orders" />} />
+          </Route>
+          <Route path="/product/:id" element={<ProductDetails />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route
+            path="/invoices"
+            element={
+              <UserRoute>
+                <MyInvoices />
+              </UserRoute>
+            }
+          />
 
-        <Route
-          path="/orders"
-          element={
-            <UserRoute>
-              <UserOrders />
-            </UserRoute>
-          }
-        />
-        <Route
-          path="/orders/:id"
-          element={
-            <UserRoute>
-              <OrderDetail />
-            </UserRoute>
-          }
-        />
-        <Route
-          path="/wishlist"
-          element={
-            <UserRoute>
-              <Wishlist />
-            </UserRoute>
-          }
-        />
-        <Route
-          path="/profile"
-          element={
-            <UserRoute>
-              <UserProfile />
-            </UserRoute>
-          }
-        />
-        <Route path="/search" element={<SearchResults />} />
-        <Route path="/categories" element={<Categories />} />
-        <Route path="/products" element={<ProductsBrowse />} />
-        <Route path="/category/:category" element={<ProductsBrowse />} />
-        <Route path="/price-change/:stockId" element={<PriceChangeConfirm />} />
-        <Route path="/contact-lenses" element={<ContactLenses />} />
-        <Route path="/contact-lenses/configure/:productId" element={<ContactLensConfigure />} />
-        <Route path="/brands" element={<AllBrands />} />
-        <Route path="/blog" element={<BlogList />} />
-        <Route path="/blog/:slug" element={<BlogPost />} />
-        <Route path="/help" element={<HelpCenter />} />
-        <Route path="/help/contact" element={<ContactUs />} />
-        <Route path="/contact" element={<ContactUs />} />
-        <Route path="/help/payments" element={<PaymentsInfo />} />
-        <Route path="/help/shipping" element={<ShippingInfo />} />
-        <Route path="/help/cancellation" element={<Cancellation />} />
-        <Route path="/help/faq" element={<FAQPage />} />
-        <Route path="/help/report" element={<ReportInfringement />} />
-        <Route path="/help/:category" element={<HelpCategory />} />
-        <Route path="/prescription" element={<UploadPrescription />} />
-        <Route path="/virtual-tryon" element={<VirtualTryOn />} />
-        <Route path="/face-shape-guide" element={<FaceShapeGuide />} />
-        <Route path="/lens-configuration/:productId" element={<LensConfiguration />} />
-        <Route path="/delivery-partner/login" element={<DeliveryPartnerLogin />} />
-        <Route
-          path="/delivery-partner/dashboard"
-          element={
-            <ProtectedRoute allowedRoles={['deliveryPartner']}>
-              <DeliveryPartnerDashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/delivery-partner/route-optimization"
-          element={
-            <ProtectedRoute allowedRoles={['deliveryPartner']}>
-              <DeliveryRouteOptimization />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/orders/:orderId/return"
-          element={
-            <ProtectedRoute>
-              <CustomerReturnPortal />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/compare" element={<ProductCompare />} />
-        <Route path="/coupons" element={<AvailableCoupons />} />
-        <Route path="/offers" element={<Offers />} />
-        <Route path="/brands/:brand" element={<BrandPage />} />
-        <Route path="/about" element={<AboutUs />} />
-        <Route path="/careers" element={<Careers />} />
-        <Route path="/press" element={<Press />} />
-        <Route path="/corporate" element={<CorporateInfo />} />
-        <Route path="/policy/return" element={<ReturnPolicy />} />
-        <Route path="/policy/terms" element={<TermsOfUse />} />
-        <Route path="/policy/security" element={<Security />} />
-        <Route path="/policy/privacy" element={<PrivacyPolicy />} />
-        <Route path="/policy/epr" element={<EPRCompliance />} />
-        <Route path="/executive/login" element={<ExecutiveLogin />} />
-        <Route
-          path="/executive/dashboard"
-          element={
-            <ProtectedRoute allowedRoles={['executive']}>
-              <ExecutiveDashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/executive/deliveries"
-          element={
-            <ProtectedRoute allowedRoles={['executive']}>
-              <ExecutiveSection section="deliveries" />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/executive/customers"
-          element={
-            <ProtectedRoute allowedRoles={['executive']}>
-              <ExecutiveSection section="customers" />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/executive/reports"
-          element={
-            <ProtectedRoute allowedRoles={['executive']}>
-              <ExecutiveSection section="reports" />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/executive/team"
-          element={
-            <ProtectedRoute allowedRoles={['executive']}>
-              <ExecutiveSection section="team" />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/executive/delivery/:id"
-          element={
-            <ProtectedRoute allowedRoles={['executive']}>
-              <ExecutiveSection section="detail" />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/manufacturer/login" element={<ManufacturerLogin />} />
-        <Route path="/manufacturer/onboarding/:token" element={<ManufacturerOnboarding />} />
-        <Route
-          path="/manufacturer/dashboard"
-          element={
-            <ProtectedRoute allowedRoles={['manufacturer']}>
-              <ManufacturerDashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/manufacturer-seller/login" element={<ManufacturerSellerLogin />} />
-        <Route
-          path="/manufacturer-seller/dashboard"
-          element={
-            <ProtectedRoute allowedRoles={['manufacturerSeller']}>
-              <ManufacturerSellerDashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/sitemap" element={<Sitemap />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-      <AIChatbot />
-    </Suspense>
+          <Route
+            path="/orders"
+            element={
+              <UserRoute>
+                <UserOrders />
+              </UserRoute>
+            }
+          />
+          <Route
+            path="/orders/:id"
+            element={
+              <UserRoute>
+                <OrderDetail />
+              </UserRoute>
+            }
+          />
+          <Route
+            path="/wishlist"
+            element={
+              <UserRoute>
+                <Wishlist />
+              </UserRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <UserRoute>
+                <UserProfile />
+              </UserRoute>
+            }
+          />
+          <Route path="/search" element={<SearchResults />} />
+          <Route path="/categories" element={<Categories />} />
+          <Route path="/products" element={<ProductsBrowse />} />
+          <Route path="/category/:category" element={<ProductsBrowse />} />
+          <Route path="/price-change/:stockId" element={<PriceChangeConfirm />} />
+          <Route path="/contact-lenses" element={<ContactLenses />} />
+          <Route path="/contact-lenses/configure/:productId" element={<ContactLensConfigure />} />
+          <Route path="/brands" element={<AllBrands />} />
+          <Route path="/blog" element={<BlogList />} />
+          <Route path="/blog/:slug" element={<BlogPost />} />
+          <Route path="/help" element={<HelpCenter />} />
+          <Route path="/help/contact" element={<ContactUs />} />
+          <Route path="/contact" element={<ContactUs />} />
+          <Route path="/help/payments" element={<PaymentsInfo />} />
+          <Route path="/help/shipping" element={<ShippingInfo />} />
+          <Route path="/help/cancellation" element={<Cancellation />} />
+          <Route path="/help/faq" element={<FAQPage />} />
+          <Route path="/help/report" element={<ReportInfringement />} />
+          <Route path="/help/:category" element={<HelpCategory />} />
+          <Route path="/prescription" element={<UploadPrescription />} />
+          <Route path="/virtual-tryon" element={<VirtualTryOn />} />
+          <Route path="/face-shape-guide" element={<FaceShapeGuide />} />
+          <Route path="/lens-configuration/:productId" element={<LensConfiguration />} />
+          <Route path="/delivery-partner/login" element={<DeliveryPartnerLogin />} />
+          <Route
+            path="/delivery-partner/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={['deliveryPartner']}>
+                <DeliveryPartnerDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/delivery-partner/route-optimization"
+            element={
+              <ProtectedRoute allowedRoles={['deliveryPartner']}>
+                <DeliveryRouteOptimization />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/orders/:orderId/return"
+            element={
+              <ProtectedRoute>
+                <CustomerReturnPortal />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/compare" element={<ProductCompare />} />
+          <Route path="/coupons" element={<AvailableCoupons />} />
+          <Route path="/offers" element={<Offers />} />
+          <Route path="/brands/:brand" element={<BrandPage />} />
+          <Route path="/about" element={<AboutUs />} />
+          <Route path="/careers" element={<Careers />} />
+          <Route path="/press" element={<Press />} />
+          <Route path="/corporate" element={<CorporateInfo />} />
+          <Route path="/policy/return" element={<ReturnPolicy />} />
+          <Route path="/policy/terms" element={<TermsOfUse />} />
+          <Route path="/policy/security" element={<Security />} />
+          <Route path="/policy/privacy" element={<PrivacyPolicy />} />
+          <Route path="/policy/epr" element={<EPRCompliance />} />
+          <Route path="/executive/login" element={<ExecutiveLogin />} />
+          <Route
+            path="/executive/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={['executive']}>
+                <ExecutiveDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/executive/deliveries"
+            element={
+              <ProtectedRoute allowedRoles={['executive']}>
+                <ExecutiveSection section="deliveries" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/executive/customers"
+            element={
+              <ProtectedRoute allowedRoles={['executive']}>
+                <ExecutiveSection section="customers" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/executive/reports"
+            element={
+              <ProtectedRoute allowedRoles={['executive']}>
+                <ExecutiveSection section="reports" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/executive/team"
+            element={
+              <ProtectedRoute allowedRoles={['executive']}>
+                <ExecutiveSection section="team" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/executive/delivery/:id"
+            element={
+              <ProtectedRoute allowedRoles={['executive']}>
+                <ExecutiveSection section="detail" />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/manufacturer/login" element={<ManufacturerLogin />} />
+          <Route path="/manufacturer/onboarding/:token" element={<ManufacturerOnboarding />} />
+          <Route
+            path="/manufacturer/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={['manufacturer']}>
+                <ManufacturerDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/manufacturer-seller/login" element={<ManufacturerSellerLogin />} />
+          <Route
+            path="/manufacturer-seller/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={['manufacturerSeller']}>
+                <ManufacturerSellerDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/sitemap" element={<Sitemap />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+        <AIChatbot />
+      </Suspense>
+    </div>
   );
 }
 
