@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { FiCamera, FiDownload, FiRefreshCw, FiX, FiCheck } from 'react-icons/fi';
+import { FiCamera, FiDownload, FiRefreshCw, FiX, FiCheck, FiAperture } from 'react-icons/fi';
 import { products as productApi, API_BASE_URL } from '../services/api';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -159,7 +159,9 @@ const VirtualTryOn = () => {
           style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '64px 20px' }}
         >
           <div className="card" style={{ maxWidth: 560, padding: '44px 40px', textAlign: 'center' }}>
-            <div style={{ fontSize: 34, marginBottom: 10 }}>🪞</div>
+            <div style={{ color: 'var(--brand)', marginBottom: 10, display: 'inline-flex' }}>
+              <FiAperture size={34} />
+            </div>
             <h1 style={{ fontSize: 22, fontWeight: 800, margin: '0 0 10px' }}>Virtual try-on is coming soon</h1>
             <p style={{ color: 'var(--text-secondary)', fontSize: 14.5, lineHeight: 1.6, margin: '0 0 22px' }}>
               We won&apos;t show you a pretend AR fitting. A true virtual try-on is being built; until it ships, use our

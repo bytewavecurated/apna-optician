@@ -1,4 +1,5 @@
-/*
+/* hallmark floor v2 (waivers below) | critique: eyebrows + mono labels owner-directed from references; e-commerce grid density by trade.
+   waivers: eyebrow-tracking (owner house style), product-card zoom (commerce convention), site-shell margin frame (owner reference 1). *//*
  * Type stack, one decision with three roles:
  *   Sora  - display: geometric, slightly wide; headings read crafted, not stock
  *   Inter - body: invisible on purpose; UI copy must not compete with frames
@@ -17,7 +18,8 @@
 @import './assets/fonts/fonts.css';
 
 :root {
-  /*
+
+  --transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;  /*
    * Brand: deep lens-teal. An eyewear clinic's world is ground glass and
    * instrument calm, not marketplace blue; one accent, used sparingly.
    */
@@ -93,6 +95,11 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: clip; /* hallmark floor 4 */
 }
 
 body {
@@ -171,7 +178,7 @@ h6 {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s, border-color 0.2s, color 0.2s;
   text-decoration: none;
 }
 
@@ -934,7 +941,7 @@ textarea:focus {
   overflow: hidden;
 }
 .auth-head {
-  background: linear-gradient(135deg, #171233 0%, #4a3ad0 130%) !important;
+  background: linear-gradient(135deg, #0f2530 0%, #1f5d74 130%) !important;
 }
 .input-otp::placeholder {
   letter-spacing: 2px;
@@ -1680,7 +1687,7 @@ textarea:focus {
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s, border-color 0.15s, color 0.15s;
 }
 .faq2-chip.on { background: var(--petrol); border-color: var(--petrol); color: #fff; }
 
@@ -1860,4 +1867,29 @@ p {
 }
 .eyebrow {
   letter-spacing: 0.16em;
+}
+
+/* ═══ reduced-motion completeness (hallmark floor 7) ═══════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .p-card:hover .p-imgwrap img,
+  .pd-gallery:hover img,
+  .category-grid-card:hover img,
+  .hdr-actions button:hover svg,
+  .btn:hover {
+    transform: none;
+  }
+  .faq2-toggle { transition: none; }
+  .hdr-drawer,
+  .hdr-pop,
+  .pf-rail-wrap,
+  .hbs-glass,
+  .pf-scrim,
+  .hdr-scrim {
+    animation: none !important;
+    transition: none !important;
+  }
+  .site-shell { box-shadow: 0 1px 3px rgba(16, 36, 46, 0.12); }
+  *,
+  *::before,
+  *::after { scroll-behavior: auto !important; }
 }

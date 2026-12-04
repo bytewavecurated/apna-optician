@@ -293,7 +293,7 @@ export default function ManageInvoices() {
                       </StatusPill>
                       {!r.totalMatchesOrder && (
                         <span style={{ color: 'var(--danger)', fontSize: 11, display: 'block' }}>
-                          ⚠ total ≠ order — flag
+                          Note total ≠ order — flag
                         </span>
                       )}
                     </td>
