@@ -11,6 +11,7 @@ const AdminLogin = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
+  const [mfaTicket, setMfaTicket] = useState(null);
   const [loading, setLoading] = useState(false);
   const { adminLogin, verifyAdminLoginOTP } = useAuth();
   const navigate = useNavigate();
@@ -28,6 +29,7 @@ const AdminLogin = () => {
 
     if (result.success) {
       if (result.requiresOTP) {
+        setMfaTicket(result.mfaTicket || null);
         setStep(2);
         toast.success('OTP sent to your email');
       } else if (result.token) {
@@ -46,7 +48,7 @@ const AdminLogin = () => {
     }
 
     setLoading(true);
-    const result = await verifyAdminLoginOTP(email, otp);
+    const result = await verifyAdminLoginOTP(email, otp, mfaTicket || undefined);
     setLoading(false);
 
     if (result.success) {

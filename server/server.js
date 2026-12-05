@@ -48,6 +48,7 @@ import shiprocketRoutes from './routes/shiprocket.js';
 import saleEventRoutes from './routes/saleEvent.js';
 import bannerRoutes from './routes/banners.js';
 import invoiceRoutes from './routes/invoice.js';
+import mfaRoutes from './routes/mfa.js';
 import metaRoutes from './routes/meta.js';
 import executiveRoutes from './routes/executive.js';
 import manufacturerRoutes from './routes/manufacturer.js';
@@ -357,6 +358,7 @@ app.use('/api/customer-returns', customerReturnsRoutes);
 app.use('/api/commission', commissionRoutes);
 app.use('/api/site-content', siteContentRoutes);
 app.use(metaRoutes); // public sitemap.xml + honest feature flags
+app.use('/api/mfa', mfaRoutes);
 app.use('/api/staff', staffRoutes);
 app.use('/api/seller-stock', sellerStockRoutes);
 

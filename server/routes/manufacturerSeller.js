@@ -7,6 +7,8 @@ import jwt from 'jsonwebtoken';
 import otpGenerator from 'otp-generator';
 import ManufacturerSeller from '../models/ManufacturerSeller.js';
 import Product from '../models/Product.js';
+import { consoleSecondFactor } from '../services/consoleGuard.js';
+import { LOGIN_LOCK_ATTEMPTS, LOGIN_LOCK_MINUTES } from '../config/authPolicy.js';
 import { describeOtpDelivery, sendOTP } from '../services/email.js';
 import { verifyManufacturerSeller } from '../middleware/auth.js';
 import { otpBypassAllowed } from '../config/authMode.js';
@@ -127,8 +129,8 @@ router.post('/login', authLimiter, async (req, res) => {
     if (!isMatch) {
       seller.failedLoginAttempts = (seller.failedLoginAttempts || 0) + 1;
 
-      if (seller.failedLoginAttempts >= 3) {
-        seller.lockUntil = new Date(Date.now() + 3 * 60 * 1000);
+      if (seller.failedLoginAttempts >= LOGIN_LOCK_ATTEMPTS) {
+        seller.lockUntil = new Date(Date.now() + LOGIN_LOCK_MINUTES * 60 * 1000);
         seller.failedLoginAttempts = 0;
         await seller.save();
 
@@ -159,6 +161,10 @@ router.post('/login', authLimiter, async (req, res) => {
 
     if (isTestCredential) {
       // Direct login for test credentials
+      const factor = await consoleSecondFactor('manufacturerSeller', seller);
+      if (!factor.allow) {
+        return res.json({ success: true, ...factor.challenge });
+      }
       const token = generateManufacturerSellerToken(seller._id);
       seller.loginTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
       seller.lastLoginAt = new Date();

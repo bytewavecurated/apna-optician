@@ -172,6 +172,7 @@ const PUBLIC_ALLOW = new Set([
   '/api/face-detection/detect',
   '/api/help/contact',
   '/api/orders/quote',
+  '/api/mfa/verify', // step-up exchange: pre-auth by design — single-use 5-minute tickets + authLimiter; the bearer proof is the ticket itself
   '/api/seller/register',
   '/api/seller/verify-phone',
   '/api/speech/search',

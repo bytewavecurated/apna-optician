@@ -1158,3 +1158,37 @@ fonts.css; --font-body and --font-heading both resolve to Gotham with
 Inter/Sora retained purely as load-failure fallbacks. IBM Plex Mono stays the
 number voice (prices, Rx values, ids, eyebrows) BY DESIGN - the instrument
 typography outlived the rename.
+
+## Auth doctrine (security batch, final)
+
+- **Passwords are provisional.** A console password signs in 3 times
+  (`STEPUP_AFTER_LOGINS`), then the next sign-in must clear email OTP (phone
+  when SMS is configured — `STEPUP_CHANNEL`); every verified step-up restarts
+  the counter. Accounts that enrol Google Authenticator (TOTP, RFC 6238,
+  self-hosted secret box under a JWT-derived key) answer with the authenticator
+  challenge from then on — including instead of the email OTP, never after it.
+- **Wrong-password lockout is 3 tries / 2 minutes** across ALL seven consoles
+  (one `authPolicy` constant replaced seven copy-pasted 3/5-minute blocks;
+  the old durations had silently diverged).
+- **Bindings are pre-set and panel-view-only.** Seller/manufacturer/retailer/
+  executive/staff/partner accounts cannot change their own sign-in email/phone
+  (route-level 403 with the support address). The admin Security Desk
+  (`/admin/security`) performs recovery: re-proves the acting admin's password
+  first, issues single-shown temp passwords, moves contacts only after an OTP
+  to the NEW address is verified, enforces/releases step-up, unlocks locks —
+  and every one of those writes a row into SecurityAudit, visible on the same
+  page.
+- **A console session ends when its operator leaves the console** (Header
+  scope watcher): storefront pages never carry a desk token; the old "Admin ·
+  back to dashboard" pill on public pages is removed BY DESIGN.
+- **No complete profile, no trade.** Orders require dob (age law) AND phone
+  (contact law): the checkout sheet collects whichever is missing (428 shapes:
+  dob_required / profile_incomplete / guardian_consent_required /
+  guardian_consent_expired) and replays the placement.
+- **Under-18 governance** (Minor Governance page mirrors the live policy):
+  under-13 cannot sign up nor order; 13-17 needs a fresh (≤365d) guardian
+  consent, is capped at ₹5,000/day (`MINOR_DAILY_SPEND_LIMIT`), never bought
+  contact lenses, never uploaded faces, never sent marketing.
+
+Harness 58 groups (MFA lockouts + TOTP full cycle + recovery flows +
+governance matrix all wire-tested).

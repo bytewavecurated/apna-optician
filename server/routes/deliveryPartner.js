@@ -7,6 +7,8 @@ import jwt from 'jsonwebtoken';
 import otpGenerator from 'otp-generator';
 import DeliveryPartner from '../models/DeliveryPartner.js';
 import Order from '../models/Order.js';
+import { consoleSecondFactor } from '../services/consoleGuard.js';
+import { LOGIN_LOCK_ATTEMPTS, LOGIN_LOCK_MINUTES } from '../config/authPolicy.js';
 import { verifyToken, verifyAdmin, verifyDeliveryPartner } from '../middleware/auth.js';
 import { describeOtpDelivery, sendOTP } from '../services/email.js';
 import {
@@ -142,8 +144,8 @@ router.post('/login', authLimiter, async (req, res) => {
     if (!isMatch) {
       partner.failedLoginAttempts = (partner.failedLoginAttempts || 0) + 1;
 
-      if (partner.failedLoginAttempts >= 3) {
-        partner.lockUntil = new Date(Date.now() + 3 * 60 * 1000);
+      if (partner.failedLoginAttempts >= LOGIN_LOCK_ATTEMPTS) {
+        partner.lockUntil = new Date(Date.now() + LOGIN_LOCK_MINUTES * 60 * 1000);
         partner.failedLoginAttempts = 0;
         await partner.save();
 
@@ -182,6 +184,10 @@ router.post('/login', authLimiter, async (req, res) => {
 
     if (isTestCredential) {
       // Direct login for test credentials
+      const factor = await consoleSecondFactor('deliveryPartner', partner);
+      if (!factor.allow) {
+        return res.json({ success: true, ...factor.challenge });
+      }
       const token = generateDeliveryPartnerToken(partner._id);
       partner.loginTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
       partner.lastLoginAt = new Date();

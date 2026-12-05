@@ -89,6 +89,7 @@ const SUITES = [
   ['age & guardianship compliance (the child-rules wire proof)', 'scripts/age_compliance_e2e.mjs'],
   ['security net batch 2: bots, aliases, floods, abuse ledger, noindex', 'scripts/security_net_e2e.mjs'],
   ['banner round-trip (the owner-reported admin banner error, now a contract)', 'scripts/banner_roundtrip_e2e.mjs'],
+  ['mfa, recovery desk & minor governance (own API boot)', 'scripts/mfa_governance_e2e.mjs'],
   ['staging boot refusals (production-mode, stub env, zero secrets)', 'scripts/staging_boot_guard.mjs'],
 ];
 
@@ -197,9 +198,15 @@ const run = (cmd, args, opts = {}) =>
      * is a suite that fails in whichever way the environment happens to differ
      * from the laptop it was written on.
      */
+    let watchdog = null;
     const child = spawn(cmd, args, {
       cwd: ROOT,
-      env: { ...HERMETIC.env, MONGODB_URI: mongoUriForSuites || '', VERIFY_PORT: String(PORT) },
+      env: {
+        ...HERMETIC.env,
+        MONGODB_URI: mongoUriForSuites,
+        STEPUP_AFTER_LOGINS: '999999' || '',
+        VERIFY_PORT: String(PORT),
+      },
       ...opts,
     });
     let tail = '';
@@ -242,6 +249,20 @@ const run = (cmd, args, opts = {}) =>
       }
       if (failures.length > 60) failures.splice(0, failures.length - 60);
     };
+    /*
+     * A suite that never exits must never take the harness down with it. 7 minutes
+     * per group: generous for bcrypt-heavy boots, bounded for wedges. The kill is
+     * SIGKILL-of-child only; the harness server and database continue.
+     */
+    const SUITE_BUDGET_MS = Number(process.env.VERIFY_SUITE_TIMEOUT_MS || 7 * 60 * 1000);
+    watchdog = setTimeout(() => {
+      try {
+        child.kill('SIGKILL');
+      } catch {
+        /* already gone */
+      }
+    }, SUITE_BUDGET_MS);
+
     child.stdout.on('data', capture);
     child.stderr.on('data', capture);
     child.on('exit', (code) => {
@@ -250,6 +271,7 @@ const run = (cmd, args, opts = {}) =>
         if (/^FAIL\b|stopped early|CRASHED/iu.test(partial.trim())) failures.push(partial.trimEnd());
         tail += partial;
       }
+      clearTimeout(watchdog);
       resolve({ code: code ?? 1, tail, failures, totals });
     });
   });
@@ -444,6 +466,14 @@ const server = spawn('node', ['server.js'], {
     MONGODB_URI: mongoUri,
     NODE_ENV: 'development',
     /*
+     * The harness server is NOT where step-up timing is asserted (the mfa group
+     * boots its own server with STEPUP_AFTER_LOGINS=2). Under the aggregate,
+     * dozens of legitimate suite logins would otherwise hit the doctrine's
+     * 'challenge after 3' rule mid-run and turn unrelated suites red —
+     * effectively "admin MFA disabled for the test farm", never for prod.
+     */
+    STEPUP_AFTER_LOGINS: '999999',
+    /*
      * SEED_ON_BOOT is deliberately absent. The application cannot seed any more,
      * so setting it here would only make this file look like it still relies on
      * boot-time data. The fixtures block above is what prepares this database,
@@ -487,10 +517,12 @@ console.log('healthy');
 const results = [];
 let totalSkipped = 0;
 for (const [label, script] of AUDITS.filter((x) => keep(x[0]))) {
+  console.log(`.. audit: ${label}`);
   const r = await run('node', [script]);
   results.push({ label, ok: r.code === 0, tail: r.tail, failures: r.failures, totals: r.totals });
 }
 for (const [label, script] of SUITES.filter((x) => keep(x[0]))) {
+  console.log(`.. suite: ${label}`);
   const r = await run('node', [script, BASE]);
   results.push({ label, ok: r.code === 0, tail: r.tail, failures: r.failures, totals: r.totals });
 }

@@ -78,7 +78,13 @@ router.post('/', verifyToken, orderValidation, async (req, res) => {
       req.user.__comp = complianceFlags(req.user);
       const co = req.user.__comp.canOrder;
       if (!co.ok) {
-        const status = co.code === 'dob_required' || co.code === 'guardian_consent_required' ? 428 : 403;
+        const status =
+          co.code === 'dob_required' ||
+          co.code === 'guardian_consent_required' ||
+          co.code === 'guardian_consent_expired' ||
+          co.code === 'profile_incomplete'
+            ? 428
+            : 403;
         return res.status(status).json({
           success: false,
           code: co.code,
@@ -278,6 +284,42 @@ router.post('/', verifyToken, orderValidation, async (req, res) => {
     const platformFee = quote.platformFee;
     const codFee = quote.codHandlingFee;
     const totalAmount = quote.total;
+
+    /*
+     * Minor daily spend ceiling (governance batch): a guardian consent opens
+     * the door once a day up to MINOR_DAILY_SPEND_LIMIT - it is a limit that
+     * STOPS usage, not a page that reports it (risk-list doctrine). Sum is
+     * same-day non-cancelled orders for this user; the response names the
+     * remaining room so the sheet can tell the truth to the shopper.
+     */
+    if (req.user.__comp && req.user.__comp.minor) {
+      const { MINOR_DAILY_SPEND_LIMIT } = await import('../config/authPolicy.js');
+      if (MINOR_DAILY_SPEND_LIMIT > 0) {
+        const dayStart = new Date();
+        dayStart.setUTCHours(0, 0, 0, 0);
+        const agg = await Order.aggregate([
+          {
+            $match: {
+              user: userId,
+              orderStatus: { $ne: 'cancelled' },
+              paymentStatus: { $ne: 'failed' },
+              createdAt: { $gte: dayStart },
+            },
+          },
+          { $group: { _id: null, spent: { $sum: '$totalAmount' } } },
+        ]);
+        const spent = Math.round(agg[0]?.spent || 0);
+        if (spent + totalAmount > MINOR_DAILY_SPEND_LIMIT) {
+          return res.status(422).json({
+            success: false,
+            code: 'minor_spend_cap',
+            message: `Under-18 accounts are capped at ₹${MINOR_DAILY_SPEND_LIMIT} of orders per day. Today: ₹${spent}. This order needs ₹${totalAmount}.`,
+            spentToday: spent,
+            limit: MINOR_DAILY_SPEND_LIMIT,
+          });
+        }
+      }
+    }
 
     const orders = [];
     // Quote groups are consumed once each, so a split cannot borrow

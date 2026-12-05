@@ -102,6 +102,7 @@ export const auth = {
   getMe: () => api.get('/auth/me'),
   updateProfile: (data) => api.put('/auth/update-profile', data),
   setDob: (data) => api.post('/auth/dob', data),
+  mfaVerify: (data) => api.post('/mfa/verify', data),
   logout: () => api.post('/auth/logout'),
   // Idle window as the server enforces it, so the console's countdown cannot
   // disagree with the rule that ends the session.
@@ -241,6 +242,12 @@ export const onboarding = {
 };
 
 export const admin = {
+  securityAccounts: (params) => api.get('/admin/security/accounts', { params }),
+  securityRecovery: (data) => api.post('/admin/security/recovery', data),
+  securityAudit: (params) => api.get('/admin/security/audit', { params }),
+  securityPermissions: () => api.get('/admin/security/permissions'),
+  governanceMinors: () => api.get('/admin/governance/minors'),
+
   dashboard: () => api.get('/admin/dashboard'),
   getUsers: (params) => api.get('/admin/users', { params }),
   getUserById: (id) => api.get(`/admin/users/${id}`),

@@ -167,6 +167,7 @@ async function main() {
     isActive: true,
     category: { $regex: 'sunglass|eyeglass|frame', $options: 'i' },
     stock: { $gte: 2 },
+    price: { $lte: 4200 }, // under the minor daily cap — deliberate: this probe tests ALLOWED minor purchase
   }).lean();
   const lens = await Product.findOne({
     isActive: true,

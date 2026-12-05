@@ -82,9 +82,21 @@ const SellerProfile = () => {
                       onChange={(e) => setFormData({ ...formData, ownerName: e.target.value })}
                     />
                   </div>
+                  <div
+                    className="card"
+                    style={{ padding: '12px 16px', margin: '0 0 18px', fontSize: 13, color: 'var(--text-secondary)' }}
+                  >
+                    <strong style={{ color: 'var(--text-primary)' }}>
+                      Sign-in email and phone are locked here on purpose.
+                    </strong>{' '}
+                    They are verified credentials managed by the platform desk: write to support@apnaoptician.in from
+                    your registered address and we verify the new contact by OTP before updating it.
+                  </div>
+
                   <div className="input-group">
                     <label>Email</label>
                     <input
+                      disabled
                       className="input"
                       value={formData.email}
                       disabled
@@ -94,6 +106,7 @@ const SellerProfile = () => {
                   <div className="input-group">
                     <label>Phone</label>
                     <input
+                      disabled
                       className="input"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}

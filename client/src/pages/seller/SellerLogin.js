@@ -11,6 +11,7 @@ const SellerLogin = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
+  const [mfaTicket, setMfaTicket] = useState(null);
   const [sellerId, setSellerId] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -36,6 +37,7 @@ const SellerLogin = () => {
 
       if (result.success) {
         if (result.requiresOTP) {
+          setMfaTicket(result.mfaTicket || null);
           setStep(2);
           setSellerId(result.sellerId);
           toast.success('OTP sent to your email');
@@ -56,7 +58,7 @@ const SellerLogin = () => {
     }
 
     setLoading(true);
-    const result = await verifySellerLoginOTP(sellerId, otp);
+    const result = await verifySellerLoginOTP(sellerId, otp, mfaTicket || undefined);
     setLoading(false);
 
     if (result.success) {

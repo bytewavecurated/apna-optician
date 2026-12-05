@@ -54,7 +54,7 @@ export const isControlledRole = (role) => CONTROLLED_ROLES.includes(role);
  * unparseable, because no operator means "expire every console instantly": the
  * symptom would be indistinguishable from a broken server.
  */
-export const DEFAULT_IDLE_MINUTES = 60;
+export const DEFAULT_IDLE_MINUTES = 15; // owner doctrine: console idles out in 15 minutes (customers untouched)
 export const DEFAULT_ABSOLUTE_HOURS = 12;
 
 /*

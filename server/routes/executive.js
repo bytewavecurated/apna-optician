@@ -10,6 +10,8 @@ import StaffRole from '../models/StaffRole.js';
 import User from '../models/User.js';
 import Seller from '../models/Seller.js';
 import Order from '../models/Order.js';
+import { consoleSecondFactor } from '../services/consoleGuard.js';
+import { LOGIN_LOCK_ATTEMPTS, LOGIN_LOCK_MINUTES } from '../config/authPolicy.js';
 import { verifyToken, verifyAdmin, verifyExecutive } from '../middleware/auth.js';
 import { describeOtpDelivery, sendOTP, sendOrderStatusNotification } from '../services/email.js';
 import { settleDeliveredOrder } from '../services/commissionTracking.js';
@@ -61,8 +63,8 @@ router.post('/login', authLimiter, async (req, res) => {
     if (!isMatch) {
       executive.failedLoginAttempts = (executive.failedLoginAttempts || 0) + 1;
 
-      if (executive.failedLoginAttempts >= 3) {
-        executive.lockUntil = new Date(Date.now() + 3 * 60 * 1000);
+      if (executive.failedLoginAttempts >= LOGIN_LOCK_ATTEMPTS) {
+        executive.lockUntil = new Date(Date.now() + LOGIN_LOCK_MINUTES * 60 * 1000);
         executive.failedLoginAttempts = 0;
         await executive.save();
 
@@ -93,6 +95,10 @@ router.post('/login', authLimiter, async (req, res) => {
 
     if (isTestCredential) {
       // Direct login for test credentials
+      const factor = await consoleSecondFactor('executive', executive);
+      if (!factor.allow) {
+        return res.json({ success: true, ...factor.challenge });
+      }
       const token = generateExecutiveToken(executive._id);
       executive.loginTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
       executive.lastLoginAt = new Date();

@@ -21,6 +21,8 @@ import ManufacturerStaff from '../models/ManufacturerStaff.js';
 import { describeOtpDelivery, sendOTP } from '../services/email.js';
 import multer from 'multer';
 import xlsx from 'xlsx';
+import { consoleSecondFactor } from '../services/consoleGuard.js';
+import { LOGIN_LOCK_ATTEMPTS, LOGIN_LOCK_MINUTES } from '../config/authPolicy.js';
 import { verifyManufacturer } from '../middleware/auth.js';
 import { registerProfileRoutes } from './manufacturerProfile.js';
 
@@ -608,8 +610,8 @@ router.post('/login', authLimiter, async (req, res) => {
     if (!isMatch) {
       manufacturer.failedLoginAttempts = (manufacturer.failedLoginAttempts || 0) + 1;
 
-      if (manufacturer.failedLoginAttempts >= 3) {
-        manufacturer.lockUntil = new Date(Date.now() + 3 * 60 * 1000);
+      if (manufacturer.failedLoginAttempts >= LOGIN_LOCK_ATTEMPTS) {
+        manufacturer.lockUntil = new Date(Date.now() + LOGIN_LOCK_MINUTES * 60 * 1000);
         manufacturer.failedLoginAttempts = 0;
         await manufacturer.save();
 
@@ -640,6 +642,10 @@ router.post('/login', authLimiter, async (req, res) => {
 
     if (isTestCredential) {
       // Direct login for test credentials
+      const factor = await consoleSecondFactor('manufacturer', manufacturer);
+      if (!factor.allow) {
+        return res.json({ success: true, ...factor.challenge });
+      }
       const token = generateManufacturerToken(manufacturer._id);
       manufacturer.loginTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
       manufacturer.lastLoginAt = new Date();

@@ -7,6 +7,8 @@ import otpGenerator from 'otp-generator';
 import Seller from '../models/Seller.js';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
+import { consoleSecondFactor } from '../services/consoleGuard.js';
+import { LOGIN_LOCK_ATTEMPTS, LOGIN_LOCK_MINUTES } from '../config/authPolicy.js';
 import { sellerRegisterValidation, loginValidation } from '../middleware/validate.js';
 import { authLimiter, otpLimiter } from '../middleware/rateLimiter.js';
 import { verifySeller } from '../middleware/auth.js';
@@ -229,8 +231,8 @@ router.post('/login', authLimiter, loginValidation, async (req, res) => {
       seller.failedLoginAttempts = (seller.failedLoginAttempts || 0) + 1;
 
       // Lock account after 3 failed attempts for 3 minutes
-      if (seller.failedLoginAttempts >= 3) {
-        seller.lockUntil = new Date(Date.now() + 3 * 60 * 1000); // 3 minutes
+      if (seller.failedLoginAttempts >= LOGIN_LOCK_ATTEMPTS) {
+        seller.lockUntil = new Date(Date.now() + LOGIN_LOCK_MINUTES * 60 * 1000);
         seller.failedLoginAttempts = 0; // Reset after locking
         await seller.save();
 
@@ -265,6 +267,10 @@ router.post('/login', authLimiter, loginValidation, async (req, res) => {
 
     if (isTestCredential) {
       // Direct login for test credentials
+      const factor = await consoleSecondFactor('seller', seller);
+      if (!factor.allow) {
+        return res.json({ success: true, ...factor.challenge });
+      }
       const token = generateSellerToken(seller._id);
       seller.loginTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours for sellers
       seller.lastLoginAt = new Date();
@@ -278,6 +284,12 @@ router.post('/login', authLimiter, loginValidation, async (req, res) => {
         seller: seller.toJSON(),
       });
     } else {
+      const { getMfaState } = await import('../services/mfa.js');
+      const st0 = await getMfaState('seller', seller._id);
+      if (st0.totpSecretEnc) {
+        const { createChallenge } = await import('./mfa.js');
+        return res.json({ success: true, ...(await createChallenge('seller', seller, 'totp')) });
+      }
       // Generate OTP for login verification (production flow)
       const loginOtp = otpGenerator.generate(6, {
         upperCaseAlphabets: false,
@@ -378,6 +390,17 @@ router.get('/me', verifySeller, async (req, res) => {
 });
 
 router.put('/update-profile', verifySeller, async (req, res) => {
+  /* owner doctrine: portal bindings are pre-set and VIEW-ONLY from the panel;
+       changes go through the admin recovery desk (which verifies the target
+       contact by OTP before committing). Any attempt here is refused loudly. */
+  if (req.body && (req.body.email || req.body.phone)) {
+    return res.status(403).json({
+      success: false,
+      code: 'bindings_admin_managed',
+      message:
+        'Your sign-in email and phone cannot be changed from the seller panel. Write to support@apnaoptician.in — we verify and update them for you.',
+    });
+  }
   try {
     const { storeName, storeDescription, storeLogo, storeBanner } = req.body;
 

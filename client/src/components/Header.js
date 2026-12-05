@@ -20,6 +20,7 @@ import Logo from './Logo';
 import { STOREFRONT_NAV } from '../utils/catalogTaxonomy';
 import { useSiteFooter } from '../services/homeContent';
 import NotificationBell from './NotificationBell.jsx';
+import toast from 'react-hot-toast';
 
 /*
  * Destinations each console offers from the avatar menu. Keyed by the same
@@ -44,6 +45,18 @@ const CONSOLE_LINKS = {
   manufacturer: [{ label: 'Manufacturer Portal', path: '/manufacturer/dashboard' }],
   manufacturerSeller: [{ label: 'Manufacturer-Seller Portal', path: '/manufacturer-seller/dashboard' }],
   deliveryPartner: [{ label: 'Partner Dashboard', path: '/delivery-partner/dashboard' }],
+};
+
+/* owner doctrine (security batch): a console session ends the moment its operator
+   leaves the console — storefront pages never carry a desk token. */
+export const CONSOLE_PREFIXES = {
+  admin: ['/admin', '/store/admin'],
+  seller: ['/seller', '/store'],
+  staff: ['/staff'],
+  executive: ['/executive'],
+  manufacturer: ['/manufacturer/dashboard', '/manufacturer/login', '/manufacturer/onboarding'],
+  manufacturerSeller: ['/manufacturer-seller'],
+  deliveryPartner: ['/delivery-partner'],
 };
 
 const Header = () => {
@@ -155,6 +168,37 @@ const Header = () => {
   const categories = siteFooter.nav || STOREFRONT_NAV;
 
   const displayName = user?.name || seller?.storeName || seller?.businessName || 'Account';
+  useEffect(() => {
+    if (!activeRole || activeRole === 'user') return;
+    const prefixes = CONSOLE_PREFIXES[activeRole];
+    if (!prefixes) return;
+    const here = typeof window !== 'undefined' ? window.location.pathname : '/';
+    const inside = prefixes.some(
+      (p) =>
+        here === p ||
+        here.startsWith(`${p}/`) ||
+        here.startsWith(`${p}?`) ||
+        (p === '/store' && here.startsWith('/store'))
+    );
+    if (inside) return;
+    try {
+      const fn = {
+        seller: sellerLogout,
+        admin: adminLogout,
+        staff: staffLogout,
+        executive: executiveLogout,
+        manufacturer: manufacturerLogout,
+        manufacturerSeller: manufacturerSellerLogout,
+        deliveryPartner: partnerLogout,
+      }[activeRole];
+      (typeof fn === 'function' ? fn : logout)();
+      toast.info('You left the desk — that session was ended here for safety. Sign in again when you return.', {
+        id: 'console-scope',
+      });
+    } catch {
+      /* best effort; the redirect owns the UX */
+    }
+  }, [activeRole, typeof window !== 'undefined' ? window.location.pathname : '/']);
 
   return (
     <>
@@ -297,11 +341,6 @@ const Header = () => {
               {isCustomerAuthenticated ? <NotificationBell /> : null}
 
               {/* Console / account — the same role map, tidied into one card */}
-              {roleConsole ? (
-                <Link to={roleConsole.path} className="hdr-pill hdr-pill-console">
-                  {roleConsole.label}
-                </Link>
-              ) : null}
 
               <div className="hdr-acc">
                 <button
@@ -461,15 +500,6 @@ const Header = () => {
               ) : (
                 <Link to="/login" className="hdr-drawer-cta" onClick={() => setMobileMenuOpen(false)}>
                   Login / Sign up
-                </Link>
-              )}
-              {roleConsole && (
-                <Link
-                  to={roleConsole.path}
-                  className="hdr-drawer-cta hdr-drawer-console"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  {roleConsole.label}
                 </Link>
               )}
             </motion.aside>

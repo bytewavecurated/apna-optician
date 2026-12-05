@@ -24,6 +24,7 @@ import { uploadPrescription } from '../middleware/upload.js';
 import { describeOtpDelivery, sendOTP, sendPasswordReset } from '../services/email.js';
 import { otpBypassAllowed } from '../config/authMode.js';
 import { idleWindowMinutes, sessionState, CONTROLLED_ROLES } from '../services/sessionActivity.js';
+import { LOGIN_LOCK_ATTEMPTS, LOGIN_LOCK_MINUTES, CUSTOMER_TOKEN_DAYS } from '../config/authPolicy.js';
 
 /* one email-identity finder for every auth surface (exact, legacy case,
    or alias-normalised): the answer to 'who is this address', never the
@@ -35,7 +36,7 @@ const byEmail = (raw) => ({
 const router = express.Router();
 
 const generateToken = (userId) => {
-  return signSession({ id: userId, userId }, { expiresIn: '7d' });
+  return signSession({ id: userId, userId }, { expiresIn: `${CUSTOMER_TOKEN_DAYS}d` });
 };
 
 router.post('/register', authLimiter, registerValidation, async (req, res) => {
@@ -205,8 +206,8 @@ router.post('/login', authLimiter, loginValidation, async (req, res) => {
       user.failedLoginAttempts = (user.failedLoginAttempts || 0) + 1;
 
       // Lock account after 3 failed attempts for 3 minutes
-      if (user.failedLoginAttempts >= 3) {
-        user.lockUntil = new Date(Date.now() + 3 * 60 * 1000); // 3 minutes
+      if (user.failedLoginAttempts >= LOGIN_LOCK_ATTEMPTS) {
+        user.lockUntil = new Date(Date.now() + LOGIN_LOCK_MINUTES * 60 * 1000);
         user.failedLoginAttempts = 0; // Reset after locking
         await user.save();
 
@@ -284,7 +285,6 @@ router.post('/login', authLimiter, loginValidation, async (req, res) => {
       res.json({
         success: true,
         message: delivery.message,
-        devCode: delivery.devCode,
         devCode: delivery.devCode,
         requiresOTP: true,
         email: user.email,
@@ -515,8 +515,12 @@ router.post('/dob', verifyToken, async (req, res) => {
       req.user.dob = dob; // first fill is free; later edits are audited below
     }
     if (band === 'minor') {
-      const hasRecord =
-        req.user.guardianConsent?.consentAt && req.user.guardianConsent?.name && req.user.guardianConsent?.email;
+      const { GUARDIAN_CONSENT_DAYS } = await import('../config/authPolicy.js');
+      const consentedAt = req.user.guardianConsent?.consentAt
+        ? new Date(req.user.guardianConsent.consentAt).getTime()
+        : 0;
+      const consentFresh = consentedAt && Date.now() - consentedAt <= GUARDIAN_CONSENT_DAYS * 24 * 60 * 60 * 1000;
+      const hasRecord = consentFresh && req.user.guardianConsent?.name && req.user.guardianConsent?.email;
       if (!hasRecord) {
         const { guardianName, guardianEmail, guardianConsent } = req.body;
         if (!(guardianName && guardianEmail && guardianConsent === true)) {

@@ -520,8 +520,12 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const verifySellerLoginOTP = async (sellerId, otp) => {
+  const verifySellerLoginOTP = async (sellerId, otp, mfaTicket = null) => {
     try {
+      if (mfaTicket) {
+        const r = await api.post('/mfa/verify', { ticket: mfaTicket, code: otp });
+        return finishMfaLogin(r.data);
+      }
       const response = await api.post('/seller/verify-login-otp', { sellerId, otp });
       const { token, seller: sellerData } = response.data;
       localStorage.setItem(TOKEN_KEY, token);
@@ -545,6 +549,40 @@ export const AuthProvider = ({ children }) => {
     toast.success('Logged out successfully', { id: 'Logged out successfully' });
   }, [clearAllState]);
 
+  const finishMfaLogin = (data) => {
+    // routes/mfa.js returns the SAME keys the direct logins return
+    if (data.admin) {
+      localStorage.setItem(TOKEN_KEY, data.token);
+      localStorage.setItem(ROLE_KEY, 'admin');
+      localStorage.setItem(USER_KEY, JSON.stringify(data.admin));
+      setSessionExpiry('admin');
+      setAdmin(data.admin);
+      setIsAuthenticated(true);
+      connectSocket(data.token);
+      return { success: true, token: data.token };
+    }
+    if (data.seller) {
+      localStorage.setItem(TOKEN_KEY, data.token);
+      localStorage.setItem(ROLE_KEY, data.seller?.isManufacturerSeller ? 'manufacturerSeller' : 'seller');
+      localStorage.setItem(USER_KEY, JSON.stringify(data.seller));
+      setSessionExpiry('seller');
+      setSeller(data.seller);
+      setIsAuthenticated(true);
+      connectSocket(data.token);
+      return { success: true, token: data.token };
+    }
+    if (data.user) {
+      localStorage.setItem(TOKEN_KEY, data.token);
+      localStorage.setItem(ROLE_KEY, 'user');
+      localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+      setSessionExpiry('user');
+      setUser(data.user);
+      connectSocket(data.token);
+      return { success: true, token: data.token };
+    }
+    return { success: false, message: 'Unexpected verification response.' };
+  };
+
   const adminLogin = async (email, password) => {
     try {
       const response = await api.post('/admin/auth/login', { email, password });
@@ -552,6 +590,19 @@ export const AuthProvider = ({ children }) => {
 
       if (data.requiresOTP) {
         return { success: true, requiresOTP: true, email: data.email };
+      }
+
+      if (data.mfaRequired) {
+        // step-up / authenticator: the page renders the same code box via
+        // {mfaRequired, ticket}; token issuance completes in finishMfaLogin
+        return {
+          success: false,
+          mfaRequired: true,
+          ticket: data.ticket,
+          via: data.via,
+          devCode: data.devCode,
+          message: data.message,
+        };
       }
 
       if (data.token) {
@@ -575,8 +626,12 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const verifyAdminLoginOTP = async (email, otp) => {
+  const verifyAdminLoginOTP = async (email, otp, mfaTicket = null) => {
     try {
+      if (mfaTicket) {
+        const r = await api.post('/mfa/verify', { ticket: mfaTicket, code: otp });
+        return finishMfaLogin(r.data);
+      }
       const response = await api.post('/admin/auth/verify-otp', { email, otp });
       const { token, admin: adminData } = response.data;
       localStorage.setItem(TOKEN_KEY, token);

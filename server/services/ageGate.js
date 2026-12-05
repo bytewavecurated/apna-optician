@@ -34,6 +34,7 @@
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+import { GUARDIAN_CONSENT_DAYS as CONSENT_VALID_DAYS } from '../config/authPolicy.js';
 
 export const parseDob = (raw) => {
   if (!raw) return null;
@@ -87,6 +88,13 @@ export const complianceFlags = (user, now = Date.now()) => {
     canOrder: (() => {
       if (!user?.dob)
         return { ok: false, code: 'dob_required', message: 'Add your date of birth to complete the order.' };
+      if (!user?.phone)
+        return {
+          ok: false,
+          code: 'profile_incomplete',
+          missing: ['phone'],
+          message: 'Add your phone number to complete your profile before ordering.',
+        };
       if (band === 'under13')
         return {
           ok: false,
@@ -99,6 +107,20 @@ export const complianceFlags = (user, now = Date.now()) => {
           code: 'guardian_consent_required',
           message: 'Accounts under 18 need a parent or guardian consent record before ordering.',
         };
+      // consent ages out (GUARDIAN_CONSENT_DAYS): a guardian who signed a
+      // form last year has not consented to THIS year's order — re-ask, in
+      // the same sheet, with a fresh date trail.
+      if (band === 'minor' && guardianOk) {
+        const consentedAt = new Date(user.guardianConsent.consentAt).getTime();
+        const staleDays = (now - consentedAt) / (24 * 60 * 60 * 1000);
+        if (Number.isFinite(staleDays) && staleDays > CONSENT_VALID_DAYS) {
+          return {
+            ok: false,
+            code: 'guardian_consent_expired',
+            message: `The guardian consent on this account is ${Math.floor(staleDays)} days old. Re-confirm it to order again.`,
+          };
+        }
+      }
       return { ok: true, adult: band === 'adult' };
     })(),
   };

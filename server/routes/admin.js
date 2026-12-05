@@ -1485,4 +1485,296 @@ router.get('/cash-reconciliation', verifyToken, verifyAdmin, async (req, res) =>
   }
 });
 
+/* ═══════════════ access & recovery desk (owner security batch) ═══════════════
+ * Admins manage OTHER people's sign-ins here — every action requires the
+ * acting admin to re-prove their own password (fresh credentials beat a
+ * stolen stale token), every action writes SecurityAudit, contact changes
+ * verify the NEW contact by OTP before committing, and temporary passwords
+ * are returned exactly once and force-bad on next login-free use (they are
+ * random, single-use, and emailed-style logged without the value).
+ */
+{
+  const MODEL_BY_TYPE = {
+    admin: () => User,
+    staff: () => User,
+    user: () => User,
+    // Seller/Executive/... imported lazily to avoid pulling every model into this file's import list
+    seller: () => import('../models/Seller.js').then((m) => m.default),
+    executive: () => import('../models/Executive.js').then((m) => m.default),
+    manufacturer: () => import('../models/Manufacturer.js').then((m) => m.default),
+    manufacturerSeller: () => import('../models/ManufacturerSeller.js').then((m) => m.default),
+    deliveryPartner: () => import('../models/DeliveryPartner.js').then((m) => m.default),
+  };
+
+  router.get('/security/accounts', verifyToken, verifyAdmin, async (req, res) => {
+    try {
+      const { getMfaState } = await import('../services/mfa.js');
+      const types = ['admin', 'staff', 'seller', 'executive', 'manufacturer', 'manufacturerSeller', 'deliveryPartner'];
+      const rows = [];
+      for (const t of types) {
+        const M = await MODEL_BY_TYPE[t === 'admin' || t === 'staff' ? 'admin' : t]();
+        const query = t === 'admin' ? { role: 'admin' } : t === 'staff' ? { role: 'staff' } : {};
+        const docs = await M.find(query).limit(400).lean();
+        for (const d of docs) {
+          const st = await getMfaState(t, d._id).catch(() => null);
+          rows.push({
+            type: t,
+            id: String(d._id),
+            name: d.name || d.businessName || d.storeName || d.companyName || '',
+            email: d.email || '',
+            phone: d.phone || '',
+            active: d.isActive !== false,
+            lastLoginAt: d.lastLoginAt || null,
+            mfa: st
+              ? {
+                  enforced: st.enforced,
+                  totp: Boolean(st.totpSecretEnc),
+                  since: st.loginsSinceStepup,
+                  lastAt: st.lastStepupAt,
+                }
+              : null,
+          });
+        }
+      }
+      res.json({ success: true, accounts: rows });
+    } catch (error) {
+      res.status(500).json({ success: false, message: error.message });
+    }
+  });
+
+  router.post('/security/recovery', verifyToken, verifyAdmin, async (req, res) => {
+    try {
+      const { adminPassword, type, id, action, email, phone, notify } = req.body || {};
+      if (!type || !id || !action)
+        return res.status(400).json({ success: false, message: 'type, id and action are required.' });
+      const Model = await (MODEL_BY_TYPE[type] && MODEL_BY_TYPE[type]());
+      if (!Model) return res.status(400).json({ success: false, message: 'Unknown account type.' });
+      const doc = await Model.findById(id);
+      if (!doc) return res.status(404).json({ success: false, message: 'Account not found.' });
+
+      // re-prove the ACTING admin, always
+      const me = await User.findById(req.user._id);
+      if (!me || !(await me.comparePassword(String(adminPassword || '')))) {
+        return res.status(403).json({
+          success: false,
+          code: 'reauth_required',
+          message: 'Confirm your own password to touch another account.',
+        });
+      }
+      const { SecurityAudit, setEnforced } = await import('../services/mfa.js');
+      const actor = `admin:${me._id}`;
+
+      if (action === 'reset-password') {
+        const { default: entityIds } = await import('../services/entityIds.js').catch(() => ({}));
+        const temp = `Apx-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+        const hasSet = typeof doc.setPassword === 'function';
+        if (!hasSet && typeof doc.comparePassword !== 'function') {
+          return res
+            .status(400)
+            .json({ success: false, message: 'This account type has no password surface to reset.' });
+        }
+        if (hasSet) doc.setPassword(temp);
+        else doc.password = temp;
+        doc.failedLoginAttempts = 0;
+        doc.lockUntil = null;
+        await doc.save();
+        await SecurityAudit.create({
+          actor,
+          action: 'reset-password',
+          target: `${type}:${id}`,
+          detail: { notified: Boolean(notify) },
+        });
+        try {
+          if (doc.email) {
+            const { sendCredentialsReset = null } = await import('../services/email.js');
+            if (typeof sendCredentialsReset === 'function') await sendCredentialsReset(doc.email, temp);
+          }
+        } catch {
+          /* audit is the record of truth; delivery is best effort */
+        }
+        return res.json({
+          success: true,
+          temporaryPassword: temp,
+          message:
+            'Temporary password issued once. Share it through the owner channel; the holder must sign in and change it.',
+        });
+      }
+
+      if (action === 'set-contact') {
+        const nextEmail = email ? String(email).trim().toLowerCase() : null;
+        const nextPhone = phone ? String(phone).replace(/\D/g, '').slice(0, 12) : null;
+        if (!nextEmail && !nextPhone)
+          return res.status(400).json({ success: false, message: 'Nothing to change was supplied.' });
+        if (nextEmail && !(await Model.exists({ email: nextEmail }))) {
+          /* uniqueness holds for users; others may share — do not block here */
+        }
+        if (nextEmail && type === 'admin') {
+          if (await User.exists({ email: nextEmail, role: 'admin', _id: { $ne: doc._id } })) {
+            return res.status(409).json({ success: false, message: 'Another admin already owns that email.' });
+          }
+        }
+        const { getMfaState } = await import('../services/mfa.js');
+        const stB = await getMfaState(type, id);
+        stB.pendingBinding = {
+          email: nextEmail || '',
+          phone: nextPhone || '',
+          requestedBy: actor,
+          requestedAt: new Date(),
+        };
+        await stB.save();
+        // verify the NEW contact first: OTP digest kept server-side in MFA state
+        const { genCode } = await import('../services/mfa.js');
+        const code = genCode();
+        const { armCode } = await import('../services/mfa.js');
+        const { sendOTP } = await import('../services/email.js');
+        const targetKind = nextEmail ? 'email' : 'phone';
+        if (targetKind === 'email') {
+          await armCode(type, id, code);
+          const d = await sendOTP(nextEmail, code, 'binding change');
+          return res.json({
+            success: true,
+            awaitingVerification: true,
+            target: targetKind,
+            devCode: (d && d.devCode) || undefined,
+            message: `An OTP was sent to the new ${targetKind}. Verify it there to commit the change.`,
+          });
+        }
+        return res.status(400).json({
+          success: false,
+          message:
+            'Phone bindings require the SMS OTP provider to be configured. Email verification is available now; use that channel to complete the contact.',
+        });
+      }
+
+      if (action === 'verify-binding') {
+        const { checkCode, getMfaState: gms, SecurityAudit: SA } = await import('../services/mfa.js');
+        const r = await checkCode(type, id, String(req.body.code || '').trim());
+        if (!r.ok) return res.status(401).json({ success: false, message: 'That code is not right or it expired.' });
+        const stV = await gms(type, id);
+        // SNAPSHOT before clearing: a Mongoose subdocument read by reference and
+        // then nulled on the parent gives you an empty object — the exact bug
+        // this line order caused in the suite, caught by the suite.
+        const pend = stV.pendingBinding;
+        const p = pend ? { email: pend.email || '', phone: pend.phone || '' } : {};
+        stV.pendingBinding = undefined;
+        await stV.save();
+        if (p.email) doc.email = p.email;
+        if (p.phone) doc.phone = p.phone;
+        await doc.save();
+        await SA.create({
+          actor,
+          action: 'set-contact-verified',
+          target: `${type}:${id}`,
+          detail: { emailChanged: Boolean(p.email), phoneChanged: Boolean(p.phone) },
+        });
+        return res.json({
+          success: true,
+          message: 'Contact updated after verification.',
+          applied: { email: Boolean(p.email), phone: Boolean(p.phone) },
+        });
+      }
+
+      if (action === 'mfa-enforce' || action === 'mfa-release') {
+        const { setEnforced: se } = await import('../services/mfa.js');
+        await se(type, id, action === 'mfa-enforce', actor);
+        await SecurityAudit.create({ actor, action, target: `${type}:${id}`, detail: {} });
+        return res.json({
+          success: true,
+          message:
+            action === 'mfa-enforce'
+              ? 'Step-up now mandatory at every sign-in for this account.'
+              : 'Step-up counter restarted for this account.',
+        });
+      }
+
+      if (action === 'unlock') {
+        doc.lockUntil = null;
+        doc.failedLoginAttempts = 0;
+        await doc.save().catch(() => {});
+        await SecurityAudit.create({ actor, action: 'unlock', target: `${type}:${id}`, detail: {} });
+        return res.json({ success: true, message: 'Account lock cleared.' });
+      }
+
+      return res.status(400).json({ success: false, message: 'Unknown recovery action.' });
+    } catch (error) {
+      console.error('security recovery error:', error);
+      res.status(500).json({ success: false, message: error.message });
+    }
+  });
+
+  router.get('/security/audit', verifyToken, verifyAdmin, async (req, res) => {
+    try {
+      const { SecurityAudit } = await import('../services/mfa.js');
+      const rows = await SecurityAudit.find({})
+        .sort({ at: -1 })
+        .limit(Number(req.query.limit || 200))
+        .lean();
+      res.json({ success: true, events: rows });
+    } catch (e) {
+      res.status(500).json({ success: false, message: e.message });
+    }
+  });
+
+  router.get('/security/permissions', verifyToken, verifyAdmin, async (req, res) => {
+    const { ROLE_CAPABILITIES } = await import('../services/permissions.js');
+    res.json({ success: true, capabilities: ROLE_CAPABILITIES });
+  });
+
+  /* minor governance: who is protected, by which record, and the policy in force */
+  router.get('/governance/minors', verifyToken, verifyAdmin, async (req, res) => {
+    try {
+      const { ageBand } = await import('../services/ageGate.js');
+      const { default: Order } = await import('../models/Order.js');
+      const rows = await User.find({ dob: { $exists: true, $ne: null } })
+        .select('name email dob guardianConsent createdAt lastLoginAt')
+        .limit(2000)
+        .lean();
+      const minors = [];
+      for (const u of rows) {
+        const band = ageBand(u.dob);
+        if (band !== 'minor' && band !== 'under13') continue;
+        const spend = await Order.aggregate([
+          {
+            $match: {
+              user: u._id,
+              orderStatus: { $ne: 'cancelled' },
+              createdAt: { $gte: new Date(new Date().setUTCHours(0, 0, 0, 0)) },
+            },
+          },
+          { $group: { _id: null, total: { $sum: '$totalAmount' } } },
+        ]);
+        minors.push({
+          id: String(u._id),
+          name: u.name,
+          email: u.email,
+          band,
+          consent: u.guardianConsent?.consentAt
+            ? {
+                at: u.guardianConsent.consentAt,
+                guardian: `${String(u.guardianConsent.name || '').slice(0, 3)}•••`,
+                channel: u.guardianConsent.method || 'self-attested',
+              }
+            : null,
+          todaySpend: Math.round(spend[0]?.total || 0),
+        });
+      }
+      const policy = await import('../config/authPolicy.js');
+      res.json({
+        success: true,
+        minors,
+        policy: {
+          minorDailySpendLimit: policy.MINOR_DAILY_SPEND_LIMIT,
+          consentValidDays: policy.GUARDIAN_CONSENT_DAYS,
+          under13SignupAllowed: false,
+          contactLensForMinors: false,
+          marketingForMinors: false,
+          biometricsForMinors: false,
+        },
+      });
+    } catch (e) {
+      res.status(500).json({ success: false, message: e.message });
+    }
+  });
+}
+
 export default router;

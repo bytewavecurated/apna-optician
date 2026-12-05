@@ -60,6 +60,8 @@ const AdminLayout = () => {
     { label: 'Partner Payouts', path: '/admin/partner-payouts', icon: <FiDollarSign /> },
     { label: 'Storefront Content', path: '/admin/site-content', icon: <FiImage /> },
     { label: 'Footer & Nav', path: '/admin/site-footer', icon: <FiImage /> },
+    { label: 'Security Desk', path: '/admin/security', icon: <FiShield /> },
+    { label: 'Minor Governance', path: '/admin/governance', icon: <FiShield /> },
   ];
 
   // Longest-match wins: '/admin/delivery' used to start-with-light-up BOTH

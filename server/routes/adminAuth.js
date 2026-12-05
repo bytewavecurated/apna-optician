@@ -8,6 +8,8 @@ import otpGenerator from 'otp-generator';
 import User from '../models/User.js';
 import { describeOtpDelivery, sendOTP } from '../services/email.js';
 import { otpBypassAllowed } from '../config/authMode.js';
+import { consoleSecondFactor } from '../services/consoleGuard.js';
+import { LOGIN_LOCK_ATTEMPTS, LOGIN_LOCK_MINUTES } from '../config/authPolicy.js';
 
 const router = express.Router();
 
@@ -63,7 +65,7 @@ router.post('/login', authLimiter, async (req, res) => {
 
       // Lock account after 2 failed attempts for 5 minutes (admin specific)
       if (admin.failedLoginAttempts >= 2) {
-        admin.lockUntil = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
+        admin.lockUntil = new Date(Date.now() + LOGIN_LOCK_MINUTES * 60 * 1000);
         admin.failedLoginAttempts = 0; // Reset after locking
         await admin.save();
 
@@ -93,7 +95,12 @@ router.post('/login', authLimiter, async (req, res) => {
     const isTestCredential = otpBypassAllowed(testAdminEmails, email);
 
     if (isTestCredential) {
-      // Direct login for test credentials
+      // Direct login for test credentials - AFTER the step-up policy has had
+      // its say (owner rule: even comfortable doors re-verify occasionally).
+      const factor = await consoleSecondFactor('admin', admin);
+      if (!factor.allow) {
+        return res.json({ success: true, ...factor.challenge });
+      }
       const token = generateAdminToken(admin._id);
       admin.loginTokenExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
       admin.lastLoginAt = new Date();
@@ -106,6 +113,15 @@ router.post('/login', authLimiter, async (req, res) => {
         admin: admin.toJSON(),
       });
     } else {
+      /* Enrolled authenticators come first: an account that set up TOTP chose
+         the stronger second factor, and email OTP answering instead would be
+         a downgrade dressed as a convenience. */
+      const { getMfaState } = await import('../services/mfa.js');
+      const st0 = await getMfaState('admin', admin._id);
+      if (st0.totpSecretEnc) {
+        const { createChallenge } = await import('./mfa.js');
+        return res.json({ success: true, ...(await createChallenge('admin', admin, 'totp')) });
+      }
       // Generate OTP for login verification (production flow)
       const otp = otpGenerator.generate(6, {
         upperCaseAlphabets: false,
