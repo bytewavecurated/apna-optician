@@ -246,7 +246,7 @@ export const admin = {
   securityRecovery: (data) => api.post('/admin/security/recovery', data),
   securityAudit: (params) => api.get('/admin/security/audit', { params }),
   securityPermissions: () => api.get('/admin/security/permissions'),
-  governanceMinors: () => api.get('/admin/governance/minors'),
+  governanceMinors: (params) => api.get('/admin/governance/minors', { params }),
 
   dashboard: () => api.get('/admin/dashboard'),
   getUsers: (params) => api.get('/admin/users', { params }),

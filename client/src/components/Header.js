@@ -225,7 +225,11 @@ const Header = () => {
             </button>
 
             <Link to="/" className="hdr-logo" aria-label="Apna Optician home">
-              <img src="/logo.svg" alt="Apna Optician" style={{ height: 30, width: 'auto', display: 'block' }} />
+              <img
+                src="/logo.png"
+                alt="Apna Optician"
+                style={{ height: 30, width: 'auto', maxWidth: '46vw', objectFit: 'contain', display: 'block' }}
+              />
             </Link>
 
             {/* Desktop primary row */}
@@ -431,7 +435,7 @@ const Header = () => {
               aria-label="Menu"
             >
               <div className="hdr-drawer-top">
-                <img src="/logo.svg" alt="Apna Optician" style={{ height: 26 }} />
+                <img src="/logo.png" alt="Apna Optician" style={{ height: 26 }} />
                 <button
                   type="button"
                   className="hdr-icon-btn"

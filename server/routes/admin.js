@@ -1725,6 +1725,9 @@ router.get('/cash-reconciliation', verifyToken, verifyAdmin, async (req, res) =>
     try {
       const { ageBand } = await import('../services/ageGate.js');
       const { default: Order } = await import('../models/Order.js');
+      const { GUARDIAN_CONSENT_DAYS } = await import('../config/authPolicy.js');
+      const { q = '', band: bandF = 'any', consent: consentF = 'any', sort: sortF = 'recent' } = req.query;
+      const needle = String(q).trim().toLowerCase();
       const rows = await User.find({ dob: { $exists: true, $ne: null } })
         .select('name email dob guardianConsent createdAt lastLoginAt')
         .limit(2000)
@@ -1733,6 +1736,12 @@ router.get('/cash-reconciliation', verifyToken, verifyAdmin, async (req, res) =>
       for (const u of rows) {
         const band = ageBand(u.dob);
         if (band !== 'minor' && band !== 'under13') continue;
+        if (bandF !== 'any' && band !== bandF) continue;
+        const consentedAt = u.guardianConsent?.consentAt ? new Date(u.guardianConsent.consentAt).getTime() : 0;
+        const ageDays = consentedAt ? (Date.now() - consentedAt) / 864e5 : -1;
+        const consentState = !consentedAt ? 'missing' : ageDays > GUARDIAN_CONSENT_DAYS ? 'expired' : 'fresh';
+        if (consentF !== 'any' && consentState !== consentF) continue;
+        if (needle && !`${u.name} ${u.email}`.toLowerCase().includes(needle)) continue;
         const spend = await Order.aggregate([
           {
             $match: {
@@ -1751,17 +1760,31 @@ router.get('/cash-reconciliation', verifyToken, verifyAdmin, async (req, res) =>
           consent: u.guardianConsent?.consentAt
             ? {
                 at: u.guardianConsent.consentAt,
-                guardian: `${String(u.guardianConsent.name || '').slice(0, 3)}•••`,
+                state: consentState,
+                ageDays: Math.floor(ageDays),
+                guardian: String(u.guardianConsent.name || '').slice(0, 3) + '•••',
                 channel: u.guardianConsent.method || 'self-attested',
               }
             : null,
+          consentState,
+          joinedAt: u.createdAt,
           todaySpend: Math.round(spend[0]?.total || 0),
         });
       }
       const policy = await import('../config/authPolicy.js');
+      const summary = {
+        total: minors.length,
+        missingConsent: minors.filter((m) => m.consentState === 'missing').length,
+        expired: minors.filter((m) => m.consentState === 'expired').length,
+        orderedToday: minors.filter((m) => m.todaySpend > 0).length,
+      };
+      if (sortF === 'spend') minors.sort((a, b) => b.todaySpend - a.todaySpend);
+      else if (sortF === 'name') minors.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+      else minors.sort((a, b) => new Date(b.joinedAt || 0) - new Date(a.joinedAt || 0));
       res.json({
         success: true,
         minors,
+        summary,
         policy: {
           minorDailySpendLimit: policy.MINOR_DAILY_SPEND_LIMIT,
           consentValidDays: policy.GUARDIAN_CONSENT_DAYS,

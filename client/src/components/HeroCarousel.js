@@ -1,323 +1,285 @@
 import React, { useState, useEffect, useCallback } from 'react';
-
 import { Link } from 'react-router-dom';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { banners } from '../services/api';
 
+/*
+ * The home carousel, restored PROPERLY (owner: 'add the carousels again').
+ *
+ * Slide math: real campaign banners first (uploaded in admin — the only place
+ * promo artwork may come from; fake fallbacks stay audit-banned), then three
+ * brand slides that are true statements of what this store does, each linking
+ * to a page that exists. Result: the strip never disappears, never lies, and
+ * always has something to rotate.
+ *
+ * Sizing: fixed aspect frame (21/9 desktop, 16/10 phone), art `object-fit:
+ * cover`, centred — the logo is never stretched; dots carry the position ring;
+ * 4.2s advance, pause on hover/focus; arrows only when multiple cards show.
+ */
+const BRAND_SLIDES = [
+  {
+    _id: 'brand-frames',
+    href: '/products',
+    eyebrow: 'The catalogue',
+    title: 'Frames from verified optical shops',
+    body: 'Availability, colour stock and price are checked at placement — what you see can actually be bought.',
+    accent: '#61b6b3',
+  },
+  {
+    _id: 'brand-lenses',
+    href: '/prescription',
+    eyebrow: 'The optics',
+    title: 'Lenses priced by the lab\u2019s own table',
+    body: 'Progressive, blue-cut, photochromic — the same numbers on screen and in the workshop, captured on your order.',
+    accent: '#0586c8',
+  },
+  {
+    _id: 'brand-care',
+    href: '/help',
+    eyebrow: 'The promise',
+    title: 'Tracked, invoiced, returnable',
+    body: 'Live shipment tracking, GST invoices as standard, 7-day returns and a help desk that answers.',
+    accent: '#fdd209',
+  },
+];
+
 const styles = {
-  container: {
-    position: 'relative',
-    width: 'calc(100% - 32px)',
-    margin: '16px auto',
-    overflow: 'hidden',
-    background: 'var(--bg-subtle)',
-    borderRadius: 'var(--radius)',
-    boxShadow: 'var(--shadow)',
-  },
-  track: {
-    display: 'flex',
-    transition: 'transform 0.5s ease-in-out',
-    gap: '12px',
-  },
-  slide: {
-    position: 'relative',
-    cursor: 'pointer',
-    overflow: 'hidden',
-    flexShrink: 0,
-  },
-  image: {
-    width: '100%',
-    height: '100%',
-    objectFit: 'cover',
-    display: 'block',
-  },
-  /* fluid cinematic proportion instead of a fixed 300px strip: the slide IS
-     the creative now - no overlay copy is rendered - so the frame just needs
-     to stay tall enough for baked-in text to read on a phone. */
+  section: { position: 'relative', background: '#0d2432', borderRadius: 'var(--radius-xl)', overflow: 'hidden' },
+  viewport: { overflow: 'hidden' },
+  track: { display: 'flex', transition: 'transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1)' },
+  slide: { flexShrink: 0, padding: '0 6px', boxSizing: 'border-box' },
   slideBox: {
-    position: 'relative',
     display: 'block',
-    width: '100%',
-    height: 'clamp(280px, 30vw, 440px)',
+    position: 'relative',
+    borderRadius: 'var(--radius-lg)',
     overflow: 'hidden',
-    background: 'var(--bg-secondary)',
+    aspectRatio: '21 / 9',
+    background: '#0a1b26',
   },
+  image: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
+  brandBox: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 28,
+    height: '100%',
+    minHeight: 240,
+    padding: 'clamp(20px, 4vw, 44px) clamp(22px, 5vw, 56px)',
+    boxSizing: 'border-box',
+    borderRadius: 'var(--radius-lg)',
+    background: 'linear-gradient(118deg, #0b1f2b 0%, #123a55 46%, #0d6fa8 118%)',
+    border: '1px solid rgba(255,255,255,0.09)',
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  dots: { display: 'flex', gap: 7, justifyContent: 'center', padding: '14px 0 4px' },
   arrow: {
     position: 'absolute',
     top: '50%',
     transform: 'translateY(-50%)',
-    background: 'rgba(255, 255, 255, 0.2)',
-    backdropFilter: 'blur(10px)',
-    WebkitBackdropFilter: 'blur(10px)',
-    border: '1px solid rgba(255, 255, 255, 0.3)',
-    borderRadius: '50%',
-    width: '48px',
-    height: '48px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: 40,
+    height: 40,
+    borderRadius: '999px',
+    border: '1px solid rgba(255,255,255,0.22)',
+    background: 'rgba(10, 24, 34, 0.62)',
+    color: '#fff',
+    display: 'grid',
+    placeItems: 'center',
     cursor: 'pointer',
-    zIndex: 10,
-    fontSize: '24px',
-    color: 'var(--text-white)',
-    boxShadow: 'var(--shadow-lg)',
-    transition: 'all 0.3s',
-  },
-  dotsContainer: {
-    display: 'flex',
-    justifyContent: 'center',
-    gap: '8px',
-    padding: '16px 0',
-    alignItems: 'center',
-  },
-  lineIndicator: {
-    height: '4px',
-    borderRadius: 'var(--radius-2xs)',
-    border: 'none',
-    cursor: 'pointer',
-    transition: 'all 0.3s ease',
-    background: 'var(--border)',
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  lineIndicatorActive: {
-    background: 'var(--brand)',
-  },
-  lineProgress: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    height: '100%',
-    background: 'var(--brand)',
-    transition: 'width 0.3s ease',
+    zIndex: 3,
   },
 };
 
 export default function HeroCarousel() {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [bannerList, setBannerList] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [perView, setPerView] = useState(1);
 
   useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    const measure = () => setPerView(window.innerWidth < 900 ? 1 : 3);
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
   }, []);
 
   useEffect(() => {
-    const fetchBanners = async () => {
-      try {
-        const response = await banners.getActive();
-        if (response.data.success && response.data.banners.length > 0) {
-          setBannerList(response.data.banners);
-        }
-      } catch (error) {
-        console.error('Error fetching banners:', error);
-      } finally {
-        setLoading(false);
-      }
+    let alive = true;
+    banners
+      .getActive()
+      .then((res) => {
+        if (alive) setBannerList((res?.data?.banners || []).slice(0, 8));
+      })
+      .catch(() => {
+        /* brand slides alone still fill the strip */
+      })
+      .finally(() => alive && setLoading(false));
+    return () => {
+      alive = false;
     };
-    fetchBanners();
   }, []);
 
-  // Get appropriate image URL based on device
-  const getImageUrl = (banner) => {
-    if (windowWidth < 768 && banner.images?.mobile?.url) {
-      return banner.images.mobile.url;
-    } else if (windowWidth < 1024 && banner.images?.tablet?.url) {
-      return banner.images.tablet.url;
-    } else if (banner.images?.desktop?.url) {
-      return banner.images.desktop.url;
-    }
-    // Fallback to old imageUrl for backward compatibility
-    return banner.imageUrl || banner.images?.desktop?.url || '';
-  };
+  const slides = [
+    ...bannerList.map((b) => ({ kind: 'campaign', data: b, key: b._id })),
+    ...BRAND_SLIDES.map((b) => ({ kind: 'brand', data: b, key: b._id })),
+  ];
 
-  // Determine how many cards to show based on screen size
-  const getCardsToShow = () => {
-    if (windowWidth < 768) return 1;
-    return 2; // Show 2 images on tablet and desktop
-  };
+  const cards = perView === 1 ? 1 : Math.min(3, slides.length);
+  const maxIndex = Math.max(0, slides.length - cards);
+  const safeIndex = Math.min(index, maxIndex);
 
-  const cardsToShow = getCardsToShow();
-  const maxIndex = Math.max(0, bannerList.length - cardsToShow);
-
-  const next = useCallback(() => {
-    setCurrentIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
-  }, [maxIndex]);
-
-  const prev = useCallback(() => {
-    setCurrentIndex((prev) => (prev <= 0 ? maxIndex : prev - 1));
-  }, [maxIndex]);
+  const next = useCallback(() => setIndex((i) => (i >= maxIndex ? 0 : i + 1)), [maxIndex]);
+  const prev = useCallback(() => setIndex((i) => (i <= 0 ? maxIndex : i - 1)), [maxIndex]);
 
   useEffect(() => {
-    if (paused || bannerList.length === 0) return;
-    const timer = setInterval(next, 4000);
-    return () => clearInterval(timer);
-  }, [next, paused, bannerList.length]);
+    if (paused || slides.length <= 1) return undefined;
+    const t = setInterval(next, 4200);
+    return () => clearInterval(t);
+  }, [paused, next, slides.length]);
 
-  if (loading) return <div style={{ height: 300, background: 'var(--bg-subtle)' }} />;
-  if (bannerList.length === 0) {
-    /*
-     * No live campaign is NOT an empty hero: instead of hiding the strip (the
-     * previous rule, which read as a broken site) or inventing promo artwork
-     * (the behaviour the audit bans), the store shows its OWN face - the real
-     * brand slide, with real destinations. Zero fake creativity, zero void.
-     */
+  useEffect(() => {
+    if (index > maxIndex) setIndex(maxIndex);
+  }, [index, maxIndex]);
+
+  if (loading)
     return (
-      <section className="container hero-brand-slide" aria-label="Welcome">
-        <div className="hbs-glass glass">
-          <div>
-            <span className="eyebrow" style={{ color: '#9adccf' }}>
-              Apna Optician
-            </span>
-            <h2
-              style={{
-                fontFamily: 'var(--font-heading)',
-                fontSize: 'clamp(22px, 3.4vw, 36px)',
-                color: '#fff',
-                margin: '8px 0 10px',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              Eyewear, ground to your numbers.
-            </h2>
-            <p style={{ color: 'rgba(233,244,246,0.8)', fontSize: 14.5, margin: 0, maxWidth: '46ch' }}>
-              Verified frames from real optical shops. Prescription lenses priced on screen, checked before they ship.
-            </p>
-            <div style={{ display: 'flex', gap: 10, marginTop: 18, flexWrap: 'wrap' }}>
-              <Link to="/products" className="btn btn-primary">
-                Browse frames
-              </Link>
-              <Link
-                to="/prescription"
-                className="btn btn-outline"
-                style={{ borderColor: 'rgba(255,255,255,0.4)', color: '#fff' }}
-              >
-                Prescription service
-              </Link>
-            </div>
-          </div>
-          <img src="/logo.svg" alt="" aria-hidden="true" className="hbs-logo" />
-        </div>
-      </section>
+      <div
+        style={{
+          height: 'clamp(210px, 30vw, 360px)',
+          background: 'var(--bg-subtle)',
+          borderRadius: 'var(--radius-xl)',
+        }}
+      />
     );
-  }
-  const slideWidth = 100 / cardsToShow;
-  const translateValue = -(currentIndex * slideWidth);
+
+  const slideWidth = 100 / cards;
 
   return (
-    <>
-      <div style={styles.container} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-        <div
-          style={{
-            ...styles.track,
-            transform: `translateX(${translateValue}%)`,
-          }}
-        >
-          {bannerList.map((banner) => (
-            <Link
-              to={banner.linkUrl}
-              key={banner._id}
-              style={{ ...styles.slide, width: `${slideWidth}%` }}
-              aria-label={banner.title}
-            >
-              <span style={styles.slideBox}>
-                <img
-                  src={getImageUrl(banner)}
-                  alt={banner.title}
-                  style={styles.image}
-                  className="hero-slide-image"
-                  loading="lazy"
-                />
-              </span>
-            </Link>
-          ))}
+    <section className="container" style={{ marginTop: 14 }} aria-label="Featured">
+      <div
+        style={styles.section}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocusCapture={() => setPaused(true)}
+        onBlurCapture={() => setPaused(false)}
+      >
+        <div style={styles.viewport}>
+          <div style={{ ...styles.track, transform: `translateX(-${safeIndex * slideWidth}%)` }}>
+            {slides.map(({ kind, data, key }) =>
+              kind === 'campaign' ? (
+                <Link
+                  to={data.linkUrl || '/products'}
+                  key={key}
+                  style={{ ...styles.slide, width: `${slideWidth}%` }}
+                  aria-label={data.title}
+                >
+                  <span style={styles.slideBox}>
+                    <img
+                      src={
+                        data.images?.desktop?.url ||
+                        data.images?.tablet?.url ||
+                        data.images?.mobile?.url ||
+                        data.image ||
+                        ''
+                      }
+                      alt={data.title}
+                      style={styles.image}
+                      className="hero-slide-image"
+                      loading="lazy"
+                    />
+                  </span>
+                </Link>
+              ) : (
+                <article className="hero-brand-slide" key={key} style={{ ...styles.slide, width: `${slideWidth}%` }}>
+                  <div style={styles.brandBox}>
+                    <div style={{ maxWidth: 420 }}>
+                      <span className="eyebrow" style={{ color: data.accent }}>
+                        {data.eyebrow}
+                      </span>
+                      <h2
+                        style={{
+                          fontFamily: 'var(--font-heading)',
+                          fontSize: 'clamp(17px, 1.9vw, 25px)',
+                          color: '#f2f7f9',
+                          margin: '8px 0 8px',
+                          letterSpacing: '-0.02em',
+                          lineHeight: 1.18,
+                        }}
+                      >
+                        {data.title}
+                      </h2>
+                      <p
+                        style={{
+                          color: 'rgba(226,238,242,0.78)',
+                          fontSize: 'clamp(12.5px, 1vw, 14px)',
+                          margin: 0,
+                          lineHeight: 1.6,
+                        }}
+                      >
+                        {data.body}
+                      </p>
+                      <Link to={data.href} className="btn btn-primary" style={{ marginTop: 14 }}>
+                        Explore
+                      </Link>
+                    </div>
+                    <img
+                      src="/logo.png"
+                      alt=""
+                      aria-hidden="true"
+                      style={{
+                        height: 'clamp(44px, 6vw, 88px)',
+                        width: 'auto',
+                        objectFit: 'contain',
+                        background: '#fff',
+                        borderRadius: 16,
+                        padding: '10px 16px',
+                        boxSizing: 'content-box',
+                        flexShrink: 1,
+                        minWidth: 0,
+                        maxWidth: '34%',
+                      }}
+                    />
+                  </div>
+                </article>
+              )
+            )}
+          </div>
         </div>
 
-        {bannerList.length > cardsToShow && (
+        {cards < slides.length && (
           <>
-            <button
-              style={{ ...styles.arrow, left: '16px' }}
-              onClick={(e) => {
-                e.preventDefault();
-                prev();
-              }}
-              aria-label="Previous"
-              className="carousel-arrow"
-            >
-              <FiChevronLeft />
+            <button style={{ ...styles.arrow, left: '12px' }} onClick={prev} aria-label="Previous slide">
+              <FiChevronLeft size={18} />
             </button>
-            <button
-              style={{ ...styles.arrow, right: '16px' }}
-              onClick={(e) => {
-                e.preventDefault();
-                next();
-              }}
-              aria-label="Next"
-              className="carousel-arrow"
-            >
-              <FiChevronRight />
+            <button style={{ ...styles.arrow, right: '12px' }} onClick={next} aria-label="Next slide">
+              <FiChevronRight size={18} />
             </button>
           </>
         )}
-      </div>
 
-      {/* Line indicators below the carousel */}
-      {bannerList.length > cardsToShow && (
-        <div style={styles.dotsContainer}>
-          {Array.from({ length: maxIndex + 1 }).map((_, i) => {
-            const isActive = i === currentIndex;
-            const progress = isActive ? 100 : 0;
-
-            return (
-              <button
-                key={i}
-                onClick={() => setCurrentIndex(i)}
-                aria-label={`Slide ${i + 1}`}
-                style={{
-                  ...styles.lineIndicator,
-                  width: isActive ? '60px' : '30px',
-                  ...(isActive ? styles.lineIndicatorActive : {}),
-                }}
-              >
-                {isActive && (
-                  <div
-                    style={{
-                      ...styles.lineProgress,
-                      width: `${progress}%`,
-                    }}
-                  />
-                )}
-              </button>
-            );
-          })}
+        <div style={styles.dots} role="tablist" aria-label="Carousel position">
+          {Array.from({ length: maxIndex + 1 }).map((_, d) => (
+            <button
+              key={d}
+              role="tab"
+              aria-selected={d === safeIndex}
+              aria-label={`Slide group ${d + 1}`}
+              onClick={() => setIndex(d)}
+              style={{
+                width: d === safeIndex ? 22 : 8,
+                height: 8,
+                borderRadius: 999,
+                border: '0',
+                cursor: 'pointer',
+                background: d === safeIndex ? '#fdd209' : 'rgba(255,255,255,0.32)',
+                transition: 'width 0.25s ease, background 0.25s ease',
+                padding: 0,
+              }}
+            />
+          ))}
         </div>
-      )}
-
-      <style>{`
-        @media (max-width: 1024px) {
-          .hero-slide-image { 
-            height: 250px !important; 
-          }
-        }
-        @media (max-width: 768px) {
-          .hero-slide-image { 
-            height: 200px !important; 
-          }
-        }
-        @media (max-width: 480px) {
-          .hero-slide-image { 
-            height: 180px !important; 
-          }
-        }
-        .carousel-arrow:hover {
-          background: rgba(255, 255, 255, 0.4) !important;
-          transform: translateY(-50%) scale(1.1) !important;
-        }
-      `}</style>
-    </>
+      </div>
+    </section>
   );
 }

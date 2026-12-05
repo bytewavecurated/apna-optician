@@ -38,7 +38,6 @@ const COLUMNS = [
       ['/orders', 'Order history'],
       ['/cart', 'Cart'],
       ['/wishlist', 'Wishlist'],
-      ['/orders', 'Returns via an order'],
     ],
   },
   {
@@ -144,7 +143,7 @@ export default function Footer() {
             <div key={c.title}>
               <h3>{c.title}</h3>
               {c.links.map(([p, label]) => (
-                <Link key={p} to={p}>
+                <Link key={`${c.title}:${p}`} to={p}>
                   {label}
                 </Link>
               ))}
@@ -153,7 +152,7 @@ export default function Footer() {
           <div>
             <h3>Legal</h3>
             {LEGAL.map(([p, label]) => (
-              <Link key={p} to={p}>
+              <Link key={`legal:${p}`} to={p}>
                 {label}
               </Link>
             ))}

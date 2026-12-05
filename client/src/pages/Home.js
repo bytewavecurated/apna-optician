@@ -258,71 +258,39 @@ const Home = () => {
          * precision, and the object beside it is the prescription slip itself -
          * specimen values, honest label, zero stock-photo theatre.
          */}
-        <section className="container home-hero" aria-label="What Apna Optician does">
-          <div className="home-hero-grid">
-            <div className="rise">
-              <span className="eyebrow">Rx-verified · partner optical labs</span>
-              <h1 className="home-hero-title">
-                Every pair, ground to <em>your</em> numbers.
-              </h1>
-              <p className="home-hero-sub">
-                Choose any frame. Enter your prescription once. Verified partner labs cut, test and check the lenses
-                against those exact values before dispatch — and the order keeps every number, from quote to invoice.
-              </p>
-              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 4 }}>
-                <Link to="/products" className="btn btn-primary">
-                  Browse frames
-                </Link>
-                <a href="#how-it-works" className="btn btn-outline">
-                  How a pair gets made
-                </a>
-              </div>
+        <HeroCarousel />
+
+        {/*
+         * Restructured per the owner's round: the carousel rides directly under
+         * the navbar; below it ONE centred statement box — sized, spaced and
+         * readable like the rest of the store, no side-panels, no specimen
+         * cards. (The prescription-slip block was the section asked to remove.)
+         */}
+        <section className="container home-intro" aria-label="What Apna Optician does">
+          <div className="hi-box">
+            <span className="eyebrow">Rx-verified · partner optical labs</span>
+            <h1 className="hi-title">
+              Every pair, ground to <em>your</em> numbers.
+            </h1>
+            <p className="hi-sub">
+              Choose a frame. Enter your prescription once. Verified partner labs cut and check the lenses against those
+              exact values before dispatch — and your order keeps every number, from quote to invoice.
+            </p>
+            <div className="hi-ctas">
+              <Link to="/products" className="btn btn-primary">
+                Browse frames
+              </Link>
+              <a href="#how-it-works" className="btn btn-outline">
+                How a pair gets made
+              </a>
             </div>
-            <aside className="rx-slip rise rise-2" aria-label="Sample prescription slip">
-              <div
-                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}
-              >
-                <strong style={{ fontFamily: 'var(--font-heading)', fontSize: 15 }}>Prescription record</strong>
-                <span className="rx-label">Specimen</span>
-              </div>
-              <table>
-                <tbody>
-                  <tr>
-                    <td className="rx-label">OD&nbsp;/&nbsp;Right</td>
-                    <td style={{ textAlign: 'right' }}>−3.25&nbsp;&nbsp;−1.00 × 175</td>
-                  </tr>
-                  <tr>
-                    <td className="rx-label">OS&nbsp;/&nbsp;Left</td>
-                    <td style={{ textAlign: 'right' }}>−2.75&nbsp;&nbsp;−0.75 × 190</td>
-                  </tr>
-                  <tr>
-                    <td className="rx-label">Add&nbsp;/&nbsp;Near</td>
-                    <td style={{ textAlign: 'right' }}>+1.50 &nbsp; both</td>
-                  </tr>
-                  <tr>
-                    <td className="rx-label">Lens</td>
-                    <td style={{ textAlign: 'right' }}>Progressive · 1.67 · Blue-cut</td>
-                  </tr>
-                </tbody>
-              </table>
-              <div
-                style={{
-                  marginTop: 14,
-                  paddingTop: 12,
-                  borderTop: '1px dashed var(--border)',
-                  fontSize: 12,
-                  color: 'var(--text-secondary)',
-                  lineHeight: 1.55,
-                }}
-              >
-                These numbers travel with the order — to the lab, onto the packing note, into your invoice. Never
-                republished.
-              </div>
-            </aside>
+            <ul className="hi-facts">
+              <li>Real-time stock per colour &amp; size</li>
+              <li>Lens pricing from the lab’s own table</li>
+              <li>Prescription checked before grinding</li>
+            </ul>
           </div>
         </section>
-
-        <HeroCarousel />
 
         {/* Trust strip */}
         <div className="container" style={{ maxWidth: 1400, marginTop: 20 }}>

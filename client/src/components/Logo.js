@@ -56,7 +56,11 @@ export default function Logo({
             : { display: 'inline-flex' }
         }
       >
-        <img src="/logo.svg" alt="Apna Optician" style={{ height: h, width: 'auto', display: 'block' }} />
+        <img
+          src="/logo.png"
+          alt="Apna Optician"
+          style={{ height: h, width: 'auto', maxWidth: '100%', objectFit: 'contain', display: 'block' }}
+        />
       </span>
       {tagline && (
         <span

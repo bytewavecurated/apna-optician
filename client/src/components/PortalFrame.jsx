@@ -38,7 +38,11 @@ export default function PortalFrame({ role = 'seller', items = [], groups = null
     <aside className="pf-rail glass-deep" aria-label={`${meta.title} navigation`}>
       <div className="pf-rail-top">
         <Link to="/" className="pf-logo-chip" aria-label="Apna Optician home">
-          <img src="/logo.svg" alt="Apna Optician" style={{ height: 24 }} />
+          <img
+            src="/logo.png"
+            alt="Apna Optician"
+            style={{ height: 24, width: 'auto', maxWidth: '100%', objectFit: 'contain' }}
+          />
         </Link>
         <span className="pf-role-tag">{title || meta.title}</span>
       </div>

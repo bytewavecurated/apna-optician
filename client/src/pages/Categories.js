@@ -132,7 +132,7 @@ const styles = {
     left: 0,
     right: 0,
     bottom: 0,
-    background: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.6) 100%)',
+    background: 'rgba(10, 23, 31, 0.58)',
     display: 'flex',
     alignItems: 'flex-end',
     padding: '20px',

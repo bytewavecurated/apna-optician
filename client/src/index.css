@@ -941,7 +941,7 @@ textarea:focus {
   overflow: hidden;
 }
 .auth-head {
-  background: linear-gradient(135deg, #0f2530 0%, #1f5d74 130%) !important;
+  background: #17394f !important;
 }
 .input-otp::placeholder {
   letter-spacing: 2px;
@@ -991,7 +991,7 @@ textarea:focus {
 .empty-state {
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-lg);
-  background: radial-gradient(120% 90% at 50% 0%, rgba(90, 75, 244, 0.05) 0%, transparent 55%), var(--bg-white);
+  background: var(--bg-white);
 }
 
 /* =============================================================================
@@ -1228,7 +1228,7 @@ textarea:focus {
   background: transparent;
 }
 .hdr-glass {
-  background: linear-gradient(180deg, rgba(15, 37, 48, 0.95), rgba(15, 37, 48, 0.88));
+  background: rgba(12, 30, 40, 0.92);
   -webkit-backdrop-filter: saturate(180%) blur(18px);
   backdrop-filter: saturate(180%) blur(18px);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -1522,10 +1522,7 @@ textarea:focus {
 /* ═══ Footer (reference 6) ═══════════════════════════════════════════════ */
 .ft-deep {
   margin-top: 56px;
-  background:
-    radial-gradient(120% 140% at 12% 0%, rgba(97, 182, 179, 0.16) 0%, transparent 52%),
-    radial-gradient(90% 120% at 90% 10%, rgba(5, 134, 200, 0.18) 0%, transparent 50%),
-    linear-gradient(180deg, #102935 0%, #0c1f29 100%);
+  background: #0e2733;
   color: #cfdcE1;
 }
 .ft-sell {
@@ -1623,7 +1620,7 @@ textarea:focus {
   gap: 30px;
   padding: 44px 44px;
   border-radius: var(--radius-xl);
-  background: linear-gradient(120deg, rgba(16, 41, 53, 0.96), rgba(28, 76, 105, 0.92)) !important;
+  background: linear-gradient(118deg, #0b1f2b 0%, #123a55 46%, #0d6fa8 118%) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   overflow: hidden;
   position: relative;
@@ -1754,7 +1751,7 @@ textarea:focus {
 }
 .pf-link:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
 .pf-link.is-active {
-  background: linear-gradient(90deg, rgba(5, 134, 200, 0.28), rgba(97, 182, 179, 0.14));
+  background: rgba(5, 134, 200, 0.22);
   color: #fff;
   box-shadow: inset 3px 0 0 var(--spark);
 }
@@ -1892,4 +1889,128 @@ p {
   *,
   *::before,
   *::after { scroll-behavior: auto !important; }
+}
+
+/* ═══ Home intro (centred statement box) + mobile navbar containment ═══ */
+.home-intro {
+  display: flex;
+  justify-content: center;
+  padding-top: 34px;
+}
+.hi-box {
+  width: min(780px, 100%);
+  background: var(--bg-white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  padding: clamp(26px, 4.5vw, 44px) clamp(22px, 4vw, 48px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.hi-title {
+  font-size: clamp(22px, 3.4vw, 34px);
+  line-height: 1.14;
+  margin: 12px 0 10px;
+}
+.hi-title em {
+  font-style: normal;
+  color: var(--brand);
+}
+.hi-sub {
+  color: var(--text-secondary);
+  font-size: clamp(13.5px, 1.4vw, 15px);
+  line-height: 1.7;
+  max-width: 58ch;
+  margin: 0 auto;
+}
+.hi-ctas {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.hi-facts {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  gap: 10px 26px;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.hi-facts li {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.hi-facts li::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: 0.7;
+}
+@media (max-width: 640px) {
+  .hi-facts {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+/* mobile navbar: no bleed, no wrap chaos — the bar belongs inside the frame */
+@media (max-width: 640px) {
+  .hdr-float {
+    padding: 6px 6px 0;
+  }
+  .hdr-inner {
+    height: 52px;
+    gap: 8px;
+    padding: 0 10px;
+    overflow: visible;
+  }
+  .hdr-inner > * {
+    min-width: 0;
+  }
+  .hdr-logo {
+    flex: 0 1 auto;
+    overflow: hidden;
+  }
+  .hdr-logo img {
+    height: 24px;
+    max-width: 52vw;
+    object-fit: contain;
+    object-position: left center;
+  }
+  .hdr-actions {
+    margin-left: auto;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .hdr-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .hdr-burger {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 900px) and (min-width: 641px) {
+  .hdr-inner {
+    height: 54px;
+  }
+  .hdr-search {
+    max-width: 240px;
+  }
 }

@@ -603,7 +603,7 @@ check('the framework banner header is explicitly disabled', /app\.disable\('x-po
     !/DEFAULT_BANNERS/u.test(hero) &&
       !/assets\/banner-\d/u.test(hero) &&
       /hero-brand-slide/u.test(hero) &&
-      /\/logo\.svg/u.test(hero),
+      /\/logo\.(png|svg)/u.test(hero),
     'rule history: hide-on-empty read as breakage; invented placeholder campaigns read as fraud. ' +
       'The honest middle is the store showing its OWN face until a real campaign exists.'
   );

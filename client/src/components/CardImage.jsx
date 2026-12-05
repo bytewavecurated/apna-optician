@@ -34,7 +34,7 @@ export default function CardImage({ src, alt = '', style = {}, imgStyle = {}, ch
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(160deg, var(--bg-secondary), var(--brand-tint))',
+          background: 'var(--bg-subtle)',
         }}
         aria-hidden
       >

@@ -32,8 +32,15 @@ const BannerManagement = () => {
 
   const fetchBanners = async () => {
     try {
-      const res = await adminApi.getBanners();
-      setBanners(res.data.banners || []);
+      const res = await adminApi.getBanners({ ...q });
+      const d = res.data || {};
+      const rows = d.banners || [];
+      setBanners(rows);
+      setMeta({
+        total: d.total ?? rows.length,
+        page: d.page ?? q.page,
+        totalPages: d.totalPages ?? Math.max(1, Math.ceil((d.total ?? rows.length) / (d.limit || 12))),
+      });
     } catch (error) {
       console.error('Error fetching banners:', error);
       toastError(error, 'Failed to load banners');
@@ -460,32 +467,31 @@ const BannerManagement = () => {
             ))
           )}
         </div>
+
+        {meta.totalPages > 1 && (
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'center', padding: '14px 0' }}>
+            <button
+              className="btn btn-outline btn-sm"
+              disabled={q.page <= 1}
+              onClick={() => setQ((v) => ({ ...v, page: v.page - 1 }))}
+            >
+              ← Prev
+            </button>
+            <span className="mono-sub" style={{ fontSize: 12.5, alignSelf: 'center', color: 'var(--text-secondary)' }}>
+              Page {meta.page} / {meta.totalPages} · {meta.total} total
+            </span>
+            <button
+              className="btn btn-outline btn-sm"
+              disabled={q.page >= meta.totalPages}
+              onClick={() => setQ((v) => ({ ...v, page: v.page + 1 }))}
+            >
+              Next →
+            </button>
+          </div>
+        )}
       </div>
     </>
   );
 };
 
 export default BannerManagement;
-{
-  meta.totalPages > 1 && (
-    <div style={{ display: 'flex', gap: 8, justifyContent: 'center', padding: '12px 0' }}>
-      <button
-        className="btn btn-outline btn-sm"
-        disabled={q.page <= 1}
-        onClick={() => setQ((v) => ({ ...v, page: v.page - 1 }))}
-      >
-        ← Prev
-      </button>
-      <span style={{ fontSize: 12.5, alignSelf: 'center', color: 'var(--text-secondary)' }}>
-        Page {meta.page} / {meta.totalPages}
-      </span>
-      <button
-        className="btn btn-outline btn-sm"
-        disabled={q.page >= meta.totalPages}
-        onClick={() => setQ((v) => ({ ...v, page: v.page + 1 }))}
-      >
-        Next →
-      </button>
-    </div>
-  );
-}
