@@ -1611,25 +1611,7 @@ textarea:focus {
 }
 .ft-trust { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; color: #93a9b0; }
 
-/* ═══ Hero brand slide (the honest fallback) ════════════════════════════ */
-.hero-brand-slide { margin-top: 6px; }
-.hbs-glass {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 30px;
-  padding: 44px 44px;
-  border-radius: var(--radius-xl);
-  background: linear-gradient(118deg, #0b1f2b 0%, #123a55 46%, #0d6fa8 118%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  overflow: hidden;
-  position: relative;
-}
-.hbs-logo { height: 84px; width: auto; background: #fff; border-radius: 18px; padding: 12px 18px; box-shadow: 0 20px 50px -18px rgba(0, 0, 0, 0.55); }
-@media (max-width: 760px) {
-  .hbs-glass { flex-direction: column; align-items: flex-start; padding: 30px 24px; }
-  .hbs-logo { align-self: center; height: 60px; }
-}
+/* (hero brand-slide styles retired: the owner deleted that panel — campaigns-only, silent when empty) */
 
 /* ═══ FAQ v2 (reference 5) ══════════════════════════════════════════════ */
 .faq2-list { display: flex; flex-direction: column; gap: 12px; }
@@ -1879,13 +1861,6 @@ p {
   .hdr-drawer,
   .hdr-pop,
   .pf-rail-wrap,
-  .hbs-glass,
-  .pf-scrim,
-  .hdr-scrim {
-    animation: none !important;
-    transition: none !important;
-  }
-  .site-shell { box-shadow: 0 1px 3px rgba(16, 36, 46, 0.12); }
   *,
   *::before,
   *::after { scroll-behavior: auto !important; }

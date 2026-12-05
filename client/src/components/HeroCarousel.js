@@ -16,32 +16,6 @@ import { banners } from '../services/api';
  * cover`, centred — the logo is never stretched; dots carry the position ring;
  * 4.2s advance, pause on hover/focus; arrows only when multiple cards show.
  */
-const BRAND_SLIDES = [
-  {
-    _id: 'brand-frames',
-    href: '/products',
-    eyebrow: 'The catalogue',
-    title: 'Frames from verified optical shops',
-    body: 'Availability, colour stock and price are checked at placement — what you see can actually be bought.',
-    accent: '#61b6b3',
-  },
-  {
-    _id: 'brand-lenses',
-    href: '/prescription',
-    eyebrow: 'The optics',
-    title: 'Lenses priced by the lab\u2019s own table',
-    body: 'Progressive, blue-cut, photochromic — the same numbers on screen and in the workshop, captured on your order.',
-    accent: '#0586c8',
-  },
-  {
-    _id: 'brand-care',
-    href: '/help',
-    eyebrow: 'The promise',
-    title: 'Tracked, invoiced, returnable',
-    body: 'Live shipment tracking, GST invoices as standard, 7-day returns and a help desk that answers.',
-    accent: '#fdd209',
-  },
-];
 
 const styles = {
   section: { position: 'relative', background: '#0d2432', borderRadius: 'var(--radius-xl)', overflow: 'hidden' },
@@ -57,21 +31,6 @@ const styles = {
     background: '#0a1b26',
   },
   image: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
-  brandBox: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 28,
-    height: '100%',
-    minHeight: 240,
-    padding: 'clamp(20px, 4vw, 44px) clamp(22px, 5vw, 56px)',
-    boxSizing: 'border-box',
-    borderRadius: 'var(--radius-lg)',
-    background: 'linear-gradient(118deg, #0b1f2b 0%, #123a55 46%, #0d6fa8 118%)',
-    border: '1px solid rgba(255,255,255,0.09)',
-    overflow: 'hidden',
-    position: 'relative',
-  },
   dots: { display: 'flex', gap: 7, justifyContent: 'center', padding: '14px 0 4px' },
   arrow: {
     position: 'absolute',
@@ -120,10 +79,15 @@ export default function HeroCarousel() {
     };
   }, []);
 
-  const slides = [
-    ...bannerList.map((b) => ({ kind: 'campaign', data: b, key: b._id })),
-    ...BRAND_SLIDES.map((b) => ({ kind: 'brand', data: b, key: b._id })),
-  ];
+  /*
+   * Campaigns only (owner screenshot, this batch): the dark brand-promo panel
+   * style was ordered deleted — invented slides don't replace a campaign, they
+   * pretend to be one. With zero live banners the strip is simply absent and
+   * the page keeps its rhythm; the admin Banner board is where slides come
+   * from. Rotation mechanics stand by for real uploads (proven by
+   * scripts/banner_roundtrip_e2e.mjs, which asserts /banners/active membership).
+   */
+  const slides = bannerList.map((b) => ({ kind: 'campaign', data: b, key: b._id }));
 
   const cards = perView === 1 ? 1 : Math.min(3, slides.length);
   const maxIndex = Math.max(0, slides.length - cards);
@@ -153,6 +117,7 @@ export default function HeroCarousel() {
       />
     );
 
+  if (slides.length === 0) return null;
   const slideWidth = 100 / cards;
 
   return (
@@ -166,84 +131,33 @@ export default function HeroCarousel() {
       >
         <div style={styles.viewport}>
           <div style={{ ...styles.track, transform: `translateX(-${safeIndex * slideWidth}%)` }}>
-            {slides.map(({ kind, data, key }) =>
-              kind === 'campaign' ? (
-                <Link
-                  to={data.linkUrl || '/products'}
-                  key={key}
-                  style={{ ...styles.slide, width: `${slideWidth}%` }}
-                  aria-label={data.title}
-                >
-                  <span style={styles.slideBox}>
-                    <img
-                      src={
-                        data.images?.desktop?.url ||
-                        data.images?.tablet?.url ||
-                        data.images?.mobile?.url ||
-                        data.image ||
-                        ''
-                      }
-                      alt={data.title}
-                      style={styles.image}
-                      className="hero-slide-image"
-                      loading="lazy"
-                    />
-                  </span>
-                </Link>
-              ) : (
-                <article className="hero-brand-slide" key={key} style={{ ...styles.slide, width: `${slideWidth}%` }}>
-                  <div style={styles.brandBox}>
-                    <div style={{ maxWidth: 420 }}>
-                      <span className="eyebrow" style={{ color: data.accent }}>
-                        {data.eyebrow}
-                      </span>
-                      <h2
-                        style={{
-                          fontFamily: 'var(--font-heading)',
-                          fontSize: 'clamp(17px, 1.9vw, 25px)',
-                          color: '#f2f7f9',
-                          margin: '8px 0 8px',
-                          letterSpacing: '-0.02em',
-                          lineHeight: 1.18,
-                        }}
-                      >
-                        {data.title}
-                      </h2>
-                      <p
-                        style={{
-                          color: 'rgba(226,238,242,0.78)',
-                          fontSize: 'clamp(12.5px, 1vw, 14px)',
-                          margin: 0,
-                          lineHeight: 1.6,
-                        }}
-                      >
-                        {data.body}
-                      </p>
-                      <Link to={data.href} className="btn btn-primary" style={{ marginTop: 14 }}>
-                        Explore
-                      </Link>
-                    </div>
-                    <img
-                      src="/logo.png"
-                      alt=""
-                      aria-hidden="true"
-                      style={{
-                        height: 'clamp(44px, 6vw, 88px)',
-                        width: 'auto',
-                        objectFit: 'contain',
-                        background: '#fff',
-                        borderRadius: 16,
-                        padding: '10px 16px',
-                        boxSizing: 'content-box',
-                        flexShrink: 1,
-                        minWidth: 0,
-                        maxWidth: '34%',
-                      }}
-                    />
-                  </div>
-                </article>
-              )
-            )}
+            {slides.map(({ data, key }) => (
+              <Link
+                to={data.linkUrl || '/products'}
+                key={key}
+                style={{ ...styles.slide, width: `${slideWidth}%` }}
+                aria-label={data.title}
+              >
+                <span style={styles.slideBox}>
+                  <img
+                    src={
+                      data.images?.desktop?.url ||
+                      data.images?.tablet?.url ||
+                      data.images?.mobile?.url ||
+                      data.image ||
+                      ''
+                    }
+                    alt={data.title}
+                    style={styles.image}
+                    className="hero-slide-image"
+                    loading="lazy"
+                    onError={(ev) => {
+                      ev.currentTarget.style.visibility = 'hidden';
+                    }}
+                  />
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
 

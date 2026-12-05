@@ -599,13 +599,12 @@ check('the framework banner header is explicitly disabled', /app\.disable\('x-po
     ? fs.readFileSync(path.join(SERVER, '..', 'client', 'src', 'components', 'HeroCarousel.js'), 'utf8')
     : fs.readFileSync(path.join(SERVER, '..', 'client', 'src', 'components', 'HeroCarousel.jsx'), 'utf8');
   check(
-    'hero empty-state is the brand slide: zero invented promo, real identity + CTAs only',
+    'hero strip: campaigns-only, silent when empty, zero invented content',
     !/DEFAULT_BANNERS/u.test(hero) &&
       !/assets\/banner-\d/u.test(hero) &&
-      /hero-brand-slide/u.test(hero) &&
-      /\/logo\.(png|svg)/u.test(hero),
-    'rule history: hide-on-empty read as breakage; invented placeholder campaigns read as fraud. ' +
-      'The honest middle is the store showing its OWN face until a real campaign exists.'
+      !/BRAND_SLIDES/u.test(hero) &&
+      /if \(slides\.length === 0\) return null;/.test(hero),
+    'owner doctrine, now enforced: no fake promo artwork, no standalone brand panel posing as a campaign — admin banners are the only source'
   );
 }
 
