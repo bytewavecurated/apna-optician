@@ -112,7 +112,11 @@ router.post('/', verifyToken, verifyAdmin, uploadSingleImage, async (req, res) =
 
     res.status(201).json({ success: true, message: 'Banner created successfully', banner });
   } catch (error) {
-    res.status(500).json({ success: false, message: 'Error creating banner', error: error.message });
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || 'Error creating banner',
+      ...(error.reason ? { reason: error.reason } : {}),
+    });
   }
 });
 
@@ -164,7 +168,11 @@ router.put('/:id', verifyToken, verifyAdmin, uploadSingleImage, async (req, res)
     await banner.save();
     res.json({ success: true, message: 'Banner updated successfully', banner });
   } catch (error) {
-    res.status(500).json({ success: false, message: 'Error updating banner', error: error.message });
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || 'Error updating banner',
+      ...(error.reason ? { reason: error.reason } : {}),
+    });
   }
 });
 

@@ -92,9 +92,29 @@ export function storageDecision({
 }
 
 /** True when enough configuration exists for the Cloudinary SDK to talk to an account. */
+/**
+ * Credentials are real only when they are not TEMPLATE PLACEHOLDER.
+ *
+ * The staging bring-up caught this live: .env.example ships
+ * CLOUDINARY_URL=cloudinary://API_KEY:API_SECRET@CLOUD_NAME, and an operator
+ * copying the template faithfully (staging today: mail sink, no CDN) got the
+ * placeholder treated as configured — uploads then died against Cloudinary with
+ * "Unknown API key" instead of honestly running local. A value that NAMES a
+ * field is documentation, not a secret; treat it as absent.
+ */
+const PLACEHOLDER_SHAPE = /^(API_KEY|API_SECRET|CLOUD_NAME|YOUR[_-].*|<[^>]*>|REPLACE.*|CHANGE[-_ ]?ME)$/i;
+const realish = (v) => Boolean(v && v.trim() && !PLACEHOLDER_SHAPE.test(v.trim()));
+
 export function hasCloudinaryCredentials(env = process.env) {
-  if (env.CLOUDINARY_URL && env.CLOUDINARY_URL.trim()) return true;
-  return Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET);
+  const url = String(env.CLOUDINARY_URL || '').trim();
+  if (url) {
+    const m = url.match(/^cloudinary:\/\/([^:@/]+):([^@/]+)@(.+)$/);
+    if (!m) return true; // malformed but present: let the SDK report it
+    return realish(m[1]) && realish(m[2]) && realish(m[3]);
+  }
+  return Boolean(
+    realish(env.CLOUDINARY_CLOUD_NAME) && realish(env.CLOUDINARY_API_KEY) && realish(env.CLOUDINARY_API_SECRET)
+  );
 }
 
 /** The folder whitelist. Anything else is refused rather than sanitised into place. */

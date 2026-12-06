@@ -85,8 +85,8 @@ const AdminLayout = () => {
         className="admin-rail"
         style={{
           width: sidebarOpen ? '280px' : '80px',
-          background: 'var(--bg-white)',
-          borderRight: '1px solid #e8e8e8',
+          background: '#244b62',
+          borderRight: '1px solid rgba(10, 32, 46, 0.85)',
           transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
           display: 'flex',
           flexDirection: 'column',
@@ -94,25 +94,25 @@ const AdminLayout = () => {
           height: '100vh',
           zIndex: 100,
           overflow: 'hidden',
-          boxShadow: '2px 0 8px rgba(0,0,0,0.04)',
+          boxShadow: 'inset -1px 0 0 rgba(255,255,255,0.06)',
         }}
       >
         {/* Logo Section */}
         <div
           style={{
             padding: sidebarOpen ? '24px' : '24px 16px',
-            borderBottom: '1px solid var(--bg-subtle)',
+            borderBottom: '1px solid rgba(255,255,255,0.10)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: sidebarOpen ? 'space-between' : 'center',
             minHeight: '80px',
           }}
         >
-          {sidebarOpen && <Logo variant="onLight" size={22} tagline={false} />}
+          {sidebarOpen && <Logo variant="onDark" size={22} tagline={false} />}
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
             style={{
-              background: 'var(--bg-page)',
+              background: 'rgba(255,255,255,0.09)',
               border: 'none',
               cursor: 'pointer',
               padding: '10px',
@@ -120,16 +120,16 @@ const AdminLayout = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: 'var(--text-secondary)',
-              transition: 'all 0.2s ease',
+              color: '#c8dbe6',
+              transition: 'background-color 0.2s ease, color 0.2s ease',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = 'var(--bg-subtle)';
-              e.currentTarget.style.color = 'var(--text-primary)';
+              e.currentTarget.style.background = 'rgba(255,255,255,0.18)';
+              e.currentTarget.style.color = '#ffffff';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'var(--bg-page)';
-              e.currentTarget.style.color = 'var(--text-secondary)';
+              e.currentTarget.style.background = 'rgba(255,255,255,0.09)';
+              e.currentTarget.style.color = '#c8dbe6';
             }}
           >
             {sidebarOpen ? <FiX size={20} /> : <FiMenu size={20} />}
@@ -150,25 +150,28 @@ const AdminLayout = () => {
                 borderRadius: 'var(--radius)',
                 marginBottom: '6px',
                 textDecoration: 'none',
-                color: isActive(item) ? 'var(--brand)' : 'var(--text-secondary)',
-                background: isActive(item) ? 'var(--brand-tint)' : 'transparent',
+                color: isActive(item) ? '#ffffff' : '#a9c3d3',
+                background: isActive(item) ? 'rgba(255,255,255,0.13)' : 'transparent',
                 fontWeight: isActive(item) ? 600 : 500,
                 fontSize: '14px',
-                transition: 'all 0.2s ease',
+                transition: 'background-color 0.15s ease, color 0.15s ease',
                 justifyContent: sidebarOpen ? 'flex-start' : 'center',
                 position: 'relative',
               }}
               title={!sidebarOpen ? item.label : ''}
               onMouseEnter={(e) => {
-                if (!isActive(item)) {
-                  e.currentTarget.style.background = 'var(--bg-page)';
-                  e.currentTarget.style.color = 'var(--text-primary)';
+                if (isActive(item)) {
+                  e.currentTarget.style.background = 'rgba(255,255,255,0.19)';
+                  e.currentTarget.style.color = '#ffffff';
+                } else {
+                  e.currentTarget.style.background = 'rgba(255,255,255,0.08)';
+                  e.currentTarget.style.color = '#eaf3f8';
                 }
               }}
               onMouseLeave={(e) => {
                 if (!isActive(item)) {
                   e.currentTarget.style.background = 'transparent';
-                  e.currentTarget.style.color = 'var(--text-secondary)';
+                  e.currentTarget.style.color = '#a9c3d3';
                 }
               }}
             >
@@ -181,7 +184,7 @@ const AdminLayout = () => {
                     transform: 'translateY(-50%)',
                     width: '4px',
                     height: '24px',
-                    background: 'var(--brand)',
+                    background: '#fdd209',
                     borderRadius: '0 4px 4px 0',
                   }}
                 />
@@ -193,13 +196,13 @@ const AdminLayout = () => {
         </nav>
 
         {/* User Info & Logout */}
-        <div style={{ padding: '16px 12px', borderTop: '1px solid var(--bg-subtle)' }}>
+        <div style={{ padding: '16px 12px', borderTop: '1px solid rgba(255,255,255,0.10)' }}>
           {sidebarOpen && admin && (
             <div
               style={{
                 padding: '16px',
                 marginBottom: '12px',
-                background: 'var(--bg-page)',
+                background: 'rgba(9, 28, 40, 0.55)',
                 borderRadius: 'var(--radius)',
               }}
             >
@@ -209,8 +212,8 @@ const AdminLayout = () => {
                     width: '40px',
                     height: '40px',
                     borderRadius: 'var(--radius)',
-                    background: 'var(--brand-tint)',
-                    color: 'var(--brand)',
+                    background: 'rgba(255,255,255,0.14)',
+                    color: '#bfe3ef',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -221,10 +224,8 @@ const AdminLayout = () => {
                   {(admin.name || 'A')[0].toUpperCase()}
                 </div>
                 <div style={{ flex: 1 }}>
-                  <p style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)' }}>
-                    {admin.name}
-                  </p>
-                  <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-secondary)' }}>{admin.email}</p>
+                  <p style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#eef5f9' }}>{admin.name}</p>
+                  <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#9fb8c8' }}>{admin.email}</p>
                 </div>
               </div>
               <div
@@ -254,11 +255,11 @@ const AdminLayout = () => {
               background: 'transparent',
               border: 'none',
               cursor: 'pointer',
-              color: 'var(--danger)',
+              color: '#f4c0bc',
               fontSize: '14px',
               fontWeight: 600,
               justifyContent: sidebarOpen ? 'flex-start' : 'center',
-              transition: 'all 0.2s ease',
+              transition: 'background-color 0.15s ease, color 0.15s ease',
             }}
             title={!sidebarOpen ? 'Logout' : ''}
             onMouseEnter={(e) => {

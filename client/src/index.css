@@ -973,10 +973,8 @@ textarea:focus {
 /* Console rail: paper column with a quieter edge and hairline scroll;
  */
 .admin-rail {
-  border-right: 1px solid var(--border-light) !important;
-  box-shadow: none !important;
   scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
 }
 
 /* Console top line: same glass grammar as the storefront header, light. */
@@ -1811,10 +1809,10 @@ textarea:focus {
 
 /* Admin rail refinement (stays light; adopts the console typography) */
 .admin-rail nav a[aria-current='page'] {
-  background: var(--brand-tint);
-  color: var(--brand-dark) !important;
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff !important;
   border-radius: 12px;
-  box-shadow: inset 3px 0 0 var(--brand);
+  box-shadow: inset 3px 0 0 #fdd209;
 }
 .admin-rail nav {
   scrollbar-width: thin;
