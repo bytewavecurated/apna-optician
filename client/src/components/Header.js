@@ -284,7 +284,7 @@ const Header = () => {
               <NavLink to="/offers" className="hdr-link" onClick={() => setShopOpen(false)}>
                 Offers
               </NavLink>
-              <NavLink to="/coupons" className="hdr-link" onClick={() => setShopOpen(false)}>
+              <NavLink to="/prescription" className="hdr-link" onClick={() => setShopOpen(false)}>
                 Prescription
               </NavLink>
               <NavLink to="/help" className="hdr-link" onClick={() => setShopOpen(false)}>

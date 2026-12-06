@@ -599,12 +599,15 @@ check('the framework banner header is explicitly disabled', /app\.disable\('x-po
     ? fs.readFileSync(path.join(SERVER, '..', 'client', 'src', 'components', 'HeroCarousel.js'), 'utf8')
     : fs.readFileSync(path.join(SERVER, '..', 'client', 'src', 'components', 'HeroCarousel.jsx'), 'utf8');
   check(
-    'hero strip: campaigns-only, silent when empty, zero invented content',
+    'hero strip: campaigns first, owner-samples fallback, no invented campaigns',
     !/DEFAULT_BANNERS/u.test(hero) &&
       !/assets\/banner-\d/u.test(hero) &&
       !/BRAND_SLIDES/u.test(hero) &&
-      /if \(slides\.length === 0\) return null;/.test(hero),
-    'owner doctrine, now enforced: no fake promo artwork, no standalone brand panel posing as a campaign — admin banners are the only source'
+      /placeholder-(frames|lenses|care)\.svg/u.test(hero) &&
+      /SAMPLE_SLIDES/u.test(hero) &&
+      /bannerList\.map/u.test(hero) &&
+      /assets\/hero\//u.test(hero),
+    'owner contract (this screen): the strip is always watchable — real admin banners take it over verbatim; the fallback is exactly the three labelled sample creatives, which contain no prices/discounts/claims a campaign would make'
   );
 }
 

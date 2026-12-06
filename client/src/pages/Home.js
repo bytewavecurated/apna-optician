@@ -260,38 +260,6 @@ const Home = () => {
          */}
         <HeroCarousel />
 
-        {/*
-         * Restructured per the owner's round: the carousel rides directly under
-         * the navbar; below it ONE centred statement box — sized, spaced and
-         * readable like the rest of the store, no side-panels, no specimen
-         * cards. (The prescription-slip block was the section asked to remove.)
-         */}
-        <section className="container home-intro" aria-label="What Apna Optician does">
-          <div className="hi-box">
-            <span className="eyebrow">Rx-verified · partner optical labs</span>
-            <h1 className="hi-title">
-              Every pair, ground to <em>your</em> numbers.
-            </h1>
-            <p className="hi-sub">
-              Choose a frame. Enter your prescription once. Verified partner labs cut and check the lenses against those
-              exact values before dispatch — and your order keeps every number, from quote to invoice.
-            </p>
-            <div className="hi-ctas">
-              <Link to="/products" className="btn btn-primary">
-                Browse frames
-              </Link>
-              <a href="#how-it-works" className="btn btn-outline">
-                How a pair gets made
-              </a>
-            </div>
-            <ul className="hi-facts">
-              <li>Real-time stock per colour &amp; size</li>
-              <li>Lens pricing from the lab’s own table</li>
-              <li>Prescription checked before grinding</li>
-            </ul>
-          </div>
-        </section>
-
         {/* Trust strip */}
         <div className="container" style={{ maxWidth: 1400, marginTop: 20 }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>

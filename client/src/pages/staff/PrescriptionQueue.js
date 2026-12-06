@@ -1,48 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
 
-<div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', margin: '4px 0 14px' }}>
-  <input
-    className="input"
-    placeholder="Search patient, doctor, reference…"
-    value={q.search}
-    onChange={(e) => setQ((v) => ({ ...v, search: e.target.value, page: 1 }))}
-    style={{ flex: 1, minWidth: 180, maxWidth: 300 }}
-  />
-  <select
-    className="input"
-    style={{ width: 150 }}
-    value={q.status}
-    onChange={(e) => setQ((v) => ({ ...v, status: e.target.value, page: 1 }))}
-  >
-    {!showAll ? (
-      <>
-        <option value="">Queued (pending)</option>
-        <option value="verified">Recently verified</option>
-        <option value="rejected">Recently rejected</option>
-        <option value="all">Everything</option>
-      </>
-    ) : (
-      <>
-        <option value="">Everything</option>
-        <option value="pending">Pending</option>
-        <option value="needs_review">Needs review</option>
-        <option value="verified">Verified</option>
-        <option value="rejected">Rejected</option>
-      </>
-    )}
-  </select>
-  <select
-    className="input"
-    style={{ width: 150 }}
-    value={q.sort}
-    onChange={(e) => setQ((v) => ({ ...v, sort: e.target.value, page: 1 }))}
-  >
-    <option value="">Oldest first (fair queue)</option>
-    <option value="newest">Newest first</option>
-    <option value="updated">Recently touched</option>
-  </select>
-  <span style={{ fontSize: 12.5, color: 'var(--text-light)', marginLeft: 'auto' }}>{meta.total} in view</span>
-</div>;
 import { prescriptionVerification } from '../../services/api';
 import {
   FiCheckCircle,
@@ -222,6 +179,49 @@ export default function PrescriptionQueue() {
           flexWrap: 'wrap',
         }}
       >
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', margin: '4px 0 14px' }}>
+          <input
+            className="input"
+            placeholder="Search patient, doctor, reference…"
+            value={q.search}
+            onChange={(e) => setQ((v) => ({ ...v, search: e.target.value, page: 1 }))}
+            style={{ flex: 1, minWidth: 180, maxWidth: 300 }}
+          />
+          <select
+            className="input"
+            style={{ width: 150 }}
+            value={q.status}
+            onChange={(e) => setQ((v) => ({ ...v, status: e.target.value, page: 1 }))}
+          >
+            {!showAll ? (
+              <>
+                <option value="">Queued (pending)</option>
+                <option value="verified">Recently verified</option>
+                <option value="rejected">Recently rejected</option>
+                <option value="all">Everything</option>
+              </>
+            ) : (
+              <>
+                <option value="">Everything</option>
+                <option value="pending">Pending</option>
+                <option value="needs_review">Needs review</option>
+                <option value="verified">Verified</option>
+                <option value="rejected">Rejected</option>
+              </>
+            )}
+          </select>
+          <select
+            className="input"
+            style={{ width: 150 }}
+            value={q.sort}
+            onChange={(e) => setQ((v) => ({ ...v, sort: e.target.value, page: 1 }))}
+          >
+            <option value="">Oldest first (fair queue)</option>
+            <option value="newest">Newest first</option>
+            <option value="updated">Recently touched</option>
+          </select>
+          <span style={{ fontSize: 12.5, color: 'var(--text-light)', marginLeft: 'auto' }}>{meta.total} in view</span>
+        </div>
         <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>
           {showAll ? 'All prescription checks' : 'Waiting to be checked'}
         </h2>

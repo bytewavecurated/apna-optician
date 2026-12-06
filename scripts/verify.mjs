@@ -204,7 +204,9 @@ const run = (cmd, args, opts = {}) =>
       env: {
         ...HERMETIC.env,
         MONGODB_URI: mongoUriForSuites,
-        STEPUP_AFTER_LOGINS: '999999' || '',
+        STEPUP_AFTER_LOGINS: '999999',
+        PWD_SCREEN: 'warn',
+        BREACH_SCREEN: 'off',
         VERIFY_PORT: String(PORT),
       },
       ...opts,
@@ -473,6 +475,8 @@ const server = spawn('node', ['server.js'], {
      * effectively "admin MFA disabled for the test farm", never for prod.
      */
     STEPUP_AFTER_LOGINS: '999999',
+    PWD_SCREEN: 'warn',
+    BREACH_SCREEN: 'off',
     /*
      * SEED_ON_BOOT is deliberately absent. The application cannot seed any more,
      * so setting it here would only make this file look like it still relies on

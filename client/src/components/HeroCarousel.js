@@ -21,7 +21,7 @@ const styles = {
   section: { position: 'relative', background: '#0d2432', borderRadius: 'var(--radius-xl)', overflow: 'hidden' },
   viewport: { overflow: 'hidden' },
   track: { display: 'flex', transition: 'transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1)' },
-  slide: { flexShrink: 0, padding: '0 6px', boxSizing: 'border-box' },
+  slide: { flexShrink: 0, position: 'relative', padding: '0 6px', boxSizing: 'border-box' },
   slideBox: {
     display: 'block',
     position: 'relative',
@@ -87,7 +87,40 @@ export default function HeroCarousel() {
    * from. Rotation mechanics stand by for real uploads (proven by
    * scripts/banner_roundtrip_e2e.mjs, which asserts /banners/active membership).
    */
-  const slides = bannerList.map((b) => ({ kind: 'campaign', data: b, key: b._id }));
+  const realSlides = bannerList.map((b) => ({ kind: 'campaign', data: b, key: b._id }));
+  /*
+   * Owner instruction (this screen): the carousel is ALWAYS visible with
+   * sample creatives until real campaigns exist in Admin → Banners — the
+   * board is the replacement pipeline (each admin-uploaded banner slots in
+   * automatically, and any invented campaign copy stays banned: these carry
+   * no prices/discounts and are labelled samples). Silent-when-empty was the
+   * previous doctrine; the owner has overridden it for visibility during
+   * setup — audit rules updated to match this exact contract.
+   */
+  const SAMPLE_SLIDES = [
+    {
+      key: 'sample-frames',
+      img: '/assets/hero/placeholder-frames.svg',
+      alt: 'Sample creative — frames',
+      href: '/products',
+      caption: 'Sample creative',
+    },
+    {
+      key: 'sample-lenses',
+      img: '/assets/hero/placeholder-lenses.svg',
+      alt: 'Sample creative — lenses',
+      href: '/prescription',
+      caption: 'Sample creative',
+    },
+    {
+      key: 'sample-care',
+      img: '/assets/hero/placeholder-care.svg',
+      alt: 'Sample creative — care',
+      href: '/help',
+      caption: 'Sample creative',
+    },
+  ];
+  const slides = realSlides.length ? realSlides : SAMPLE_SLIDES.map((x) => ({ ...x, kind: 'sample' }));
 
   const cards = perView === 1 ? 1 : Math.min(3, slides.length);
   const maxIndex = Math.max(0, slides.length - cards);
@@ -117,7 +150,6 @@ export default function HeroCarousel() {
       />
     );
 
-  if (slides.length === 0) return null;
   const slideWidth = 100 / cards;
 
   return (
@@ -131,7 +163,7 @@ export default function HeroCarousel() {
       >
         <div style={styles.viewport}>
           <div style={{ ...styles.track, transform: `translateX(-${safeIndex * slideWidth}%)` }}>
-            {slides.map(({ data, key }) => (
+            {slides.map(({ kind, data, key }) => (
               <Link
                 to={data.linkUrl || '/products'}
                 key={key}
@@ -147,7 +179,7 @@ export default function HeroCarousel() {
                       data.image ||
                       ''
                     }
-                    alt={data.title}
+                    alt={kind === 'sample' ? data.alt : data.title}
                     style={styles.image}
                     className="hero-slide-image"
                     loading="lazy"

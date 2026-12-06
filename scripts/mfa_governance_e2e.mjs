@@ -95,6 +95,10 @@ const server = spawn('node', ['server.js'], {
     MINOR_DAILY_SPEND_LIMIT: '150',
     LOGIN_LOCK_MINUTES: '2',
     SESSION_IDLE_MINUTES: '60',
+    /* explicit, not inherited: a stray PWD_SCREEN/BREACH_SCREEN in the shell
+       must not rewrite what any suite asserts about DEFAULT doctrine */
+    PWD_SCREEN: 'warn',
+    BREACH_SCREEN: 'off',
   },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
