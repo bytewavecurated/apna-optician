@@ -13,6 +13,16 @@ export default class ErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, info) {
+    try {
+      // production error telemetry (no-op unless a DSN was configured)
+      import('../services/observability').then((mo) =>
+        mo.sentryCapturedError(error, {
+          extra: { componentStack: String((info && info.componentStack) || '').slice(0, 400) },
+        })
+      );
+    } catch {
+      /* telemetry fails open */
+    }
     console.error('Unhandled UI error:', error, info);
   }
 

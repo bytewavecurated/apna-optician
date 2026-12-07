@@ -134,6 +134,8 @@ const PUBLIC_ALLOW = new Set([
    */
   // sign-in & password machinery: credential/OTP steps verified in-handler,
   // attempt-limited at the route
+  // ops timer: absent unless TRIGGER_SECRET set; constant-time secret inside
+  '/api/ops/sweeps',
   '/api/admin/auth/login',
   '/api/admin/auth/verify-otp',
   '/api/auth/forgot-password',

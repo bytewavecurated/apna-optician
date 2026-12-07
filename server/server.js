@@ -43,6 +43,7 @@ import couponRoutes from './routes/coupon.js';
 import blogRoutes from './routes/blog.js';
 import helpRoutes from './routes/help.js';
 import adminRoutes from './routes/admin.js';
+import opsRoutes from './routes/ops.js';
 import notificationRoutes from './routes/notification.js';
 import shiprocketRoutes from './routes/shiprocket.js';
 import saleEventRoutes from './routes/saleEvent.js';
@@ -84,6 +85,29 @@ import sellerStockRoutes from './routes/sellerStock.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
 import { requestContext, snapshot as metricSnapshot, recordError } from './middleware/requestContext.js';
 import { errorSurface, securityHeaders } from './middleware/errorSurface.js';
+
+/*
+ * Sentry (owner integration batch): inert unless SENTRY_DSN exists. Server-
+ * side capture covers the 500s the request pipeline swallows; release tag
+ * makes which deploy a stack came from answerable. No PII scrubbing needed at
+ * this layer BECAUSE errorSurface already keeps user fields out of responses -
+ * and only error shapes (not bodies) are forwarded.
+ */
+let Sentry = null;
+if (process.env.SENTRY_DSN) {
+  try {
+    Sentry = await import('@sentry/node');
+    Sentry.init({
+      dsn: process.env.SENTRY_DSN,
+      environment: process.env.NODE_ENV || 'development',
+      release: process.env.SENTRY_RELEASE || undefined,
+      sendDefaultPii: false,
+    });
+  } catch (e) {
+    Sentry = null;
+    console.warn(JSON.stringify({ event: 'sentry_init_failed', message: String(e.message).slice(0, 140) }));
+  }
+}
 import partnerRankingRoutes from './routes/partnerRanking.js';
 import brandLogoRoutes from './routes/brandLogos.js';
 import { storageDecision, hasCloudinaryCredentials } from './config/storage.js';
@@ -320,6 +344,7 @@ app.use('/api/wishlist', wishlistRoutes);
 app.use('/api/coupons', couponRoutes);
 app.use('/api/blogs', blogRoutes);
 app.use('/api/help', helpRoutes);
+app.use('/api/ops', opsRoutes); /* external scheduler sweeps (TRIGGER_SECRET-gated, silently absent until configured) */
 app.use('/api/admin', adminRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/shiprocket', shiprocketRoutes);
@@ -504,6 +529,15 @@ app.get('*', (req, res) => {
 });
 
 app.use((err, req, res, next) => {
+  if (Sentry && err) {
+    try {
+      Sentry.captureException(err, {
+        request: { url: req.originalUrl, method: req.method, headers: { 'user-agent': req.headers['user-agent'] } },
+      });
+    } catch {
+      /* telemetry never replaces the error path */
+    }
+  }
   // Same failure logged five times in a row is indistinguishable in plain
   // console output; the id links this response to that log line.
   const recorded = recordError(req, err);

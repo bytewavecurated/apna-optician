@@ -21,3 +21,28 @@ export const COUPON_KEY = 'apnaoptician_coupon';
 export const COMPARE_KEY = 'apnaoptician_compare';
 export const RECENT_KEY = 'apnaoptician_recent_searches';
 export const WISHLIST_KEY = 'apnaoptician_wishlist';
+
+/*
+ * Analytics-consent store (PostHog layer). A safe accessor because private
+ * browsing makes localStorage THROW on set - consent state may live in memory
+ * for the session instead of persisting; either way the default is silence
+ * (no analytics) until a human says yes on the banner.
+ */
+export const CONSENT_KEY = 'apnaoptician_analytics_consent';
+const memory = new Map();
+export const CONSENT_STORAGE = {
+  getItem(k) {
+    try {
+      return window.localStorage.getItem(k);
+    } catch {
+      return memory.get(k) || null;
+    }
+  },
+  setItem(k, v) {
+    try {
+      window.localStorage.setItem(k, v);
+    } catch {
+      memory.set(k, v);
+    }
+  },
+};

@@ -8,6 +8,7 @@ import { orders, payment, coupons, auth } from '../services/api';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import toast from 'react-hot-toast';
+import { analyticsTrack } from '../services/analytics';
 
 const Checkout = () => {
   const { items, subtotal, deliveryCharges, discount, total, coupon, clearCart, removeCoupon, applyCoupon } = useCart();
@@ -327,6 +328,7 @@ const Checkout = () => {
                 razorpaySignature: response.razorpay_signature,
                 orderIds,
               });
+              analyticsTrack('order_completed');
               toast.success('Order placed successfully!');
               clearCart();
               navigate('/orders');
@@ -342,6 +344,7 @@ const Checkout = () => {
         rzp.open();
       } else {
         await orders.create({ ...buildOrderPayload(), paymentMethod: 'cod' });
+        analyticsTrack('order_completed');
         toast.success('Order placed successfully!');
         clearCart();
         navigate('/orders');

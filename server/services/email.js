@@ -3,6 +3,19 @@ import nodemailer from 'nodemailer';
 import { isProduction } from '../config/authMode.js';
 
 /*
+ * One from-line for the whole platform. The module previously hard-coded
+ * `"Eyewear Platform" <SMTP_USER>` in twelve places - a pre-rebrand ghost
+ * that made transactional mail look like spam from a different company and
+ * silently required SMTP_USER even on Resend. Resolution order: explicit
+ * MAIL_FROM, then RESEND_FROM, then the SMTP account; brand name comes from
+ * config so a rename is one edit, not twelve.
+ */
+export const mailFrom = () => {
+  const addr = process.env.MAIL_FROM || process.env.RESEND_FROM || process.env.SMTP_USER || '';
+  return `"${BRAND_NAME}" <${addr || `no-reply@${(process.env.PUBLIC_DOMAIN || 'apnaoptician.in').replace(/^https?:\/\//, '')}>`}`;
+};
+
+/*
  * Three bugs lived in the seven lines above, and all three were silent:
  *
  *  1. `host: SMTP_HOST || 'smtp.gmail.com'` with `user: undefined` meant that on
@@ -23,6 +36,25 @@ import { isProduction } from '../config/authMode.js';
  */
 
 /** True only when a working SMTP account has been supplied. */
+export const isResendConfigured = () => Boolean(process.env.RESEND_API_KEY);
+const resendSend = async (mailOptions) => {
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    signal: AbortSignal.timeout(15000),
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: mailOptions.from || mailFrom(),
+      to: mailOptions.to,
+      subject: mailOptions.subject,
+      html: mailOptions.html,
+      text: mailOptions.text,
+      attachments: mailOptions.attachments,
+    }),
+  });
+  if (!res.ok) throw new Error(`resend ${res.status}: ${(await res.text()).slice(0, 160)}`);
+  const j = await res.json().catch(() => ({}));
+  return { messageId: j.id || 'resend' };
+};
 export const isSmtpConfigured = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 
 let transporter;
@@ -71,6 +103,21 @@ const undeliverable = (otp, email) => {
  * the remaining half of the fix and are tracked as such.
  */
 async function deliver(mailOptions, what = 'email') {
+  if (isResendConfigured()) {
+    try {
+      const info = await resendSend(mailOptions);
+      return { success: true, delivered: true, via: 'resend', messageId: info.messageId };
+    } catch (error) {
+      console.error(`[mail] ${what} via resend failed:`, String(error?.message || error).slice(0, 160));
+      if (!isSmtpConfigured())
+        return {
+          success: false,
+          delivered: false,
+          reason: 'resend-failed',
+          error: String(error?.message || error).slice(0, 200),
+        };
+    }
+  }
   const transport = mailTransport();
   if (!transport) {
     if (isProduction()) {
@@ -81,7 +128,7 @@ async function deliver(mailOptions, what = 'email') {
     return { success: false, delivered: false, reason: 'dev-no-smtp' };
   }
   try {
-    const info = await transport.sendMail(mailOptions);
+    const info = isResendConfigured() ? await resendSend(mailOptions) : await mailTransport().sendMail(mailOptions);
     return { success: true, delivered: true, messageId: info.messageId };
   } catch (error) {
     console.error(`[mail] ${what} failed:`, String(error?.message || error).slice(0, 160));
@@ -147,19 +194,19 @@ export const sendOTP = async (email, otp, type = 'login') => {
   };
 
   const mailOptions = {
-    from: `"Eyewear Platform" <${process.env.SMTP_USER}>`,
+    from: mailFrom(),
     to: email,
     subject: subjectMap[type] || 'Your OTP',
     html: `
       <div style="font-family: 'Gotham', 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
-          <h1 style="color: white; margin: 0;">Eyewear Platform</h1>
+        <div style="background: #244b62; padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
+          <h1 style="color: white; margin: 0;">${BRAND_NAME}</h1>
         </div>
         <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px;">
-          <h2 style="color: #333;">Your One-Time Password</h2>
+          <h2 style="color: #244b62;">Your One-Time Password</h2>
           <p style="color: #666; font-size: 16px;">Use the following OTP for ${type}. This code is valid for 10 minutes.</p>
-          <div style="background: white; border: 2px dashed #667eea; border-radius: 8px; padding: 20px; text-align: center; margin: 20px 0;">
-            <h1 style="color: #667eea; font-size: 36px; letter-spacing: 8px; margin: 0;">${otp}</h1>
+          <div style="background: white; border: 2px dashed #0586c8; border-radius: 8px; padding: 20px; text-align: center; margin: 20px 0;">
+            <h1 style="color: #244b62; font-size: 36px; letter-spacing: 8px; margin: 0;">${otp}</h1>
           </div>
           <p style="color: #999; font-size: 14px;">If you didn't request this, please ignore this email.</p>
         </div>
@@ -167,8 +214,8 @@ export const sendOTP = async (email, otp, type = 'login') => {
     `,
   };
 
-  const transport = mailTransport();
-  if (!transport) return undeliverable(otp, email);
+  if (!mailUsable()) return undeliverable(otp, email);
+  const transport = null; /* the ladder below handles both providers */
   try {
     const info = await transport.sendMail(mailOptions);
     return { success: true, delivered: true, messageId: info.messageId };
@@ -256,7 +303,7 @@ export const sendGuardianConsentNotice = async (user) => {
 
 export const sendOrderConfirmation = async (email, order) => {
   const mailOptions = {
-    from: `"Eyewear Platform" <${process.env.SMTP_USER}>`,
+    from: mailFrom(),
     to: email,
     subject: `Order Confirmation - ${order.orderNumber}`,
     html: `
@@ -265,7 +312,7 @@ export const sendOrderConfirmation = async (email, order) => {
           <h1 style="color: white; margin: 0;">Order Confirmed!</h1>
         </div>
         <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px;">
-          <h2 style="color: #333;">Thank you for your order</h2>
+          <h2 style="color: #244b62;">Thank you for your order</h2>
           <p style="color: #666;">Your order <strong>${order.orderNumber}</strong> has been confirmed.</p>
           <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="color: #333; margin-top: 0;">Order Details</h3>
@@ -300,7 +347,7 @@ export const sendOrderConfirmation = async (email, order) => {
 
 export const sendPickupAlert = async (email, pickupDetails) => {
   const mailOptions = {
-    from: `"Eyewear Platform" <${process.env.SMTP_USER}>`,
+    from: mailFrom(),
     to: email,
     subject: 'New Pickup Scheduled',
     html: `
@@ -309,7 +356,7 @@ export const sendPickupAlert = async (email, pickupDetails) => {
           <h1 style="color: white; margin: 0;">Pickup Alert</h1>
         </div>
         <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px;">
-          <h2 style="color: #333;">New Pickup Scheduled</h2>
+          <h2 style="color: #244b62;">New Pickup Scheduled</h2>
           <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <p style="color: #666;"><strong>Order:</strong> ${pickupDetails.orderNumber}</p>
             <p style="color: #666;"><strong>Pickup Date:</strong> ${pickupDetails.pickupDate}</p>
@@ -331,19 +378,19 @@ export const sendPickupAlert = async (email, pickupDetails) => {
 
 export const sendPasswordReset = async (email, otp) => {
   const mailOptions = {
-    from: `"Eyewear Platform" <${process.env.SMTP_USER}>`,
+    from: mailFrom(),
     to: email,
     subject: 'Password Reset OTP',
     html: `
       <div style="font-family: 'Gotham', 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
+        <div style="background: #244b62; padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0;">Password Reset</h1>
         </div>
         <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px;">
-          <h2 style="color: #333;">Reset Your Password</h2>
+          <h2 style="color: #244b62;">Reset Your Password</h2>
           <p style="color: #666;">Use the following OTP to reset your password. This code is valid for 10 minutes.</p>
-          <div style="background: white; border: 2px dashed #667eea; border-radius: 8px; padding: 20px; text-align: center; margin: 20px 0;">
-            <h1 style="color: #667eea; font-size: 36px; letter-spacing: 8px; margin: 0;">${otp}</h1>
+          <div style="background: white; border: 2px dashed #0586c8; border-radius: 8px; padding: 20px; text-align: center; margin: 20px 0;">
+            <h1 style="color: #244b62; font-size: 36px; letter-spacing: 8px; margin: 0;">${otp}</h1>
           </div>
           <p style="color: #999; font-size: 14px;">If you didn't request a password reset, please ignore this email.</p>
         </div>
@@ -361,7 +408,7 @@ export const sendPasswordReset = async (email, otp) => {
 
 export const sendShippingUpdate = async (email, order) => {
   const mailOptions = {
-    from: `"Eyewear Platform" <${process.env.SMTP_USER}>`,
+    from: mailFrom(),
     to: email,
     subject: `Shipping Update - Order ${order.orderNumber}`,
     html: `
@@ -370,7 +417,7 @@ export const sendShippingUpdate = async (email, order) => {
           <h1 style="color: white; margin: 0;">Your Order is on its Way!</h1>
         </div>
         <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px;">
-          <h2 style="color: #333;">Shipping Confirmation</h2>
+          <h2 style="color: #244b62;">Shipping Confirmation</h2>
           <p style="color: #666;">Great news! Your order <strong>${order.orderNumber}</strong> has been shipped.</p>
           <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="color: #333; margin-top: 0;">Tracking Information</h3>
@@ -395,7 +442,7 @@ export const sendShippingUpdate = async (email, order) => {
 
 export const sendDeliveryConfirmation = async (email, order) => {
   const mailOptions = {
-    from: `"Eyewear Platform" <${process.env.SMTP_USER}>`,
+    from: mailFrom(),
     to: email,
     subject: `Order Delivered - ${order.orderNumber}`,
     html: `
@@ -404,7 +451,7 @@ export const sendDeliveryConfirmation = async (email, order) => {
           <h1 style="color: white; margin: 0;">Order Delivered!</h1>
         </div>
         <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px;">
-          <h2 style="color: #333;">Your Order Has Arrived</h2>
+          <h2 style="color: #244b62;">Your Order Has Arrived</h2>
           <p style="color: #666;">Your order <strong>${order.orderNumber}</strong> has been successfully delivered.</p>
           <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="color: #333; margin-top: 0;">What's Next?</h3>
@@ -430,7 +477,7 @@ export const sendDeliveryConfirmation = async (email, order) => {
 
 export const sendSellerOrderNotification = async (email, order, seller) => {
   const mailOptions = {
-    from: `"Eyewear Platform" <${process.env.SMTP_USER}>`,
+    from: mailFrom(),
     to: email,
     subject: `New Order Received - ${order.orderNumber}`,
     html: `
@@ -439,7 +486,7 @@ export const sendSellerOrderNotification = async (email, order, seller) => {
           <h1 style="color: white; margin: 0;">New Order Alert</h1>
         </div>
         <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px;">
-          <h2 style="color: #333;">Hi ${seller.name},</h2>
+          <h2 style="color: #244b62;">Hi ${seller.name},</h2>
           <p style="color: #666;">You have received a new order for your store <strong>${seller.storeName}</strong>.</p>
           <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="color: #333; margin-top: 0;">Order Details</h3>
@@ -466,7 +513,7 @@ export const sendSellerOrderNotification = async (email, order, seller) => {
 
 export const sendLowStockAlert = async (email, product, seller) => {
   const mailOptions = {
-    from: `"Eyewear Platform" <${process.env.SMTP_USER}>`,
+    from: mailFrom(),
     to: email,
     subject: `Low Stock Alert - ${product.title}`,
     html: `
@@ -475,7 +522,7 @@ export const sendLowStockAlert = async (email, product, seller) => {
           <h1 style="color: white; margin: 0;">Low Stock Alert</h1>
         </div>
         <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px;">
-          <h2 style="color: #333;">Hi ${seller.name},</h2>
+          <h2 style="color: #244b62;">Hi ${seller.name},</h2>
           <p style="color: #666;">This is a reminder that the following product is running low on stock:</p>
           <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="color: #333; margin-top: 0;">${product.title}</h3>
@@ -502,7 +549,7 @@ export const sendWishlistPriceDropAlert = async (email, product, user, oldPrice,
   const discount = Math.round(((oldPrice - newPrice) / oldPrice) * 100);
 
   const mailOptions = {
-    from: `"Eyewear Platform" <${process.env.SMTP_USER}>`,
+    from: mailFrom(),
     to: email,
     subject: `Price Drop Alert - ${product.title}`,
     html: `
@@ -511,7 +558,7 @@ export const sendWishlistPriceDropAlert = async (email, product, user, oldPrice,
           <h1 style="color: white; margin: 0;">Price Drop Alert!</h1>
         </div>
         <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px;">
-          <h2 style="color: #333;">Hi ${user.name},</h2>
+          <h2 style="color: #244b62;">Hi ${user.name},</h2>
           <p style="color: #666;">Great news! An item in your wishlist has dropped in price.</p>
           <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="color: #333; margin-top: 0;">${product.title}</h3>
@@ -536,7 +583,7 @@ export const sendWishlistPriceDropAlert = async (email, product, user, oldPrice,
 
 export const sendReturnConfirmation = async (email, returnRequest) => {
   const mailOptions = {
-    from: `"Eyewear Platform" <${process.env.SMTP_USER}>`,
+    from: mailFrom(),
     to: email,
     subject: `Return Request Confirmed - ${returnRequest.returnId}`,
     html: `
@@ -545,7 +592,7 @@ export const sendReturnConfirmation = async (email, returnRequest) => {
           <h1 style="color: white; margin: 0;">Return Request Confirmed</h1>
         </div>
         <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px;">
-          <h2 style="color: #333;">Your Return Has Been Initiated</h2>
+          <h2 style="color: #244b62;">Your Return Has Been Initiated</h2>
           <p style="color: #666;">We've received your return request and it's being processed.</p>
           <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="color: #333; margin-top: 0;">Return Details</h3>
@@ -775,3 +822,6 @@ export const sendInvoiceMail = async ({ to, subject, introLines = [], pdfBuffer,
     return { success: false, delivered: false, reason: 'smtp-error' };
   }
 };
+
+/** Is ANY real mail path configured? (break-glass logic asks this question) */
+export const mailUsable = () => isSmtpConfigured() || isResendConfigured();

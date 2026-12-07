@@ -26,6 +26,37 @@
 import ThreatEvent from '../models/ThreatEvent.js';
 import jwt from 'jsonwebtoken';
 
+/*
+ * Optional shared blocklist (Upstash Redis REST). With replicas behind a
+ * load balancer, a per-process cache means an attacker blocked on pod A
+ * still gets pod B. UPSTASH_REDIS_REST_URL + TOKEN switch the list to a
+ * shared HASH of ip -> expiry(ms); every read path remains the local cache
+ * (fast), the mirror exists for cross-replica truth + survives restarts.
+ * Commands are piped to the fixed REST endpoint from ENV - never a
+ * request-shaped URL (the attack-surface audit watches exactly that).
+ */
+const upstash = () => {
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) return null;
+  return { url: url.replace(/\/+$/, ''), token };
+};
+const uCall = async (cmd) => {
+  const u = upstash();
+  if (!u) return null;
+  try {
+    const r = await fetch(`${u.url}`, {
+      method: 'POST',
+      signal: AbortSignal.timeout(4000),
+      headers: { Authorization: `Bearer ${u.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(cmd),
+    });
+    return r.ok ? (await r.json()).result : null;
+  } catch {
+    return null; /* the local cache + DB remain the fallback pair */
+  }
+};
+
 const num = (v, d) => {
   const n = Number(v);
   return Number.isFinite(n) && n > 0 ? n : d;
@@ -133,11 +164,14 @@ export async function addBlock(ip, reason = 'manual', by = 'admin') {
     { ip, kind: { $ne: 'manual_block' } },
     { $set: { blocked: true, blockReason: `${by}: ${reason}` }, $currentDate: { lastAt: true } }
   ).catch(() => {});
+  uCall(['HSET', 'threat:blocks', ip, String(blockCache.get(ip) || Date.now())]);
+  uCall(['EXPIRE', 'threat:blocks', String(24 * 3600)]); // rolling key TTL: stale mirrors prune on hydrate anyway
   console.warn(JSON.stringify({ event: 'ip_blocked', ip, reason, by }));
 }
 
 export async function liftBlock(ip) {
   blockCache.delete(ip);
+  uCall(['HDEL', 'threat:blocks', ip]);
   await ThreatEvent.updateMany({ ip }, { $set: { blocked: false, blockReason: '' } }).catch(() => {});
   console.warn(JSON.stringify({ event: 'ip_unblocked', ip }));
 }
@@ -151,8 +185,15 @@ const isBlocked = (ip) => {
     ThreatEvent.find({ blocked: true, lastAt: { $gte: new Date(Date.now() - 24 * 3600 * 1000) } })
       .select('ip')
       .lean()
-      .then((rows) => {
+      .then(async (rows) => {
         for (const r of rows) if (!blockCache.has(r.ip)) blockCache.set(r.ip, Date.now() + 60 * 60 * 1000);
+        const shared = await uCall(['HGETALL', 'threat:blocks']);
+        if (Array.isArray(shared)) {
+          for (let i = 0; i < shared.length; i += 2) {
+            const exp = Number(shared[i + 1]);
+            if (exp > Date.now()) blockCache.set(shared[i], exp);
+          }
+        }
       })
       .catch(() => {});
   }

@@ -41,7 +41,9 @@ export const otpBypassAllowed = (allowedEmails = [], email = '') => {
  * production without SMTP is a lockout waiting to happen rather than a working
  * deployment. Checked at boot where it can be said out loud.
  */
-export const smtpConfigured = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+export const smtpConfigured = () =>
+  Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) ||
+  Boolean(process.env.RESEND_API_KEY);
 
 /*
  * The seed gate, in one decision.
@@ -112,7 +114,7 @@ export const productionBootErrors = ({ seedForced, seedAcknowledged = false }) =
   }
   if (!smtpConfigured()) {
     errors.push(
-      'SMTP_HOST/SMTP_USER/SMTP_PASS are required in production: every role sign-in demands an emailed OTP, and without mail no account can be reached again.'
+      'Mail delivery is required in production: set SMTP_HOST/SMTP_USER/SMTP_PASS or a Resend RESEND_API_KEY - every role sign-in demands an emailed OTP, and without mail no account can be reached again.'
     );
   }
   return errors;

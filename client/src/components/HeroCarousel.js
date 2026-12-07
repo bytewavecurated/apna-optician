@@ -87,7 +87,9 @@ export default function HeroCarousel() {
    * from. Rotation mechanics stand by for real uploads (proven by
    * scripts/banner_roundtrip_e2e.mjs, which asserts /banners/active membership).
    */
-  const realSlides = bannerList.map((b) => ({ kind: 'campaign', data: b, key: b._id }));
+  const realSlides = bannerList
+    .filter((b) => b && typeof b === 'object')
+    .map((b, i) => ({ kind: 'campaign', data: b, key: String(b._id || `banner-${i}`) }));
   /*
    * Owner instruction (this screen): the carousel is ALWAYS visible with
    * sample creatives until real campaigns exist in Admin → Banners — the
@@ -120,7 +122,20 @@ export default function HeroCarousel() {
       caption: 'Sample creative',
     },
   ];
-  const slides = realSlides.length ? realSlides : SAMPLE_SLIDES.map((x) => ({ ...x, kind: 'sample' }));
+  /*
+   * Sample slides are NORMALISED INTO THE CAMPAIGN SHAPE (data: {...}).
+   * A previous revision mapped them flat, and the renderer destructured
+   * { data } - so a database with zero live banners crashed the home page.
+   * Shapes at render time are contracts, not vibes: both branches now emit
+   * identical element shapes, and a jest smoke pins it.
+   */
+  const slides = realSlides.length
+    ? realSlides
+    : SAMPLE_SLIDES.map((x) => ({
+        kind: 'sample',
+        key: x.key,
+        data: { title: x.caption, linkUrl: x.href, image: x.img, alt: x.alt },
+      }));
 
   const cards = perView === 1 ? 1 : Math.min(3, slides.length);
   const maxIndex = Math.max(0, slides.length - cards);
@@ -163,33 +178,36 @@ export default function HeroCarousel() {
       >
         <div style={styles.viewport}>
           <div style={{ ...styles.track, transform: `translateX(-${safeIndex * slideWidth}%)` }}>
-            {slides.map(({ kind, data, key }) => (
-              <Link
-                to={data.linkUrl || '/products'}
-                key={key}
-                style={{ ...styles.slide, width: `${slideWidth}%` }}
-                aria-label={data.title}
-              >
-                <span style={styles.slideBox}>
-                  <img
-                    src={
-                      data.images?.desktop?.url ||
-                      data.images?.tablet?.url ||
-                      data.images?.mobile?.url ||
-                      data.image ||
-                      ''
-                    }
-                    alt={kind === 'sample' ? data.alt : data.title}
-                    style={styles.image}
-                    className="hero-slide-image"
-                    loading="lazy"
-                    onError={(ev) => {
-                      ev.currentTarget.style.visibility = 'hidden';
-                    }}
-                  />
-                </span>
-              </Link>
-            ))}
+            {slides.map(({ kind, data: raw, key }) => {
+              const data = raw && typeof raw === 'object' ? raw : {};
+              return (
+                <Link
+                  to={typeof data.linkUrl === 'string' && data.linkUrl ? data.linkUrl : '/products'}
+                  key={key}
+                  style={{ ...styles.slide, width: `${slideWidth}%` }}
+                  aria-label={data.title || 'Featured'}
+                >
+                  <span style={styles.slideBox}>
+                    <img
+                      src={
+                        data.images?.desktop?.url ||
+                        data.images?.tablet?.url ||
+                        data.images?.mobile?.url ||
+                        data.image ||
+                        ''
+                      }
+                      alt={kind === 'sample' ? data.alt : data.title}
+                      style={styles.image}
+                      className="hero-slide-image"
+                      loading="lazy"
+                      onError={(ev) => {
+                        ev.currentTarget.style.visibility = 'hidden';
+                      }}
+                    />
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </div>
 

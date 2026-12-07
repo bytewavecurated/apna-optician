@@ -605,7 +605,7 @@ check('the framework banner header is explicitly disabled', /app\.disable\('x-po
       !/BRAND_SLIDES/u.test(hero) &&
       /placeholder-(frames|lenses|care)\.svg/u.test(hero) &&
       /SAMPLE_SLIDES/u.test(hero) &&
-      /bannerList\.map/u.test(hero) &&
+      /bannerList[\s\S]{0,120}\.map/u.test(hero) &&
       /assets\/hero\//u.test(hero),
     'owner contract (this screen): the strip is always watchable — real admin banners take it over verbatim; the fallback is exactly the three labelled sample creatives, which contain no prices/discounts/claims a campaign would make'
   );

@@ -173,8 +173,8 @@ scenarios.push(async () => {
 scenarios.push(async () => {
   const s = await runScenario({ name: 'no-smtp', env: { JWT_SECRET: STRONG_SECRET }, expect: 'refuse' });
   await assert(
-    'production without SMTP => refuses with the OTP-lockout reason (not a warning beside a live server)',
-    contains(s.out, 'Refusing to start') && contains(s.out, 'SMTP_HOST/SMTP_USER/SMTP_PASS are required'),
+    'production without mail => refuses with the OTP-lockout reason (not a warning beside a live server)',
+    contains(s.out, 'Refusing to start') && contains(s.out, 'Mail delivery is required in production'),
     `exit=${s.exited.code}`
   );
   await assert('no SMTP => never opens a port', s.exited.code !== null && s.exited.code !== 0 && notServing(s));

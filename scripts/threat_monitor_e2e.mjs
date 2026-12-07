@@ -89,6 +89,7 @@ const server = spawn('node', ['server.js'], {
     THREAT_AUTOBLOCK: 'true',
     THREAT_AUTOBLOCK_THRESHOLD: '8',
     THREAT_AUTOBLOCK_WINDOW_MS: '120000',
+    TRIGGER_SECRET: 'ops-test-window-secret-only',
   },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
@@ -164,6 +165,21 @@ async function main() {
     'policy config echoes what the running server enforces',
     first.jsn?.stats?.policy?.threshold === 8 && first.jsn?.stats?.policy?.windowMs === 120000,
     JSON.stringify(first.jsn?.stats?.policy || {})
+  );
+
+  /* ops sweeper contract (Trigger.dev-ready external timer) */
+  const opsNo = await fetch(`${API}/ops/sweeps`, { method: 'POST' });
+  check('POST /ops/sweeps without the secret is refused 401', opsNo.status === 401, `${opsNo.status}`);
+  const opsBad = await fetch(`${API}/ops/sweeps`, { method: 'POST', headers: { 'x-ops-secret': 'guess' } });
+  check('a wrong secret is refused identically (no oracle)', opsBad.status === 401);
+  const opsOk = await fetch(`${API}/ops/sweeps`, {
+    method: 'POST',
+    headers: { 'x-ops-secret': 'ops-test-window-secret-only' },
+  });
+  check(
+    'the scheduler secret runs the unpaid-order sweep and reports counts',
+    opsOk.status === 200 && Number.isFinite((await opsOk.json()).swept),
+    `${opsOk.status}`
   );
 
   /* ── the storm: recon paths + NoSQL-operator login payloads ───────── */
