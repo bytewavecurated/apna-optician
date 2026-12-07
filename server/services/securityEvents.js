@@ -23,6 +23,25 @@ export const recordSecurityEvent = (type, detail = {}) => {
   counted[type] = (counted[type] || 0) + 1;
   ring.unshift({ type, at: new Date().toISOString(), ...detail });
   if (ring.length > MAX) ring.length = MAX;
+  try {
+    // dynamic import: telemetry must never break the event ring itself
+    import('./threatMonitor.js')
+      .then(
+        (m) =>
+          detail &&
+          detail.ip &&
+          m.feed({
+            ip: detail.ip,
+            kind: type,
+            path: detail.path || '',
+            ua: detail.ua || '',
+            accountId: detail.actor || null,
+          })
+      )
+      .catch(() => {});
+  } catch {
+    /* telemetry is additive; the ring stays the source of truth */
+  }
 };
 
 export const securityEvents = () => ({ events: ring.slice(0, 100), counts: { ...counted } });

@@ -63,6 +63,12 @@ router.post('/register', authLimiter, registerValidation, async (req, res) => {
      */
     if (honeypotFilled(req.body)) {
       console.log(JSON.stringify({ event: 'honeypot_signup', ip: req.ip }));
+      const { recordSecurityEvent: rse } = await import('../services/securityEvents.js');
+      rse('honeypot_signup', {
+        path: '/auth/register',
+        ip: req.ip,
+        ua: String(req.headers['user-agent'] || '').slice(0, 140),
+      });
       return res.status(201).json({
         success: true,
         message: 'Registration successful.',
@@ -77,7 +83,11 @@ router.post('/register', authLimiter, registerValidation, async (req, res) => {
     }
     if (weak.level === 'warn') {
       const { recordSecurityEvent } = await import('../services/securityEvents.js');
-      recordSecurityEvent('weak_passwordAccepted', { detail: 'composition advisory only (PWD_SCREEN=warn)', email });
+      recordSecurityEvent('weak_passwordAccepted', {
+        detail: 'composition advisory only (PWD_SCREEN=warn)',
+        email,
+        ip: req.ip,
+      });
     }
     const breach = await breachedPassword(password);
     if (breach.breached === true) {
@@ -133,7 +143,11 @@ router.post('/register', authLimiter, registerValidation, async (req, res) => {
     const spike = noteSignup();
     if (spike.spike) {
       const { recordSecurityEvent } = await import('../services/securityEvents.js');
-      recordSecurityEvent('signup_spike', { detail: `${spike.count} signups in 10 minutes`, threshold: spike.count });
+      recordSecurityEvent('signup_spike', {
+        detail: `${spike.count} signups in 10 minutes`,
+        threshold: spike.count,
+        ip: req.ip,
+      });
       console.warn(JSON.stringify({ event: 'signup_spike', count: spike.count }));
     }
     const user = new User({ name, email, phone, password });

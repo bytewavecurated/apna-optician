@@ -227,6 +227,13 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 // First in the chain, so a rate-limited or malformed request still has an id a
 // customer can quote.
 app.use(requestContext);
+/*
+ * Threat guard first (after request ids exist so a block is loggable with the
+ * id). The recon tripwire (threatGuard-recon) is mounted just before the SPA
+ * catch-all below.
+ */
+import { threatGuard } from './services/threatMonitor.js';
+app.use(threatGuard);
 
 /*
  * Installed immediately after the request id exists and before any router, so
@@ -477,6 +484,9 @@ const clientIndex = path.join(clientBuildPath, 'index.html');
 // process starts (or is redeployed), a startup check would otherwise leave every
 // non-API route answering 404 until the next restart.
 app.use(express.static(clientBuildPath));
+
+import { reconWatch } from './services/threatMonitor.js';
+app.use(reconWatch);
 
 app.get('*', (req, res) => {
   if (req.path.startsWith('/api/')) {

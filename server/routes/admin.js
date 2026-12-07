@@ -1702,6 +1702,60 @@ router.get('/cash-reconciliation', verifyToken, verifyAdmin, async (req, res) =>
     }
   });
 
+  /* ── threat watch: the intrusion dash + manual levers ───────────────── */
+  router.get('/threats', verifyToken, verifyAdmin, async (req, res) => {
+    try {
+      const { summary } = await import('../services/threatMonitor.js');
+      const ThreatEvent = (await import('../models/ThreatEvent.js')).default;
+      const { q = '', sev = 'any', blocked = 'any' } = req.query;
+      const query = {};
+      if (sev !== 'any') query.severity = sev;
+      if (blocked !== 'any') query.blocked = blocked === 'yes';
+      const needle = String(q).toLowerCase();
+      let rows = await ThreatEvent.find(query).sort({ lastAt: -1 }).limit(300).lean();
+      if (needle)
+        rows = rows.filter((r) =>
+          `${r.ip} ${r.kind} ${(r.samplePaths || []).join(' ')}`.toLowerCase().includes(needle)
+        );
+      res.json({ success: true, events: rows.slice(0, 200), stats: await summary() });
+    } catch (e) {
+      res.status(500).json({ success: false, message: e.message });
+    }
+  });
+
+  router.post('/threats/block', verifyToken, verifyAdmin, async (req, res) => {
+    try {
+      const { addBlock } = await import('../services/threatMonitor.js');
+      const ip = String(req.body?.ip || '').trim();
+      if (!ip) return res.status(400).json({ success: false, message: 'ip required' });
+      await addBlock(ip, String(req.body?.reason || 'manual').slice(0, 120), `admin:${req.user._id}`);
+      const SecurityAudit = (await import('../services/mfa.js')).SecurityAudit;
+      await SecurityAudit.create({
+        actor: `admin:${req.user._id}`,
+        action: 'threat-block',
+        target: ip,
+        detail: { reason: req.body?.reason || 'manual' },
+      });
+      res.json({ success: true, message: `Address ${ip} is now blocked (lift anytime).` });
+    } catch (e) {
+      res.status(500).json({ success: false, message: e.message });
+    }
+  });
+
+  router.post('/threats/unblock', verifyToken, verifyAdmin, async (req, res) => {
+    try {
+      const { liftBlock } = await import('../services/threatMonitor.js');
+      const ip = String(req.body?.ip || '').trim();
+      if (!ip) return res.status(400).json({ success: false, message: 'ip required' });
+      await liftBlock(ip);
+      const SecurityAudit = (await import('../services/mfa.js')).SecurityAudit;
+      await SecurityAudit.create({ actor: `admin:${req.user._id}`, action: 'threat-unblock', target: ip, detail: {} });
+      res.json({ success: true, message: 'Restriction lifted.' });
+    } catch (e) {
+      res.status(500).json({ success: false, message: e.message });
+    }
+  });
+
   router.get('/security/audit', verifyToken, verifyAdmin, async (req, res) => {
     try {
       const { SecurityAudit } = await import('../services/mfa.js');

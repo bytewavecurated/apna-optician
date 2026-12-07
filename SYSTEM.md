@@ -1190,5 +1190,32 @@ typography outlived the rename.
   consent, is capped at ₹5,000/day (`MINOR_DAILY_SPEND_LIMIT`), never bought
   contact lenses, never uploaded faces, never sent marketing.
 
-Harness 58 groups (MFA lockouts + TOTP full cycle + recovery flows +
-governance matrix all wire-tested).
+- **Threat Watch (`/admin/threats`).** Every named security event that knows
+  an address — guard_drop, webhook_signature, recon probes, honeypots, limiter
+  storms, payment mismatches — feeds one correlator. Past
+  `THREAT_AUTOBLOCK_THRESHOLD` high-severity marks inside
+  `THREAT_AUTOBLOCK_WINDOW_MS` (defaults 25 per 5 min) the source IP is
+  403'd at the edge for anonymous and non-admin traffic. A valid admin/staff
+  bearer ALWAYS passes the tripwire (defenders must not be locked out by their
+  own snare) and the pass-through is itself recorded. Manual block/lift lives
+  on the page; both levers write SecurityAudit rows. Kept data is access-log
+  facts only — address, path, user-agent, timings, counts — aggregated; no
+  payload capture, no fingerprinting, no geolocation inference. Retention and
+  any lawful reporting duty after a real incident remain the owner's, and the
+  page says so.
+- **Classic attack families are grep-gates, not vibes.**
+  `scripts/audit/attack_surface.mjs` fails CI if: request-path code ever
+  imports child_process / eval / new Function (RCE); user bodies reach
+  `find()` raw (NoSQL); outbound fetch/axios consumes `req.*` values (SSRF);
+  an XML parser enters the dependency graph (XXE — sheet imports stay
+  buffer-only); the sanitizer or `script-src 'self'` CSP detaches (stored
+  XSS); a template render touches request data (SSTI); `sendFile`/`download`
+  receive request-shaped paths (LFI); any body/upload cap or 6+ limiter
+  disappears; the threat guard unmounts; customer routes read `req.body.role`
+  (privilege escalation); order ownership comparisons drift (IDOR); auth
+  limiters leave; or kerberos/ldap/snmp-era dependencies appear. DNS/AXFR and
+  SSH posture are infra concerns owned by deploy files + this runbook, and the
+  audit prints exactly that instead of pretending to cover them.
+
+Harness 60 groups (adds the threat-watch lifecycle on its own booted API +
+the attack-surface audit).

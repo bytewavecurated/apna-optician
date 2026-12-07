@@ -90,12 +90,14 @@ const SUITES = [
   ['security net batch 2: bots, aliases, floods, abuse ledger, noindex', 'scripts/security_net_e2e.mjs'],
   ['banner round-trip (the owner-reported admin banner error, now a contract)', 'scripts/banner_roundtrip_e2e.mjs'],
   ['mfa, recovery desk & minor governance (own API boot)', 'scripts/mfa_governance_e2e.mjs'],
+  ['threat watch: detect-correlate-auto-block (own API boot)', 'scripts/threat_monitor_e2e.mjs'],
   ['staging boot refusals (production-mode, stub env, zero secrets)', 'scripts/staging_boot_guard.mjs'],
 ];
 
 // Static checks: no server needed, but they gate the same push.
 const AUDITS = [
   ['go-live brief structural audit', 'scripts/audit/golive_brief.mjs'],
+  ['attack-surface structural audit (classic families as grep gates)', 'scripts/audit/attack_surface.mjs'],
   ['secret-hygiene git scan (nothing live may be tracked)', 'scripts/audit/no_secrets.mjs'],
   ['mutating-route authorization audit', 'scripts/audit/mutation_authz.mjs'],
   /*
@@ -207,6 +209,13 @@ const run = (cmd, args, opts = {}) =>
         STEPUP_AFTER_LOGINS: '999999',
         PWD_SCREEN: 'warn',
         BREACH_SCREEN: 'off',
+        /*
+         * Auto-block is deliberately OFF for the test farm's shared server:
+         * scripts legitimately hammer guards (NoSQL payloads, probes) from
+         * 127.0.0.1, and tripping the doctrine mid-run would block every
+         * later group. The threat group boots its OWN server to test it.
+         */
+        THREAT_AUTOBLOCK: 'false',
         VERIFY_PORT: String(PORT),
       },
       ...opts,
@@ -477,6 +486,7 @@ const server = spawn('node', ['server.js'], {
     STEPUP_AFTER_LOGINS: '999999',
     PWD_SCREEN: 'warn',
     BREACH_SCREEN: 'off',
+    THREAT_AUTOBLOCK: 'false' /* see suite-spawn note: probes here must not block the farm */,
     /*
      * SEED_ON_BOOT is deliberately absent. The application cannot seed any more,
      * so setting it here would only make this file look like it still relies on

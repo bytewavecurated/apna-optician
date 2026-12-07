@@ -30,3 +30,7 @@ export const PARTNER_NAV = [
   { to: '/delivery-partner/dashboard', label: 'Runs', end: true },
   { to: '/delivery-partner/route-optimization', label: 'Route planner' },
 ];
+export const STAFF_NAV = [
+  { to: '/staff', label: 'Workspace', end: true },
+  { to: '/staff/prescriptions', label: 'Prescription checks' },
+];

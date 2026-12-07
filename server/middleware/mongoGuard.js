@@ -99,7 +99,14 @@ export const mongoGuard = (req, _res, next) => {
 
   if (tally.dropped) {
     droppedTotal += tally.dropped;
-    recordSecurityEvent('guard_drop', { method: req.method, path: req.path, keys: tally.dropped, id: req.id || null });
+    recordSecurityEvent('guard_drop', {
+      method: req.method,
+      path: req.path,
+      keys: tally.dropped,
+      id: req.id || null,
+      ip: req.ip,
+      ua: String(req.headers?.['user-agent'] || '').slice(0, 140),
+    });
     // one structured line per guarded request that actually saw a hostile
     // shape: enough to spot probing, cheap enough to keep forever
     console.warn(

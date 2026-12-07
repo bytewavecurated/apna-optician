@@ -15,6 +15,8 @@ import {
 } from 'react-icons/fi';
 import { oneOf } from '../../services/apiResponse.js';
 import { toastError } from '../../services/errors.js';
+import PortalFrame from '../../components/PortalFrame';
+import { PARTNER_NAV as NAV } from '../../utils/portalNav';
 
 const DeliveryRouteOptimization = () => {
   const navigate = useNavigate();
@@ -60,7 +62,7 @@ const DeliveryRouteOptimization = () => {
   };
 
   return (
-    <>
+    <PortalFrame role="deliveryPartner" items={NAV}>
       <Header />
       <div className="container page-wrapper">
         <div style={{ marginBottom: '24px' }}>
@@ -271,7 +273,7 @@ const DeliveryRouteOptimization = () => {
         )}
       </div>
       <Footer />
-    </>
+    </PortalFrame>
   );
 };
 

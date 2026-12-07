@@ -195,6 +195,7 @@ router.post('/verify', verifyToken, async (req, res) => {
       if (!gate.ok) {
         const { recordSecurityEvent } = await import('../services/securityEvents.js');
         recordSecurityEvent('payment_amount_mismatch', {
+          ip: req.ip,
           detail: `gateway paid ${gate.paidPaise} paise; orders due ${gate.duePaise}`,
           user: String(req.user._id),
         });

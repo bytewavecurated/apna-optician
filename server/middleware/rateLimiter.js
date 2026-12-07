@@ -15,7 +15,12 @@ import { ipKeyGenerator } from 'express-rate-limit';
  * store-agnostic after-hook below.
  */
 const throttleHandler = (name) => (req, res) => {
-  recordSecurityEvent('auth_throttle', { which: name, path: req.path });
+  recordSecurityEvent('auth_throttle', {
+    which: name,
+    path: req.path,
+    ip: req.ip,
+    ua: String(req.headers['user-agent'] || '').slice(0, 140),
+  });
   res
     .status(429)
     .json({ success: false, message: 'Too many requests from this client. Please wait a few minutes and try again.' });

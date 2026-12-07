@@ -36,6 +36,7 @@ const CashReconciliation = lazy(() => import('./pages/admin/CashReconciliation')
 const StorageManagement = lazy(() => import('./pages/admin/StorageManagement'));
 const SecurityRecovery = React.lazy(() => import('./pages/admin/SecurityRecovery'));
 const MinorGovernance = React.lazy(() => import('./pages/admin/MinorGovernance'));
+const ThreatWatch = React.lazy(() => import('./pages/admin/ThreatWatch'));
 const PartnerPayoutQueue = lazy(() => import('./pages/admin/PartnerPayoutQueue'));
 const SiteFooterManagement = lazy(() => import('./pages/admin/SiteFooterManagement'));
 const AdminPrescriptionQueue = lazy(() => import('./pages/admin/PrescriptionVerificationQueue'));
@@ -394,6 +395,7 @@ function App() {
             <Route path="cash-reconciliation" element={<CashReconciliation />} />
             <Route path="security" element={<SecurityRecovery />} />
             <Route path="governance" element={<MinorGovernance />} />
+            <Route path="threats" element={<ThreatWatch />} />
             <Route path="storage" element={<StorageManagement />} />
             {/* Partner withdrawals awaiting a bank settlement. */}
             <Route path="partner-payouts" element={<PartnerPayoutQueue />} />
