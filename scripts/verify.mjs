@@ -98,6 +98,7 @@ const SUITES = [
 const AUDITS = [
   ['go-live brief structural audit', 'scripts/audit/golive_brief.mjs'],
   ['attack-surface structural audit (classic families as grep gates)', 'scripts/audit/attack_surface.mjs'],
+  ['browser-layer render contracts (the crash class API tests cannot see)', 'scripts/render_smoke.mjs'],
   ['secret-hygiene git scan (nothing live may be tracked)', 'scripts/audit/no_secrets.mjs'],
   ['mutating-route authorization audit', 'scripts/audit/mutation_authz.mjs'],
   /*

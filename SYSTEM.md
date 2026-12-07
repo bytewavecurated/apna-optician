@@ -1217,5 +1217,6 @@ typography outlived the rename.
   SSH posture are infra concerns owned by deploy files + this runbook, and the
   audit prints exactly that instead of pretending to cover them.
 
-Harness 60 groups (adds the threat-watch lifecycle on its own booted API +
-the attack-surface audit).
+Harness 61 groups (adds the threat-watch lifecycle on its own booted API,
+the attack-surface audit, and the jsdom render-contract layer that catches
+component-shape crashes API tests structurally cannot see).
