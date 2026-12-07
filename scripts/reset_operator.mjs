@@ -12,10 +12,10 @@
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import dotenv from 'dotenv';
+import { loadEnvFile } from './envLite.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-dotenv.config({ path: process.env.ENV_FILE || path.join(ROOT, '.env'), quiet: true });
+loadEnvFile(process.env.ENV_FILE || path.join(ROOT, '.env'));
 const reqMod = createRequire(path.join(ROOT, 'server', 'server.js'));
 
 const argv = process.argv.slice(2);

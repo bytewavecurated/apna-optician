@@ -10,11 +10,13 @@ import { isProduction } from '../config/authMode.js';
  * MAIL_FROM, then RESEND_FROM, then the SMTP account; brand name comes from
  * config so a rename is one edit, not twelve.
  */
-export const mailFrom = () => {
-  const addr = process.env.MAIL_FROM || process.env.RESEND_FROM || process.env.SMTP_USER || '';
-  return `"${BRAND_NAME}" <${addr || `no-reply@${(process.env.PUBLIC_DOMAIN || 'apnaoptician.in').replace(/^https?:\/\//, '')}>`}`;
+export const mailFrom = (label) => {
+  const raw = process.env.MAIL_FROM || process.env.RESEND_FROM || process.env.SMTP_USER || '';
+  if (raw.includes('<')) return raw; // caller wrote the full display form already
+  const name = String(label || process.env.MAIL_FROM_NAME || BRAND_NAME).replace(/["\\]/g, '');
+  const addr = raw || `no-reply@${(process.env.PUBLIC_DOMAIN || 'apnaoptician.in').replace(/^https?:\/\//, '')}`;
+  return `"${name}" <${addr}>`;
 };
-
 /*
  * Three bugs lived in the seven lines above, and all three were silent:
  *
@@ -215,9 +217,8 @@ export const sendOTP = async (email, otp, type = 'login') => {
   };
 
   if (!mailUsable()) return undeliverable(otp, email);
-  const transport = null; /* the ladder below handles both providers */
   try {
-    const info = await transport.sendMail(mailOptions);
+    const info = isResendConfigured() ? await resendSend(mailOptions) : await mailTransport().sendMail(mailOptions);
     return { success: true, delivered: true, messageId: info.messageId };
   } catch (error) {
     /*
@@ -777,8 +778,6 @@ export const sendOrderStatusNotification = async (email, order, status) => {
   return sendEmail({ to: email, subject, html, text: `${subject}` });
 };
 
-export default transporter;
-
 /*
  * INVOICING ADDITION (2026-11): invoice mail with the PDF attached. Same
  * contract every other send in this file follows: it REPORTS, it does not
@@ -789,10 +788,36 @@ export default transporter;
 export const sendInvoiceMail = async ({ to, subject, introLines = [], pdfBuffer, filename, kind }) => {
   if (!to) return { success: false, delivered: false, reason: 'no-recipient' };
   if (!pdfBuffer || !pdfBuffer.length) return { success: false, delivered: false, reason: 'no-document' };
+  if (isResendConfigured()) {
+    try {
+      const info = await resendSend({
+        to,
+        subject,
+        html: `
+      <div style="font-family: 'Gotham', 'Inter', Arial, sans-serif; color:#20242e; max-width:640px; line-height:1.55">
+        ${introLines.map((l) => `<p style="margin:6px 0">${String(l)}</p>`).join('')}
+        <p style="margin:14px 0 4px;color:#5b6272;font-size:12px">Your document is attached (PDF, ${Math.ceil((pdfBuffer.length / 1024) * 10) / 10} KB). Keep this copy for your records; it is also always available in your ${kind === 'seller' ? 'seller console' : 'account'}.</p>
+      </div>`,
+        attachments: [{ filename, content: pdfBuffer.toString('base64'), contentType: 'application/pdf' }],
+      });
+      return { success: true, delivered: true, via: 'resend', messageId: info.messageId };
+    } catch (error) {
+      console.error(`[mail] ${kind} invoice via resend failed:`, String(error?.message || error).slice(0, 160));
+      if (!isSmtpConfigured())
+        return {
+          success: false,
+          delivered: false,
+          reason: 'resend-failed',
+          error: String(error?.message || error).slice(0, 200),
+        };
+    }
+  }
   const transport = mailTransport();
   if (!transport) {
     if (isProduction()) {
-      console.error(`Invoice mail impossible: SMTP not configured in production (${kind} to ${to}).`);
+      console.error(
+        `Invoice mail impossible: no mail transport (SMTP or Resend) configured in production (${kind} to ${to}).`
+      );
       return { success: false, delivered: false, reason: 'smtp-unconfigured' };
     }
     console.warn(`[dev mail] SMTP unconfigured; ${kind} invoice for ${to} NOT sent (generated + stored only).`);
@@ -800,7 +825,7 @@ export const sendInvoiceMail = async ({ to, subject, introLines = [], pdfBuffer,
   }
   try {
     const info = await transport.sendMail({
-      from: `"${process.env.MAIL_FROM_NAME || 'Apna Optician'}" <${process.env.SMTP_USER}>`,
+      from: mailFrom('Apna Optician documents'),
       to,
       subject,
       attachments: pdfBuffer.length ? [{ filename, content: pdfBuffer, contentType: 'application/pdf' }] : [],
