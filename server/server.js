@@ -153,7 +153,13 @@ const trustProxyHops = (() => {
   return n;
 })();
 
-app.set('trust proxy', trustProxyHops);
+/*
+ * Every outbound HTTP call via axios (shipping, vision, speech) gets a hard
+ * timeout: an upstream hang should degrade that one feature, never occupy a
+ * request slot open-endedly.
+ */
+import axios from 'axios';
+axios.defaults.timeout = Number(process.env.UPSTREAM_TIMEOUT_MS || 15000);
 
 app.use(
   cors({

@@ -336,11 +336,25 @@ const ProductDetails = () => {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
         <Header />
-        <main
-          className="container page-wrapper"
-          style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}
-        >
-          <div className="spinner spinner-lg" />
+        <main className="container page-wrapper" aria-busy="true" aria-label="Loading product">
+          <div
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))', gap: 28 }}
+          >
+            <div>
+              <div className="skeleton" style={{ aspectRatio: '4 / 3', borderRadius: 'var(--radius-lg)' }} />
+              <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="skeleton" style={{ width: 64, height: 64 }} />
+                ))}
+              </div>
+            </div>
+            <div>
+              <div className="skeleton" style={{ width: '38%', height: 16, marginBottom: 14 }} />
+              <div className="skeleton" style={{ width: '82%', height: 30, marginBottom: 12 }} />
+              <div className="skeleton" style={{ width: '24%', height: 22, marginBottom: 22 }} />
+              <div className="skeleton" style={{ width: '100%', height: 84 }} />
+            </div>
+          </div>
         </main>
         <Footer />
       </div>

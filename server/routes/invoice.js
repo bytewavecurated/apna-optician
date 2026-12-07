@@ -222,7 +222,7 @@ router.post('/admin/ensure/:orderId', verifyToken, verifyAdmin, async (req, res)
 /* ------------------------------- customer ------------------------------- */
 router.get('/mine', verifyToken, async (req, res) => {
   try {
-    const invoices = await Invoice.find({ user: req.user._id, type: 'customer' }).sort({ issuedAt: -1 });
+    const invoices = await Invoice.find({ user: req.user._id, type: 'customer' }).sort({ issuedAt: -1 }).limit(120);
     res.json({ success: true, invoices: invoices.map(shape) });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Server error.', error: error.message });
@@ -233,7 +233,7 @@ router.get('/mine', verifyToken, async (req, res) => {
 router.get('/seller', verifyAnySeller, async (req, res) => {
   try {
     const s = req.seller || (req.manufacturerSeller && req.manufacturerSeller._id);
-    const invoices = await Invoice.find({ seller: s._id, type: 'seller' }).sort({ issuedAt: -1 });
+    const invoices = await Invoice.find({ seller: s._id, type: 'seller' }).sort({ issuedAt: -1 }).limit(120);
     res.json({ success: true, invoices: invoices.map(shape) });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Server error.', error: error.message });

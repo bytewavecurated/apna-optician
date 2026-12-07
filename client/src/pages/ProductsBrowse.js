@@ -385,10 +385,7 @@ export default function ProductsBrowse() {
             {loading ? (
               <div className="pgrid">
                 {Array.from({ length: 8 }).map((_, i) => (
-                  <div
-                    key={i}
-                    style={{ height: 320, borderRadius: 'var(--radius)', background: 'var(--border-light)' }}
-                  />
+                  <div key={i} className="skeleton" style={{ height: 320 }} />
                 ))}
               </div>
             ) : items.length === 0 ? (

@@ -268,6 +268,10 @@ export async function saveUpload({ buffer, originalname, mimeType, folder }) {
     const uploader = await sdk();
     const result = await uploader.put(buffer, {
       folder: `${process.env.CLOUDINARY_FOLDER || 'apnaoptician'}/${f}`,
+      // serve modern formats without touching originals: Cloudinary picks
+      // WebP/AVIF per Accept header and auto-tunes quality (owner checklist)
+      fetch_format: 'auto',
+      quality: 'auto',
       resource_type: ext === 'pdf' ? 'raw' : 'image',
       overwrite: false,
       tags: ['apnaoptician', f],

@@ -275,7 +275,10 @@ function publicBrand(brand, audience) {
 
 router.get('/manufacturer/brands', verifyManufacturer, async (req, res) => {
   try {
-    const brands = await Brand.find({ ownerManufacturer: req.manufacturer._id }).sort({ createdAt: -1 }).lean();
+    const brands = await Brand.find({ ownerManufacturer: req.manufacturer._id })
+      .sort({ createdAt: -1 })
+      .limit(300)
+      .lean();
     // Product.brand is still free text, so counts group by the same fold the
     // Brand slug uses - otherwise "Acme Optics" and "acme-optics" rows would be
     // counted against whichever spelling the record happened to store.

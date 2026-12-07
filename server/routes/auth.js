@@ -25,6 +25,7 @@ import { describeOtpDelivery, sendOTP, sendPasswordReset } from '../services/ema
 import { otpBypassAllowed } from '../config/authMode.js';
 import { idleWindowMinutes, sessionState, CONTROLLED_ROLES } from '../services/sessionActivity.js';
 import { LOGIN_LOCK_ATTEMPTS, LOGIN_LOCK_MINUTES, CUSTOMER_TOKEN_DAYS } from '../config/authPolicy.js';
+import { demoConsoleBlocked } from '../config/authMode.js';
 
 /* one email-identity finder for every auth surface (exact, legacy case,
    or alias-normalised): the answer to 'who is this address', never the
@@ -191,6 +192,13 @@ router.post('/register', authLimiter, registerValidation, async (req, res) => {
 });
 
 router.post('/login', authLimiter, loginValidation, async (req, res) => {
+  /* production refuses public demo identities outright (env list in authMode) */
+  if (demoConsoleBlocked(req.body?.email || ''))
+    return res.status(403).json({
+      success: false,
+      message:
+        'Demo console accounts are refused on production deployments. Use the real operator account, or set ALLOW_DEMO_SEED=true on staging.',
+    });
   try {
     const { email, password } = req.body;
 

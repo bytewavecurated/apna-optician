@@ -11,7 +11,9 @@ router.get('/', async (req, res) => {
       isActive: true,
       validFrom: { $lte: new Date() },
       validUntil: { $gte: new Date() },
-    }).sort({ createdAt: -1 });
+    })
+      .sort({ createdAt: -1 })
+      .limit(100);
 
     res.json({ success: true, coupons });
   } catch (error) {

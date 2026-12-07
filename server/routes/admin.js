@@ -832,7 +832,10 @@ router.get('/users/:id', verifyToken, verifyAdmin, async (req, res) => {
 // Get user orders
 router.get('/users/:id/orders', verifyToken, verifyAdmin, async (req, res) => {
   try {
-    const orders = await Order.find({ user: req.params.id }).sort({ createdAt: -1 }).populate('seller', 'storeName');
+    const orders = await Order.find({ user: req.params.id })
+      .sort({ createdAt: -1 })
+      .limit(200)
+      .populate('seller', 'storeName');
     res.json({ success: true, data: orders });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Server error.', error: error.message });
@@ -855,7 +858,7 @@ router.get('/sellers/:id', verifyToken, verifyAdmin, async (req, res) => {
 // Get seller products
 router.get('/sellers/:id/products', verifyToken, verifyAdmin, async (req, res) => {
   try {
-    const products = await Product.find({ seller: req.params.id }).sort({ createdAt: -1 });
+    const products = await Product.find({ seller: req.params.id }).sort({ createdAt: -1 }).limit(1000);
     res.json({ success: true, data: products });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Server error.', error: error.message });
@@ -865,7 +868,10 @@ router.get('/sellers/:id/products', verifyToken, verifyAdmin, async (req, res) =
 // Get seller orders
 router.get('/sellers/:id/orders', verifyToken, verifyAdmin, async (req, res) => {
   try {
-    const orders = await Order.find({ seller: req.params.id }).sort({ createdAt: -1 }).populate('user', 'name email');
+    const orders = await Order.find({ seller: req.params.id })
+      .sort({ createdAt: -1 })
+      .limit(500)
+      .populate('user', 'name email');
     res.json({ success: true, data: orders });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Server error.', error: error.message });
@@ -1364,7 +1370,7 @@ router.put('/manufacturers/:id/ban', verifyToken, verifyAdmin, async (req, res) 
 // Get manufacturer products
 router.get('/manufacturers/:id/products', verifyToken, verifyAdmin, async (req, res) => {
   try {
-    const products = await Product.find({ manufacturer: req.params.id }).sort({ createdAt: -1 });
+    const products = await Product.find({ manufacturer: req.params.id }).sort({ createdAt: -1 }).limit(1000);
     res.json({ success: true, data: products });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Server error.', error: error.message });
@@ -1375,6 +1381,7 @@ router.get('/manufacturers/:id/products', verifyToken, verifyAdmin, async (req, 
 router.get('/manufacturers/:id/sellers', verifyToken, verifyAdmin, async (req, res) => {
   try {
     const sellers = await ManufacturerSeller.find({ manufacturer: req.params.id })
+      .limit(500)
       .select('-password')
       .sort({ createdAt: -1 });
     res.json({ success: true, data: sellers });
@@ -1386,6 +1393,9 @@ router.get('/manufacturers/:id/sellers', verifyToken, verifyAdmin, async (req, r
 // Get commissions data
 router.get('/commissions', verifyToken, verifyAdmin, async (req, res) => {
   try {
+    /* window cap (owner perf checklist): a full-history materialisation of
+       every completed order grows forever; the panel pages client-side */
+    const cap = Math.min(5000, Math.max(1, parseInt(req.query.limit, 10) || 1500));
     const commissions = await Order.find({
       paymentStatus: 'completed',
       orderStatus: { $ne: 'cancelled' },
@@ -1393,6 +1403,7 @@ router.get('/commissions', verifyToken, verifyAdmin, async (req, res) => {
       .populate('seller', 'storeName name email')
       .populate('user', 'name email')
       .sort({ createdAt: -1 })
+      .limit(cap)
       .select(
         'orderNumber seller subtotal commissionPercentage commissionAmount sellerPayoutAmount commissionPaid commissionPaidAt createdAt'
       );

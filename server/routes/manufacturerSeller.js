@@ -12,6 +12,7 @@ import { LOGIN_LOCK_ATTEMPTS, LOGIN_LOCK_MINUTES } from '../config/authPolicy.js
 import { describeOtpDelivery, sendOTP } from '../services/email.js';
 import { verifyManufacturerSeller } from '../middleware/auth.js';
 import { otpBypassAllowed } from '../config/authMode.js';
+import { demoConsoleBlocked } from '../config/authMode.js';
 
 const router = express.Router();
 
@@ -99,6 +100,13 @@ const generateManufacturerSellerToken = (sellerId) => {
 
 // Manufacturer Seller Login
 router.post('/login', authLimiter, async (req, res) => {
+  /* production refuses public demo identities outright (env list in authMode) */
+  if (demoConsoleBlocked(req.body?.email || ''))
+    return res.status(403).json({
+      success: false,
+      message:
+        'Demo console accounts are refused on production deployments. Use the real operator account, or set ALLOW_DEMO_SEED=true on staging.',
+    });
   try {
     const { email, password } = req.body;
 

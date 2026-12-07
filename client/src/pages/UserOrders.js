@@ -132,6 +132,8 @@ const UserOrders = () => {
                     <img
                       src={order.items?.[0]?.product?.images?.[0] || '/placeholder.svg'}
                       alt=""
+                      loading="lazy"
+                      decoding="async"
                       style={{ width: '50px', height: '50px', objectFit: 'contain' }}
                     />
                   </div>

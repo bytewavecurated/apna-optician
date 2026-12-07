@@ -16,6 +16,7 @@ import { verifyToken, verifyAdmin, verifyExecutive } from '../middleware/auth.js
 import { describeOtpDelivery, sendOTP, sendOrderStatusNotification } from '../services/email.js';
 import { settleDeliveredOrder } from '../services/commissionTracking.js';
 import { otpBypassAllowed } from '../config/authMode.js';
+import { demoConsoleBlocked } from '../config/authMode.js';
 
 const router = express.Router();
 
@@ -32,6 +33,13 @@ const generateExecutiveToken = (executiveId) => {
 
 // Executive Login
 router.post('/login', authLimiter, async (req, res) => {
+  /* production refuses public demo identities outright (env list in authMode) */
+  if (demoConsoleBlocked(req.body?.email || ''))
+    return res.status(403).json({
+      success: false,
+      message:
+        'Demo console accounts are refused on production deployments. Use the real operator account, or set ALLOW_DEMO_SEED=true on staging.',
+    });
   try {
     const { email, password } = req.body;
 
@@ -268,7 +276,7 @@ router.get('/staff', verifyExecutive, async (req, res) => {
     if (!executive) return res.status(404).json({ success: false, message: 'Executive not found.' });
 
     const query = executive.department ? { department: executive.department } : {};
-    const staff = await StaffRole.find(query).populate('admin', 'name email').sort({ createdAt: -1 }).lean();
+    const staff = await StaffRole.find(query).populate('admin', 'name email').sort({ createdAt: -1 }).limit(200).lean();
 
     const rows = [];
     for (const s of staff) {
@@ -694,6 +702,7 @@ router.put('/deliveries/:id/issue/resolve', verifyExecutive, async (req, res) =>
 router.get('/customers', verifyExecutive, async (req, res) => {
   try {
     const orders = await Order.find({ assignedExecutive: req.executive._id })
+      .limit(300)
       .select('user totalAmount orderStatus createdAt')
       .populate('user', 'name email phone')
       .lean();

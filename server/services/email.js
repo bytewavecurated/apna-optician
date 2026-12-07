@@ -68,6 +68,9 @@ const mailTransport = () => {
       port: Number(process.env.SMTP_PORT) || 587,
       secure: String(process.env.SMTP_SECURE).toLowerCase() === 'true',
       auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+      connectionTimeout: 8000,
+      greetingTimeout: 6000,
+      socketTimeout: 20000,
     });
   }
   return transporter;

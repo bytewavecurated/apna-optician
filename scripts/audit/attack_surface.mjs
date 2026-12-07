@@ -16,6 +16,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const server = process.argv[2] || new URL('../../server/', import.meta.url).pathname;
+const ROOTDIR = server.replace(/\/\/?server\/?$/, '') || '.';
 const fails = [];
 const pass = (rule) => console.log(`  ok   ${rule}`);
 const fail = (rule, why) => fails.push(`${rule}: ${why}`);
@@ -148,6 +149,36 @@ const orderSrc = read(join(server, 'routes/order.js'));
 orderSrc.includes('req.user._id.toString()') || /order\.user\.toString\(\) !== req\.user/.test(orderSrc)
   ? pass('idor/order-ownership-check')
   : fail('idor/order-ownership-check', 'order routes no longer compare ownership to the session');
+
+/* 10b · Outbound timeouts — hung upstreams must not hold request slots */
+const srvRoot = server.replace(/\/$/, '');
+const axiosDefault = serverJs.includes('axios.defaults.timeout');
+const axiosCallers = src.filter((f) => /from 'axios'|require\('axios'\)/.test(read(f)));
+const fetchFiles = src.filter((f) => /fetch\(/.test(read(f)));
+const fetchGuarded = fetchFiles.filter((f) => /AbortSignal\.timeout/.test(read(f)));
+axiosDefault && axiosCallers.length >= 0 && fetchGuarded.length === fetchFiles.length
+  ? pass(`net/outbound-timeouts (axios default + ${fetchFiles.length} fetch sites guarded)`)
+  : fail(
+      'net/outbound-timeouts',
+      `axiosDefault=${axiosDefault}; unguarded fetch in: ${fetchFiles.filter((f) => !fetchGuarded.includes(f)).join(', ')}`
+    );
+
+/* 10c · Static roots never expose server source or env files */
+const staticMounts = [...serverJs.matchAll(/express\.static\(([^)]+)\)/g)].map((m) => m[1]);
+const unsafeStatic = staticMounts.filter((expr) => !/uploads|clientBuildPath|build/.test(expr));
+unsafeStatic.length
+  ? fail('edge/static-roots-safe', `express.static points at: ${unsafeStatic.join(' | ')}`)
+  : pass('edge/static-roots-safe (build dir + uploads only)');
+const nginx = read(join(ROOTDIR, 'client', 'nginx.conf'));
+nginx.includes('autoindex off') && /location\s+~\s+\/\\?\.\s*\{\s*deny\s+all/i.test(nginx)
+  ? pass('edge/nginx-denies-dotfiles-and-listing')
+  : fail('edge/nginx-denies-dotfiles-and-listing', 'client/nginx.conf lost its dotfile deny / autoindex off');
+
+/* 10d · Demo identities cannot sign in on production (env ALLOW_DEMO_SEED) */
+const demoGate = grep(/demoConsoleBlocked\(req\.body/);
+demoGate.length >= 5
+  ? pass(`hygiene/demo-accounts-production-refusal (${demoGate.length} login routes)`)
+  : fail('hygiene/demo-accounts-production-refusal', `only ${demoGate.length} login routes enforce it`);
 
 /* 11 · Brute force / credential stuffing — auth has limiters AND lockouts */
 const auth = read(join(server, 'routes/auth.js'));

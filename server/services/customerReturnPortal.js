@@ -339,6 +339,8 @@ export const uploadReturnImages = async (files, returnId) => {
           originalname: file.originalname,
           mimeType: file.mimetype,
           folder: 'returns',
+          fetch_format: 'auto',
+          quality: 'auto',
         });
         stored.push(asset);
         imageUrls.push(asset.url);

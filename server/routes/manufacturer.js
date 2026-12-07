@@ -34,6 +34,7 @@ import {
   updatePendingProduct,
   deletePendingProduct,
 } from '../services/manufacturerEnhancements.js';
+import { demoConsoleBlocked } from '../config/authMode.js';
 const router = express.Router();
 
 /* --------------------------------------------------------------------------
@@ -568,6 +569,13 @@ router.post('/onboarding/:token/update', async (req, res) => {
 });
 
 router.post('/login', authLimiter, async (req, res) => {
+  /* production refuses public demo identities outright (env list in authMode) */
+  if (demoConsoleBlocked(req.body?.email || ''))
+    return res.status(403).json({
+      success: false,
+      message:
+        'Demo console accounts are refused on production deployments. Use the real operator account, or set ALLOW_DEMO_SEED=true on staging.',
+    });
   try {
     const { email, password } = req.body;
 

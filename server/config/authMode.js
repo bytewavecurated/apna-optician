@@ -135,3 +135,36 @@ export const seedRequestedAtBoot = () => {
     .toLowerCase();
   return ['true', '1', 'auto'].includes(flag);
 };
+
+/*
+ * Demo identities are PUBLIC in this repository (the whole point, for test
+ * farms). On a production-shaped box without ALLOW_DEMO_SEED, they are worth
+ * nothing except as a target - so console logins for them are refused outright
+ * there, regardless of any other gate. If production legitimately carries
+ * demo data (a staging domain on production code, exactly our .env.staging
+ * mirror), ALLOW_DEMO_SEED=true says so out loud in the env file.
+ * Keep this list aligned with server/fixtures (the golive audit watches the
+ * emails that exist).
+ */
+export const DEMO_CONSOLE_EMAILS = [
+  'samedayopticians@gmail.com',
+  'admin@apnaoptician.in',
+  'demo@apnaoptician.in',
+  'testuser@apnaoptician.in',
+  'priya.staff@apnaoptician.in',
+  'meera.staff@apnaoptician.in',
+  'ramesh.partner@apnaoptician.in',
+  'suresh.partner@apnaoptician.in',
+  'anjali.partner@apnaoptician.in',
+  'executive.delivery@apnaoptician.in',
+  'settlements.partner@apnaoptician.in',
+  'rayban.manufacturer@apnaoptician.in',
+];
+export const demoConsoleBlocked = (email) =>
+  isProduction() &&
+  String(process.env.ALLOW_DEMO_SEED || '').toLowerCase() !== 'true' &&
+  DEMO_CONSOLE_EMAILS.includes(
+    String(email || '')
+      .trim()
+      .toLowerCase()
+  );

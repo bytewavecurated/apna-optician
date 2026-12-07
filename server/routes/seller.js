@@ -16,6 +16,7 @@ import { describeOtpDelivery, sendOTP, sendOrderStatusNotification } from '../se
 import { settleDeliveredOrder } from '../services/commissionTracking.js';
 import { buildLocation, resolvePincode } from '../services/geo.js';
 import { createOrder as createRazorpayOrder } from '../services/razorpay.js';
+import { demoConsoleBlocked } from '../config/authMode.js';
 
 const router = express.Router();
 
@@ -202,6 +203,13 @@ router.post('/verify-phone', async (req, res) => {
 });
 
 router.post('/login', authLimiter, loginValidation, async (req, res) => {
+  /* production refuses public demo identities outright (env list in authMode) */
+  if (demoConsoleBlocked(req.body?.email || ''))
+    return res.status(403).json({
+      success: false,
+      message:
+        'Demo console accounts are refused on production deployments. Use the real operator account, or set ALLOW_DEMO_SEED=true on staging.',
+    });
   try {
     const { email, password } = req.body;
 

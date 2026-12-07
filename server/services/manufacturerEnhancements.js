@@ -194,6 +194,8 @@ export const convertImageLink = async (imageUrl, productId) => {
       originalname: `link.${type.split('/')[1].replace('jpeg', 'jpg')}`,
       mimeType: type,
       folder: 'products',
+      fetch_format: 'auto',
+      quality: 'auto',
     });
     return { ok: true, url: asset.url, provider: asset.provider };
   } catch (error) {

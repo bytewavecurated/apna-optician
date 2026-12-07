@@ -194,9 +194,7 @@ const Home = () => {
 
   const renderGrid = (items, visible) => {
     if (loading) {
-      return Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} style={{ height: '320px', borderRadius: 'var(--radius)', background: 'var(--border-light)' }} />
-      ));
+      return Array.from({ length: 4 }).map((_, i) => <div key={i} className="skeleton" style={{ height: '320px' }} />);
     }
     return (visible === undefined ? items : items.slice(0, visible)).map((product) => (
       <ProductCard key={product._id} product={product} />
