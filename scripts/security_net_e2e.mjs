@@ -152,7 +152,7 @@ async function main() {
   check(
     'filled honeypot gets a 201-shaped lie and creates NO account',
     hp.status === 201 && after === before && (await User.countDocuments({ email: `bot${stamp}@spam.test` })) === 0,
-    `${hp.status} users ${before}->${after}`
+    `${hp.status} users ${before}->${after} :: ${String(hp.json?.message || hp.text || '').slice(0, 120)}`
   );
 
   /* wire: blocked passwords */
@@ -198,7 +198,11 @@ async function main() {
   check(
     'plus/dot identities are ONE account: duplicate refused; alias-case login RESOLVES the user (200, never 401)',
     first.status === 201 && dupe.status === 400 && loginViaAlias.status === 200,
-    `${first.status}/${dupe.status}/${loginViaAlias.status}`
+    /* the three bodies, because "400/201/401" says which call failed and
+       nothing about why - and the reason is always in the message. */
+    `${first.status} ${String(first.json?.message || first.text || '').slice(0, 70)} | ` +
+      `${dupe.status} ${String(dupe.json?.message || '').slice(0, 50)} | ` +
+      `${loginViaAlias.status} ${String(loginViaAlias.json?.message || '').slice(0, 50)}`
   );
 
   /* wire: flood cap (3/15m) — burn the allowance, snapshot the stamped row,
