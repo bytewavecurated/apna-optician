@@ -172,7 +172,10 @@ const HelpCenter = () => {
             ))}
           </div>
 
-          <div className="card" style={{ padding: '24px', textAlign: 'center', background: 'var(--primary-light)' }}>
+          <div
+            className="card"
+            style={{ padding: 'var(--content-pad)', textAlign: 'center', background: 'var(--primary-light)' }}
+          >
             <FiHelpCircle size={32} style={{ color: 'var(--primary)', marginBottom: '12px' }} />
             <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '8px' }}>Still need help?</h3>
             <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '16px' }}>

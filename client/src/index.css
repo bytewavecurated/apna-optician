@@ -80,6 +80,11 @@
      declared, so the bar fell back to content height and read cramped against
      the search field and the logo. */
   --header-height: 68px;
+  /* Inner padding for long-form content cards (help, legal, policy pages).
+     The page already sits inside the shell frame and the container gutter; this
+     is the third layer, the one between the card's border and the words, and it
+     is what stops body text from hugging the box on a wide screen. */
+  --content-pad: clamp(24px, 3.2vw, 44px);
   --header-pad-block: 12px;
   --radius-sm: 8px;
   --radius: 14px;

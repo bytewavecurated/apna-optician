@@ -108,7 +108,7 @@ const ShippingInfo = () => {
               className="partners-grid"
             >
               {shippingPartners.map((partner, idx) => (
-                <div key={idx} className="card" style={{ padding: '24px' }}>
+                <div key={idx} className="card" style={{ padding: 'var(--content-pad)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
                     <div
                       style={{
@@ -181,7 +181,7 @@ const ShippingInfo = () => {
 
           <div style={{ marginBottom: '40px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>Order Tracking</h2>
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--content-pad)' }}>
               <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: '20px' }}>
                 Once your order is shipped, you'll receive a tracking ID via email and SMS. You can track your order in
                 real-time through the following methods:
@@ -225,7 +225,7 @@ const ShippingInfo = () => {
             </div>
           </div>
 
-          <div className="card" style={{ padding: '24px', marginBottom: '32px' }}>
+          <div className="card" style={{ padding: 'var(--content-pad)', marginBottom: '32px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '16px' }}>Important Shipping Notes</h2>
             <ul className="list-clean">
               <li>Orders placed before 2:00 PM are processed the same day (Mon-Sat).</li>

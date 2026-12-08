@@ -186,6 +186,11 @@ export function describeOtpDelivery(result, { purpose = 'sign-in' } = {}) {
       `We could not send the ${purpose} code, because email delivery is not working on this server. ` +
       'No code has been issued, so there is nothing to wait for in your inbox.',
     reason: (result && result.reason) || 'send-failed',
+    /* the transport's own words: "Invalid login", "ECONNREFUSED", "getaddrinfo".
+       The operator is the only reader of this sentence and they are the one who
+       can fix it; withholding the reason turned a two-minute SMTP fix into a
+       support ticket that said "email is not working". */
+    error: (result && result.error) || '',
     devCode: null,
   };
 }
