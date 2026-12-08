@@ -201,6 +201,25 @@ app.use(
 app.use(express.urlencoded({ extended: true, limit: JSON_BODY_LIMIT }));
 
 /*
+ * Express 5 leaves `req.body` UNDEFINED when no parser matched (no body, or a
+ * content type nobody claims) where Express 4 handed back {}. Several hundred
+ * handlers here destructure `req.body` directly, so without this every one of
+ * them would turn a missing body into a TypeError. Normalising once, here,
+ * keeps the v4 contract the routes were written against.
+ */
+app.use((req, res, next) => {
+  if (req.body === undefined) req.body = {};
+  next();
+});
+
+/*
+ * Express 5 defaults the query parser to 'simple' (Node's querystring), which
+ * does not build nested objects from `a[b]=c` or arrays from `a[]=1`. v4's
+ * default was 'extended', and the console filters rely on that shape.
+ */
+app.set('query parser', 'extended');
+
+/*
  * NoSQL-operator / prototype-shape filter, after the parsers so structures
  * exist, before every route so nothing can forget it. See
  * middleware/mongoGuard.js for the three attacks and the req-query getter
@@ -520,7 +539,8 @@ app.use(express.static(clientBuildPath));
 import { reconWatch } from './services/threatMonitor.js';
 app.use(reconWatch);
 
-app.get('*', (req, res) => {
+/* path-to-regexp v8 (Express 5) rejects a bare '*': the wildcard must be named. */
+app.get('/*splat', (req, res) => {
   if (req.path.startsWith('/api/')) {
     return res.status(404).json({ success: false, message: 'API route not found.' });
   }
