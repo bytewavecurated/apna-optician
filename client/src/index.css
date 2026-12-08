@@ -1224,7 +1224,14 @@ textarea:focus {
 .hide-on-small-mobile {
   display: flex;
 }
-.show-on-small-mobile {
+/*
+ * Scoped to .hdr-actions so it beats `.hdr-icon-btn { display: inline-flex }`,
+ * which is declared further down this file at the same specificity and was
+ * therefore winning - the mobile-only search icon showed on desktop and pushed
+ * the navbar out of shape. The media query below carries !important, so the
+ * phone side of the pair was never the broken half.
+ */
+.hdr-actions .show-on-small-mobile {
   display: none;
 }
 @media (max-width: 900px) {
@@ -2381,6 +2388,17 @@ p {
 /* ═══ Dedicated search page (/search) ═══════════════════════════════════
    The mobile header hands the shopper here, so the input must be the first
    thing on the page, full width, and comfortable to tap. */
+/* The search page sits directly under the floating header, and the input was
+   hugging it. Its own top padding, one step larger than the generic wrapper. */
+.page-wrapper.search-page {
+  padding-top: clamp(30px, 4.2vw, 48px);
+}
+@media (max-width: 640px) {
+  .page-wrapper.search-page {
+    padding-top: 22px;
+  }
+}
+
 .search-page-form {
   display: flex;
   align-items: center;

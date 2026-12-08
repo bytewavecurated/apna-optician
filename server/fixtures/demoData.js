@@ -21,6 +21,7 @@ import Executive from '../models/Executive.js';
 import Manufacturer from '../models/Manufacturer.js';
 import ManufacturerSeller from '../models/ManufacturerSeller.js';
 import Blog from '../models/Blog.js';
+import Banner from '../models/Banner.js';
 import DeliveryPartner from '../models/DeliveryPartner.js';
 import StaffRole from '../models/StaffRole.js';
 import SellerStock from '../models/SellerStock.js';
@@ -1807,6 +1808,62 @@ const writeDemoData = async () => {
       },
     ]);
     console.log(`${coupons.length} coupons created`);
+
+    /*
+     * Carousel creatives, as real Banner rows.
+     *
+     * The home strip is a white stage with no overlay of ours: whatever the
+     * picture says is what the shopper reads. These four are photographs with no
+     * baked-in copy, they exist so the strip is never empty on a fresh install,
+     * and - the point of seeding them rather than hard-coding them in the
+     * component - they show up on Admin -> Banners, where they can be edited,
+     * reordered or deleted like any campaign the owner uploads later.
+     */
+    const bannerImage = (url) => ({
+      desktop: { url, aspectRatio: '21:9' },
+      tablet: { url, aspectRatio: '16:9' },
+      mobile: { url, aspectRatio: '4:5' },
+    });
+    const demoBanners = [
+      {
+        title: 'Round gold frames',
+        subtitle: '',
+        linkUrl: '/category/sunglasses',
+        url: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1600&q=80',
+      },
+      {
+        title: 'Tortoiseshell eyeglasses',
+        subtitle: '',
+        linkUrl: '/category/eyeglasses',
+        url: 'https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=1600&q=80',
+      },
+      {
+        title: 'Black wayfarers',
+        subtitle: '',
+        linkUrl: '/category/sunglasses',
+        url: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=1600&q=80',
+      },
+      {
+        title: 'Sunglasses on the sand',
+        subtitle: '',
+        linkUrl: '/products',
+        url: 'https://images.unsplash.com/photo-1473496169904-658ba7c44d8a?auto=format&fit=crop&w=1600&q=80',
+      },
+    ];
+    await Banner.deleteMany({ dataOrigin: 'demo' });
+    const banners = await Banner.create(
+      demoBanners.map((b, i) => ({
+        title: b.title,
+        subtitle: b.subtitle,
+        images: bannerImage(b.url),
+        linkUrl: b.linkUrl,
+        order: i + 1,
+        isActive: true,
+        dataOrigin: 'demo',
+        createdBy: admin._id,
+      }))
+    );
+    console.log('Carousel banners seeded:', banners.length);
 
     const helpArticles = await HelpArticle.create([
       {
