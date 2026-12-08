@@ -75,7 +75,7 @@ const ContactUs = () => {
                 <div
                   key={idx}
                   className="card"
-                  style={{ padding: '20px', display: 'flex', alignItems: 'center', gap: '16px' }}
+                  style={{ padding: 'var(--card-pad)', display: 'flex', alignItems: 'center', gap: '16px' }}
                 >
                   <div
                     style={{

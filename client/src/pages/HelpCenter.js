@@ -126,7 +126,12 @@ const HelpCenter = () => {
                     key={article._id}
                     to={`/help/${article.category}`}
                     className="card"
-                    style={{ padding: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+                    style={{
+                      padding: 'var(--card-pad)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}
                   >
                     <div>
                       <h4 style={{ fontSize: '15px', fontWeight: 500 }}>{article.title}</h4>
@@ -156,7 +161,7 @@ const HelpCenter = () => {
                 to={`/help/${cat.id}`}
                 className="card"
                 style={{
-                  padding: '20px',
+                  padding: 'var(--card-pad)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '16px',

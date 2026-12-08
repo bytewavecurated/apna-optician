@@ -166,7 +166,7 @@ const Careers = () => {
                   key={idx}
                   className="card job-card"
                   style={{
-                    padding: '24px',
+                    padding: 'var(--card-pad)',
                     display: 'grid',
                     gridTemplateColumns: '1fr auto',
                     gap: '16px',

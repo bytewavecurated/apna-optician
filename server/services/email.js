@@ -169,12 +169,24 @@ export function describeOtpDelivery(result, { purpose = 'sign-in' } = {}) {
   if (result && result.success && result.delivered) {
     return { ok: true, status: 200, message: `A verification code is on its way to your email.`, devCode: null };
   }
-  if (result && result.success && result.devCode) {
+  /*
+   * `devCode` present means the code exists but could not be posted - either no
+   * transport, or a transport that refused the send (wrong SMTP credentials,
+   * blocked port, dead relay). Both are the same situation from the operator's
+   * seat, so both are handled the same way. The key is only ever set outside
+   * production (see sendOTP and undeliverable), so this branch cannot be reached
+   * by a production process.
+   */
+  if (result && result.devCode) {
+    const why =
+      result.reason === 'dev-no-smtp'
+        ? 'Email is not configured on this server'
+        : 'Email could not be delivered on this server';
     return {
       ok: true,
       status: 200,
       message:
-        `Email is not configured on this server, so the ${purpose} code could not be posted to your inbox - ` +
+        `${why}, so the ${purpose} code could not be posted to your inbox - ` +
         'it is included as devCode instead. This never happens in production.',
       devCode: String(result.devCode),
     };
@@ -240,6 +252,17 @@ export const sendOTP = async (email, otp, type = 'login') => {
       delivered: false,
       reason: 'send-failed',
       error: String(error?.message || error).slice(0, 200),
+      /*
+       * Outside production the code is still handed back, exactly as the
+       * no-transport path does.
+       *
+       * A dev or staging box whose SMTP credentials are wrong is in the same
+       * position as one with no SMTP at all - the operator is standing in front
+       * of the server - but it used to get the "nothing to wait for" sentence
+       * and no way in. The console then looked broken rather than the mailer.
+       * In production this key is absent, so the refusal there is unchanged.
+       */
+      ...(isProduction() ? {} : { devCode: String(otp) }),
     };
   }
 };

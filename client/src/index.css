@@ -85,6 +85,10 @@
      is the third layer, the one between the card's border and the words, and it
      is what stops body text from hugging the box on a wide screen. */
   --content-pad: clamp(24px, 3.2vw, 44px);
+  /* Inner padding for ordinary cards and panels: the boxes that hold a table, a
+     form, a summary, a list. The same reasoning as --content-pad, one step
+     smaller, because a card that wraps a dense table does not want 44px of air. */
+  --card-pad: clamp(20px, 2.4vw, 30px);
   --header-pad-block: 12px;
   --radius-sm: 8px;
   --radius: 14px;
@@ -169,6 +173,18 @@ h6 {
   box-shadow: var(--shadow-sm);
   overflow: hidden;
   transition: box-shadow 0.2s;
+  /*
+   * A card with no padding puts its content against the border. 130 of them
+   * shipped that way - every one a box whose text touched the edge - because the
+   * padding was expected to arrive inline and often did not. The default lives
+   * here now; an inline `padding` still wins where a component needs its own.
+   */
+  padding: var(--card-pad);
+}
+
+/* Opt out for a card that is genuinely edge-to-edge (a full-bleed gallery). */
+.card-flush {
+  padding: 0;
 }
 
 .card:hover {

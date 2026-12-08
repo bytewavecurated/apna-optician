@@ -37,7 +37,8 @@ export async function consoleSecondFactor(type, doc) {
    * says so, which is the only way a self-hosted install gets back into its own
    * admin panel after the mailer breaks.
    */
-  const isPlatformOwner = ownerEmails.includes(who) && stepUpBreakGlassAllowed();
+  const isOwnerAddress = ownerEmails.includes(who);
+  const isPlatformOwner = isOwnerAddress && stepUpBreakGlassAllowed();
   const stepUpByEmail = via === 'email' && verdict.kind !== 'totp';
 
   /*
@@ -98,8 +99,12 @@ export async function consoleSecondFactor(type, doc) {
         ...challenge,
         message:
           `${challenge.message} The mail transport on this server is failing (${why}). ` +
-          `An operator can clear this account from the server with: node scripts/reset_operator.mjs --email ${doc.email}. ` +
-          `An operator can also set STEPUP_BREAK_GLASS=true for the platform owner account (${ownerEmails[0]}).`,
+          (isOwnerAddress
+            ? `This IS the platform owner account, so setting STEPUP_BREAK_GLASS=true in the server environment ` +
+              'and restarting is enough to sign in. '
+            : `An operator can clear this account from the server with: node scripts/reset_operator.mjs --email ${doc.email}. `) +
+          'Fixing the mail transport clears this permanently: Gmail needs a 16-character App Password, ' +
+          'not the account password.',
       },
     };
   }

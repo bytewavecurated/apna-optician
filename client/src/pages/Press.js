@@ -125,7 +125,7 @@ const Press = () => {
                   key={idx}
                   className="card"
                   style={{
-                    padding: '20px',
+                    padding: 'var(--card-pad)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',

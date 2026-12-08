@@ -252,7 +252,7 @@ const BannerManagement = () => {
 
         {/* Banner Form */}
         {showForm && (
-          <div className="card" style={{ padding: '24px', marginBottom: '32px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '32px' }}>
             <h2 style={{ fontFamily: 'var(--font-heading)', marginBottom: '16px' }}>
               {editingBanner ? 'Edit Banner' : 'Upload New Banner'}
             </h2>
@@ -579,7 +579,7 @@ const BannerManagement = () => {
             </div>
           ) : (
             banners.map((banner) => (
-              <div key={banner._id} className="card" style={{ padding: '20px' }}>
+              <div key={banner._id} className="card" style={{ padding: 'var(--card-pad)' }}>
                 <div style={{ display: 'flex', gap: '20px' }}>
                   <img
                     src={banner.images?.desktop?.url || banner.images?.mobile?.url || banner.image || ''}

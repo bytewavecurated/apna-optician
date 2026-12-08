@@ -72,7 +72,11 @@ const ShippingInfo = () => {
           <div style={{ marginBottom: '40px' }}>
             <div
               className="card"
-              style={{ padding: '24px', background: 'var(--primary-light)', border: '1px solid var(--primary)' }}
+              style={{
+                padding: 'var(--card-pad)',
+                background: 'var(--primary-light)',
+                border: '1px solid var(--primary)',
+              }}
             >
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
                 <FiInfo style={{ color: 'var(--primary)', flexShrink: 0, marginTop: '2px' }} />
@@ -146,7 +150,7 @@ const ShippingInfo = () => {
                   key={idx}
                   className="card"
                   style={{
-                    padding: '20px',
+                    padding: 'var(--card-pad)',
                     display: 'grid',
                     gridTemplateColumns: 'auto 1fr auto',
                     gap: '16px',
