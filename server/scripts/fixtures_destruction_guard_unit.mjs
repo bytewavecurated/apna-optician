@@ -154,7 +154,7 @@ try {
     }
     check(
       'every listed entry is a registered model with a name',
-      inventoryLabels.every(Boolean) && inventoryLabels.length === 12,
+      inventoryLabels.every(Boolean) && inventoryLabels.length === 13,
       inventoryLabels.join(',')
     );
     check(
