@@ -625,7 +625,9 @@ router.post('/login', authLimiter, async (req, res) => {
 
         return res.status(423).json({
           success: false,
-          message: 'Too many failed attempts. Account locked for 3 minutes.',
+          message:
+            `Too many failed attempts. Account locked for ${LOGIN_LOCK_MINUTES} ` +
+            `minute${LOGIN_LOCK_MINUTES === 1 ? '' : 's'}.`,
           locked: true,
           lockUntil: manufacturer.lockUntil,
         });

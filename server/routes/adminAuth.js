@@ -71,15 +71,25 @@ router.post('/login', authLimiter, async (req, res) => {
       // Increment failed login attempts
       admin.failedLoginAttempts = (admin.failedLoginAttempts || 0) + 1;
 
-      // Lock account after 2 failed attempts for 5 minutes (admin specific)
-      if (admin.failedLoginAttempts >= 2) {
+      /*
+       * The threshold is the CONFIGURED one, not a private 2.
+       *
+       * An admin console that locks after two attempts while every other
+       * console uses LOGIN_LOCK_ATTEMPTS (5 by default here) is a rule nobody
+       * can predict from the env file - and the message then claimed "5
+       * minutes" for a lock that ran for LOGIN_LOCK_MINUTES (15). Both halves
+       * were wrong in the same block.
+       */
+      if (admin.failedLoginAttempts >= LOGIN_LOCK_ATTEMPTS) {
         admin.lockUntil = new Date(Date.now() + LOGIN_LOCK_MINUTES * 60 * 1000);
         admin.failedLoginAttempts = 0; // Reset after locking
         await admin.save();
 
         return res.status(423).json({
           success: false,
-          message: 'Too many failed attempts. Account locked for 5 minutes.',
+          message:
+            `Too many failed attempts. Account locked for ${LOGIN_LOCK_MINUTES} ` +
+            `minute${LOGIN_LOCK_MINUTES === 1 ? '' : 's'}.`,
           locked: true,
           lockUntil: admin.lockUntil,
         });
