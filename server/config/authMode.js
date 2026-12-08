@@ -18,6 +18,24 @@ const truthy = (value) =>
       .toLowerCase()
   );
 
+/**
+ * The step-up break-glass switch.
+ *
+ * Default OFF, and it must stay that way for a deployment that has not asked:
+ * the pilot drill asserts that a production box with no deliverable mail
+ * refuses a console sign-in outright, and that assertion is the contract - an
+ * automatic door would mean a broken mailer silently downgrades every console to
+ * password-only.
+ *
+ * But a self-hosted install whose mailer is misconfigured is then locked out of
+ * its own admin panel with no way in, which is the failure the owner reported.
+ * So the door exists, it is opened by a human who typed a line into the env
+ * file, it only ever admits the accounts the platform itself provisioned
+ * (ADMIN_EMAIL / BOOTSTRAP_ADMIN_EMAIL), and every use writes a SecurityAudit
+ * row the Security Desk shows. Turn it back off once the mailer works.
+ */
+export const stepUpBreakGlassAllowed = () => truthy(process.env.STEPUP_BREAK_GLASS);
+
 export const isProduction = () =>
   String(process.env.NODE_ENV || '')
     .trim()

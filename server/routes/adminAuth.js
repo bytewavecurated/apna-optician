@@ -161,7 +161,8 @@ router.post('/login', authLimiter, async (req, res) => {
         ]
           .map((e) => e.trim().toLowerCase())
           .filter(Boolean);
-        if (owners.includes(String(admin.email || '').toLowerCase())) {
+        const { stepUpBreakGlassAllowed } = await import('../config/authMode.js');
+        if (stepUpBreakGlassAllowed() && owners.includes(String(admin.email || '').toLowerCase())) {
           const factor = await consoleSecondFactor('admin', admin);
           if (!factor.allow) return res.json({ success: true, ...factor.challenge });
           const token = generateAdminToken(admin._id);

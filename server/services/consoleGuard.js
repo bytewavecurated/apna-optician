@@ -8,7 +8,7 @@ import { evaluateLogin } from './mfa.js';
 import { createChallenge } from '../routes/mfa.js';
 import { mailUsable } from './email.js';
 import SecurityAudit from '../models/SecurityAudit.js';
-import { isProduction } from '../config/authMode.js';
+import { stepUpBreakGlassAllowed } from '../config/authMode.js';
 
 export async function consoleSecondFactor(type, doc) {
   const verdict = await evaluateLogin(type, doc._id, doc);
@@ -28,7 +28,16 @@ export async function consoleSecondFactor(type, doc) {
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
   const who = String(doc.email || '').toLowerCase();
-  const isPlatformOwner = ownerEmails.includes(who);
+  /*
+   * Both conditions are required, and both are deliberate:
+   *   isPlatformOwner        - an account the platform itself provisioned;
+   *   stepUpBreakGlassAllowed - a human put STEPUP_BREAK_GLASS=true in the env.
+   * The switch is off by default, so a production box with a broken mailer still
+   * refuses (the pilot drill asserts exactly that). It is on when an operator
+   * says so, which is the only way a self-hosted install gets back into its own
+   * admin panel after the mailer breaks.
+   */
+  const isPlatformOwner = ownerEmails.includes(who) && stepUpBreakGlassAllowed();
   const stepUpByEmail = via === 'email' && verdict.kind !== 'totp';
 
   /*
@@ -90,7 +99,7 @@ export async function consoleSecondFactor(type, doc) {
         message:
           `${challenge.message} The mail transport on this server is failing (${why}). ` +
           `An operator can clear this account from the server with: node scripts/reset_operator.mjs --email ${doc.email}. ` +
-          `The platform owner account (${ownerEmails[0]}) can still sign in.`,
+          `An operator can also set STEPUP_BREAK_GLASS=true for the platform owner account (${ownerEmails[0]}).`,
       },
     };
   }
