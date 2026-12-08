@@ -64,6 +64,9 @@ const proxy = (req, res) => {
 
 http
   .createServer((req, res) => {
+    /* staging never belongs in search engines — every response, API-proxied
+       or statically served, carries the noindex marker */
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
     if (req.url.startsWith('/api/') || req.url.startsWith('/uploads/') || req.url.startsWith('/socket.io/'))
       return proxy(req, res);
     const rel = decodeURIComponent(req.url.split('?')[0]);

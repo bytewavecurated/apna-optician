@@ -85,6 +85,7 @@ import sellerStockRoutes from './routes/sellerStock.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
 import { requestContext, snapshot as metricSnapshot, recordError } from './middleware/requestContext.js';
 import { errorSurface, securityHeaders } from './middleware/errorSurface.js';
+import { BRAND_NAME } from './config/brand.js';
 
 /*
  * Sentry (owner integration batch): inert unless SENTRY_DSN exists. Server-
@@ -418,7 +419,7 @@ app.get('/api/health', async (req, res) => {
   res.status(ready ? 200 : 503).json({
     success: ready,
     status: ready ? 'ok' : 'degraded',
-    message: 'Eyewear Platform API is running',
+    message: `${BRAND_NAME} API is running`,
     requestId: req.id,
     timestamp: new Date().toISOString(),
     service: 'apnaoptician-api',

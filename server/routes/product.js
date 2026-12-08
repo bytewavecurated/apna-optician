@@ -742,6 +742,10 @@ router.post('/', verifySeller, productValidation, async (req, res) => {
       product,
     });
   } catch (error) {
+    if (error?.name === 'ValidationError') {
+      const errors = Object.values(error.errors || {}).map((e) => ({ field: e.path, message: e.message }));
+      return res.status(400).json({ success: false, message: 'Validation failed', errors });
+    }
     console.error('Create product error:', error);
     res.status(500).json({ success: false, message: 'Server error.', error: error.message });
   }

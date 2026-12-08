@@ -302,7 +302,10 @@ export const sendGuardianConsentNotice = async (user) => {
     <p>If you did not give this consent, reply to this mail or write to ${contacts().privacy} and the account is frozen until sorted.</p>
     <p style=\"color:#66707a;font-size:12px\">${BRAND_NAME} · ${contacts().support}</p>
   </div>`;
-  return sendMail({ to: g.email, subject: 'Guardian consent recorded for an Apna Optician account', html });
+  return deliver(
+    { to: g.email, subject: 'Guardian consent recorded for an Apna Optician account', html },
+    'guardian consent notice'
+  );
 };
 
 export const sendOrderConfirmation = async (email, order) => {
