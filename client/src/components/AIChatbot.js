@@ -102,7 +102,7 @@ const AIChatbot = () => {
         style={{
           position: 'fixed',
           bottom: '20px',
-          right: '20px',
+          right: 'clamp(12px, 2vw, 20px)',
           width: '60px',
           height: '60px',
           borderRadius: '50%',
@@ -129,9 +129,11 @@ const AIChatbot = () => {
           style={{
             position: 'fixed',
             bottom: '90px',
-            right: '20px',
-            width: '380px',
-            height: '500px',
+            right: 'clamp(12px, 2vw, 20px)',
+            /* Width is capped to the viewport so the panel never hangs off
+               the left edge of a small phone. */
+            width: 'min(380px, calc(100vw - 32px))',
+            height: 'min(500px, calc(100dvh - 120px))',
             background: 'var(--bg-white)',
             borderRadius: 'var(--radius)',
             boxShadow: 'var(--shadow-lg)',

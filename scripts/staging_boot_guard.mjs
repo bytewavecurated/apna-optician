@@ -254,6 +254,27 @@ if (!dockerAvailable) {
     });
   const NO_JWT_ENV = path.join(os.tmpdir(), `apna-guard-nojwt-${process.pid}.env`);
   fs.writeFileSync(NO_JWT_ENV, 'CLIENT_PORT=8080\n');
+  /*
+   * The guard writes its OWN staging env file. It used to copy
+   * `.env.staging.example`, which meant the check could only run when a second
+   * hand-maintained template shipped in the repo - and that template drifted
+   * from server/.env.example. The contract being proved is compose's refusal
+   * behaviour, not the template's contents, so the values live here.
+   */
+  const STAGING_ENV = path.join(os.tmpdir(), `apna-guard-staging-${process.pid}.env`);
+  fs.writeFileSync(
+    STAGING_ENV,
+    [
+      'CLIENT_PORT=8080',
+      'NODE_ENV=production',
+      'PUBLIC_DOMAIN=staging.example.test',
+      'FRONTEND_URL=https://staging.example.test',
+      'JWT_SECRET=guard-only-secret-at-least-32-characters-long',
+      'STORAGE_BACKEND=cloudinary',
+      'ALLOW_LOCAL_STORED_UPLOADS=false',
+      '',
+    ].join('\n')
+  );
   const stagingCopy = path.join(ROOT, '.env.staging');
   const stagingCopyCreated = !fs.existsSync(stagingCopy);
   /*
@@ -267,11 +288,11 @@ if (!dockerAvailable) {
   delete composeEnv.JWT_SECRET;
   try {
     /* (a) plan WITH the required env file present must succeed */
-    if (stagingCopyCreated) fs.copyFileSync(path.join(ROOT, '.env.staging.example'), stagingCopy);
+    if (stagingCopyCreated) fs.copyFileSync(STAGING_ENV, stagingCopy);
     const okPlan = await compose(
       [
         '--env-file',
-        '.env.staging.example',
+        STAGING_ENV,
         '-f',
         'docker-compose.yml',
         '-f',
@@ -291,7 +312,7 @@ if (!dockerAvailable) {
     const badPlan = await compose(
       [
         '--env-file',
-        '.env.staging.example',
+        STAGING_ENV,
         '-f',
         'docker-compose.yml',
         '-f',
@@ -307,7 +328,7 @@ if (!dockerAvailable) {
       `code=${badPlan.code} ${String(badPlan.o).slice(0, 140)}`
     );
     /* (c) JWT_SECRET has no default: `${var:?}` => plan fails with the named reason */
-    if (stagingCopyCreated) fs.copyFileSync(path.join(ROOT, '.env.staging.example'), stagingCopy);
+    if (stagingCopyCreated) fs.copyFileSync(STAGING_ENV, stagingCopy);
     const noJwt = await compose(
       [
         '--env-file',

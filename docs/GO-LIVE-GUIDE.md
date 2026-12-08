@@ -14,7 +14,7 @@
 
 **8. Error reporting (optional, 5 min).** sentry.io → free Dev plan → create Project (Node) → copy the two DSNs (they differ per platform): `SENTRY_DSN=...` and `REACT_APP_SENTRY_DSN=...`.
 
-**9. The single env file.** On the server: `cp .env.staging.example .env.production && chmod 600 .env.production`, then fill:
+**9. The single env file.** On the server: `cp server/.env.example .env.production && chmod 600 .env.production`, then fill:
 
 - `NODE_ENV=production`, `PUBLIC_DOMAIN=apnaoptician.in`, `FRONTEND_URL=https://apnaoptician.in`
 - `JWT_SECRET=` run `openssl rand -hex 48`, paste output

@@ -335,6 +335,17 @@ const Header = () => {
             </form>
 
             <div className="hdr-actions">
+              {/* Phone-sized screens get an icon, not a squeezed text field:
+                  the tap hands the shopper to /search, which owns the input,
+                  the suggestions and the filters. */}
+              <Link
+                to="/search"
+                className="hdr-icon-btn show-on-small-mobile"
+                aria-label="Search products"
+                title="Search"
+              >
+                <FiSearch size={19} />
+              </Link>
               <Link to="/wishlist" className="hdr-icon-btn" aria-label="Wishlist">
                 <FiHeart size={19} />
               </Link>
@@ -445,21 +456,10 @@ const Header = () => {
                   <FiX size={20} />
                 </button>
               </div>
-              <form
-                onSubmit={(e) => {
-                  handleSearch(e);
-                  setMobileMenuOpen(false);
-                }}
-                className="hdr-drawer-search"
-              >
+              <Link to="/search" className="hdr-drawer-search" onClick={() => setMobileMenuOpen(false)}>
                 <FiSearch size={16} />
-                <input
-                  placeholder="Search eyewear, brands…"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  aria-label="Search"
-                />
-              </form>
+                <span>Search eyewear, brands, lenses…</span>
+              </Link>
               <div className="hdr-drawer-scope">Shop</div>
               <div className="hdr-drawer-grid">
                 {STOREFRONT_NAV.map((n) => (

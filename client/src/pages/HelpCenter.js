@@ -69,42 +69,54 @@ const HelpCenter = () => {
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Header />
       <main style={{ flex: 1 }}>
-        <div style={{ background: 'var(--primary)', padding: '40px 16px', textAlign: 'center' }}>
-          <span className="eyebrow">Help centre</span>
-          <h1 style={{ fontSize: '28px', fontWeight: 700, color: 'var(--text-white)', marginBottom: '8px' }}>
-            How can we help you?
-          </h1>
-          <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.8)', marginBottom: '24px' }}>
-            Find answers to common questions
-          </p>
-          <div style={{ maxWidth: '500px', margin: '0 auto', position: 'relative' }}>
-            <FiSearch
-              style={{
-                position: 'absolute',
-                left: '14px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                color: 'var(--text-light)',
-                fontSize: '18px',
-              }}
-            />
-            <input
-              type="text"
-              placeholder="Search for help articles..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '14px 16px 14px 44px',
-                borderRadius: 'var(--radius-md)',
-                border: 'none',
-                fontSize: '15px',
-              }}
-            />
+        {/* Hero band: was a full-bleed, square, edge-to-edge blue block with
+            no breathing room above it. Now a rounded card inside the page
+            gutter, matching the band style the About/Careers/Press pages use. */}
+        <div className="container" style={{ paddingTop: 'clamp(20px, 3vw, 32px)' }}>
+          <div
+            style={{
+              background: 'var(--brand)',
+              borderRadius: 'var(--radius-lg)',
+              padding: 'clamp(28px, 4vw, 48px) clamp(16px, 3vw, 32px)',
+              textAlign: 'center',
+            }}
+          >
+            <span className="eyebrow">Help centre</span>
+            <h1 style={{ fontSize: '28px', fontWeight: 700, color: 'var(--text-white)', marginBottom: '8px' }}>
+              How can we help you?
+            </h1>
+            <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.8)', marginBottom: '24px' }}>
+              Find answers to common questions
+            </p>
+            <div style={{ maxWidth: '500px', margin: '0 auto', position: 'relative' }}>
+              <FiSearch
+                style={{
+                  position: 'absolute',
+                  left: '14px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  color: 'var(--text-light)',
+                  fontSize: '18px',
+                }}
+              />
+              <input
+                type="text"
+                placeholder="Search for help articles..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '14px 16px 14px 44px',
+                  borderRadius: 'var(--radius-md)',
+                  border: 'none',
+                  fontSize: '15px',
+                }}
+              />
+            </div>
           </div>
         </div>
 
-        <div className="container" style={{ padding: '32px 16px' }}>
+        <div className="container page-wrapper" style={{ paddingTop: 0 }}>
           {searchQuery && filteredArticles.length > 0 && (
             <div style={{ marginBottom: '32px' }}>
               <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Search Results</h2>

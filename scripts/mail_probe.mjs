@@ -4,7 +4,7 @@
  * login flow, in one typed command:
  *
  *   node scripts/mail_probe.mjs someone@inbox.test            # uses .env
- *   ENV_FILE=.env.staging node scripts/mail_probe.mjs me@gmail.com
+ *   ENV_FILE=server/.env node scripts/mail_probe.mjs me@gmail.com
  *
  * It sends one real OTP-shaped mail through exactly the code every OTP in the
  * app uses (Resend if RESEND_API_KEY exists, else SMTP), and prints WHAT

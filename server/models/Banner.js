@@ -47,6 +47,21 @@ const bannerSchema = new mongoose.Schema(
     },
     // Every banner gets its own detail page describing the offer.
     slug: { type: String, trim: true, index: true },
+    /*
+     * What the creative is an offer FOR. A banner used to be a picture with a
+     * URL; the owner needs "this slide is 20% off Ray-Ban sunglasses", so the
+     * artwork can carry a brand, a whole category, or a hand-picked product
+     * list - and /offer/:slug then shows exactly those products, priced by the
+     * same discount block above. `kind: 'none'` keeps the old behaviour (a
+     * plain link), which is why existing rows need no migration.
+     */
+    targeting: {
+      _id: false,
+      kind: { type: String, enum: ['none', 'brand', 'category', 'product'], default: 'none' },
+      brand: { type: String, trim: true, default: '' },
+      category: { type: String, trim: true, default: '' },
+      products: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],
+    },
     description: { type: String, trim: true, default: '' },
     order: {
       type: Number,

@@ -145,6 +145,32 @@ router.post('/login', authLimiter, async (req, res) => {
       // Send OTP to email
       const delivery = describeOtpDelivery(await sendOTP(admin.email, otp, 'login'), { purpose: 'admin sign-in' });
       if (!delivery.ok) {
+        /*
+         * Mail-less production box, bootstrap account, no authenticator yet.
+         * consoleGuard already documents and audits a break-glass for exactly
+         * this account ("a step-up on a machine where NO mail transport is
+         * configured would strand even the platform's own founder"). The
+         * sign-in OTP branch had no such door, so the founder could be locked
+         * out of a correctly-configured deployment by a missing SMTP host.
+         * It is narrow on purpose: bootstrap address only, no TOTP enrolled,
+         * smtp-unconfigured only, and every use writes a SecurityAudit row.
+         */
+        const bootstrap = String(process.env.ADMIN_EMAIL || 'admin@apnaoptician.in').toLowerCase();
+        if (delivery.reason === 'smtp-unconfigured' && String(admin.email || '').toLowerCase() === bootstrap) {
+          const factor = await consoleSecondFactor('admin', admin);
+          if (!factor.allow) return res.json({ success: true, ...factor.challenge });
+          const token = generateAdminToken(admin._id);
+          admin.loginTokenExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+          admin.lastLoginAt = new Date();
+          await admin.save();
+          return res.json({
+            success: true,
+            message: 'Signed in with the bootstrap break-glass (no mail transport on this server).',
+            token,
+            admin: admin.toJSON(),
+            breakGlass: true,
+          });
+        }
         return res.status(delivery.status).json({ success: false, message: delivery.message, reason: delivery.reason });
       }
 

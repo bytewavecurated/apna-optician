@@ -19,6 +19,20 @@ const SearchResults = () => {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
+  /* The page owns its own input. On a phone the header shows a search ICON
+     that lands here; without a field on this page that tap would arrive at
+     a dead end. */
+  const [draft, setDraft] = useState(query);
+  useEffect(() => setDraft(query), [query]);
+
+  const submitSearch = (e) => {
+    e.preventDefault();
+    const next = new URLSearchParams(searchParams);
+    const term = draft.trim();
+    if (term) next.set('q', term);
+    else next.delete('q');
+    setSearchParams(next, { replace: true });
+  };
   const [sort, setSort] = useState('popularity');
   const [priceRange, setPriceRange] = useState('all');
   const [viewMode, setViewMode] = useState('grid');
@@ -105,6 +119,57 @@ const SearchResults = () => {
       <Header />
       <main style={{ flex: 1 }}>
         <div className="container page-wrapper">
+          <form className="search-page-form" role="search" onSubmit={submitSearch}>
+            <FiSearch size={18} aria-hidden="true" />
+            <input
+              type="search"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="Search frames, brands, lenses, prescriptions…"
+              aria-label="Search products"
+              autoFocus={!query}
+            />
+            {draft ? (
+              <button
+                type="button"
+                className="search-page-clear"
+                aria-label="Clear search"
+                onClick={() => {
+                  setDraft('');
+                  const next = new URLSearchParams(searchParams);
+                  next.delete('q');
+                  setSearchParams(next, { replace: true });
+                }}
+              >
+                ×
+              </button>
+            ) : null}
+            <button type="submit" className="btn btn-primary search-page-go">
+              Search
+            </button>
+          </form>
+
+          {!query && (
+            <div className="search-page-suggest">
+              <span className="eyebrow">Popular</span>
+              {['Sunglasses', 'Eyeglasses', 'Contact lenses', 'Reading glasses', 'Ray-Ban', 'Titan'].map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  className="home-chip"
+                  onClick={() => {
+                    setDraft(s);
+                    const next = new URLSearchParams(searchParams);
+                    next.set('q', s);
+                    setSearchParams(next, { replace: true });
+                  }}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
+
           <div
             style={{
               display: 'flex',

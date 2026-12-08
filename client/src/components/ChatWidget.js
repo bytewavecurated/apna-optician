@@ -20,7 +20,7 @@ const styles = {
   fab: {
     position: 'fixed',
     bottom: '24px',
-    right: '24px',
+    right: 'clamp(12px, 2vw, 24px)',
     width: '56px',
     height: '56px',
     borderRadius: '50%',
@@ -43,9 +43,12 @@ const styles = {
   window: {
     position: 'fixed',
     bottom: '90px',
-    right: '24px',
-    width: '380px',
-    height: '520px',
+    right: 'clamp(12px, 2vw, 24px)',
+    /* A fixed 380px panel starts 44px off the LEFT edge of a 360px phone -
+       that was the "cut off from the left" report. Never wider than the
+       viewport, never taller than what is on screen. */
+    width: 'min(380px, calc(100vw - 32px))',
+    height: 'min(520px, calc(100dvh - 120px))',
     background: 'var(--bg-white)',
     borderRadius: 'var(--radius)',
     boxShadow: 'var(--shadow-lg)',

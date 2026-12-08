@@ -12,6 +12,9 @@ const AdminLogin = () => {
   const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
   const [mfaTicket, setMfaTicket] = useState(null);
+  const [devCode, setDevCode] = useState(null);
+  const [via, setVia] = useState('email');
+  const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
   const { adminLogin, verifyAdminLoginOTP } = useAuth();
   const navigate = useNavigate();
@@ -29,9 +32,12 @@ const AdminLogin = () => {
 
     if (result.success) {
       if (result.requiresOTP) {
-        setMfaTicket(result.mfaTicket || null);
+        setMfaTicket(result.ticket || result.mfaTicket || null);
+        setDevCode(result.devCode || null);
+        setVia(result.via || 'email');
+        setNotice(result.message || '');
         setStep(2);
-        toast.success('OTP sent to your email');
+        toast.success(result.message || 'Verification code sent');
       } else if (result.token) {
         navigate('/admin');
       }
@@ -90,7 +96,11 @@ const AdminLogin = () => {
             {step === 1 ? 'Admin Panel' : 'Verify OTP'}
           </h1>
           <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '13px', marginTop: '4px' }}>
-            {step === 1 ? 'Apna Optician Administration' : `Enter the 6-digit OTP sent to ${email}`}
+            {step === 1
+              ? 'Apna Optician Administration'
+              : via === 'totp'
+                ? 'Enter the 6-digit code from your authenticator app'
+                : `Enter the 6-digit code sent to ${email}`}
           </p>
         </div>
 
@@ -178,6 +188,26 @@ const AdminLogin = () => {
                 />
               </div>
             </div>
+            {devCode ? (
+              <div
+                style={{
+                  background: 'var(--warning-light)',
+                  color: 'var(--warning)',
+                  border: '1px solid rgba(176, 110, 0, 0.25)',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '10px 12px',
+                  fontSize: '12.5px',
+                  lineHeight: 1.5,
+                  marginBottom: '14px',
+                }}
+              >
+                Email delivery is not configured on this server, so the code is shown here instead:{' '}
+                <strong style={{ letterSpacing: 2, fontFamily: 'var(--font-mono)' }}>{devCode}</strong>
+              </div>
+            ) : notice ? (
+              <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginBottom: '14px' }}>{notice}</p>
+            ) : null}
+
             <button
               type="submit"
               disabled={loading}

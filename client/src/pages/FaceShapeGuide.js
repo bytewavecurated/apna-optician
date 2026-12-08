@@ -183,19 +183,24 @@ const FaceShapeGuide = () => {
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Header />
       <main style={{ flex: 1, background: 'var(--bg-page)' }}>
-        {/* Hero Section */}
-        <div
-          style={{
-            background: 'var(--bg-dark)',
-            color: 'var(--text-white)',
-            padding: '56px 20px',
-            textAlign: 'center',
-          }}
-        >
-          <h1 style={{ fontSize: '42px', fontWeight: 800, marginBottom: '16px' }}>Find Your Perfect Frame</h1>
-          <p style={{ fontSize: '18px', opacity: 0.95, maxWidth: '600px', margin: '0 auto' }}>
-            Discover your face shape and get personalized frame recommendations
-          </p>
+        {/* Hero Section — rounded and inset, not a square full-bleed slab. */}
+        <div className="container" style={{ maxWidth: '1200px', paddingTop: 'clamp(20px, 3vw, 32px)' }}>
+          <div
+            style={{
+              background: 'var(--bg-dark)',
+              color: 'var(--text-white)',
+              borderRadius: 'var(--radius-xl)',
+              padding: 'clamp(34px, 5vw, 56px) clamp(18px, 4vw, 32px)',
+              textAlign: 'center',
+            }}
+          >
+            <h1 style={{ fontSize: 'clamp(26px, 4vw, 42px)', fontWeight: 800, marginBottom: '16px' }}>
+              Find Your Perfect Frame
+            </h1>
+            <p style={{ fontSize: '18px', opacity: 0.95, maxWidth: '600px', margin: '0 auto' }}>
+              Discover your face shape and get personalized frame recommendations
+            </p>
+          </div>
         </div>
 
         <div className="container" style={{ maxWidth: '1200px', margin: '0 auto', padding: '40px 20px' }}>

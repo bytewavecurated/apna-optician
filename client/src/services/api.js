@@ -362,6 +362,8 @@ export const banners = {
   // admin console list accepts kit params (search/status/sort/window/page)
   getActive: () => api.get('/banners/active'),
   getBySlug: (slug) => api.get(`/banners/slug/${slug}`),
+  // a banner's offer: the creative plus every product it covers
+  getOffer: (slug) => api.get(`/banners/offer/${slug}`),
   getAll: (params) => api.get('/banners', { params }),
   create: (data) => api.post('/banners', data),
   update: (id, data) => api.put(`/banners/${id}`, data),

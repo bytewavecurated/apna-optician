@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { admin as adminApi } from '../../services/api';
+import { admin as adminApi, products as productsApi } from '../../services/api';
 import toast from 'react-hot-toast';
 import { FiUpload, FiTrash2, FiEdit2, FiImage } from 'react-icons/fi';
 import { toastError } from '../../services/errors.js';
@@ -20,7 +20,15 @@ const BannerManagement = () => {
     startDate: '',
     endDate: '',
     isActive: true,
+    // What the creative is an offer FOR (drives /offer/:slug).
+    targetingKind: 'none',
+    targetingBrand: '',
+    targetingCategory: '',
+    targetingProducts: [],
   });
+  // Picker data for the two list-shaped targeting choices.
+  const [brandOptions, setBrandOptions] = useState([]);
+  const [catalogue, setCatalogue] = useState([]);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [q, setQ] = useState({ search: '', status: '', page: 1 });
@@ -29,6 +37,27 @@ const BannerManagement = () => {
   useEffect(() => {
     fetchBanners();
   }, []);
+
+  /* Targeting pickers: the brand list comes from the live catalogue (not a
+     hardcoded array), and products are only fetched when the admin actually
+     chooses "specific products". */
+  useEffect(() => {
+    productsApi
+      .getBrands({})
+      .then((res) => setBrandOptions(Array.isArray(res.data?.brands) ? res.data.brands : []))
+      .catch(() => setBrandOptions([]));
+  }, []);
+
+  useEffect(() => {
+    if (formData.targetingKind !== 'product') return;
+    productsApi
+      .getAll({ limit: 100 })
+      .then((res) => {
+        const rows = res.data?.products || res.data?.data || [];
+        setCatalogue(Array.isArray(rows) ? rows : []);
+      })
+      .catch(() => setCatalogue([]));
+  }, [formData.targetingKind]);
 
   const fetchBanners = async () => {
     try {
@@ -81,6 +110,10 @@ const BannerManagement = () => {
       formDataToSend.append('startDate', formData.startDate);
       formDataToSend.append('endDate', formData.endDate);
       formDataToSend.append('isActive', formData.isActive);
+      formDataToSend.append('targetingKind', formData.targetingKind);
+      formDataToSend.append('targetingBrand', formData.targetingBrand);
+      formDataToSend.append('targetingCategory', formData.targetingCategory);
+      formDataToSend.append('targetingProducts', (formData.targetingProducts || []).join(','));
 
       if (imageFile) {
         formDataToSend.append('image', imageFile);
@@ -108,6 +141,10 @@ const BannerManagement = () => {
         startDate: '',
         endDate: '',
         isActive: true,
+        targetingKind: 'none',
+        targetingBrand: '',
+        targetingCategory: '',
+        targetingProducts: [],
       });
       setImageFile(null);
       setImagePreview(null);
@@ -131,6 +168,10 @@ const BannerManagement = () => {
       startDate: banner.discount?.startDate ? new Date(banner.discount.startDate).toISOString().split('T')[0] : '',
       endDate: banner.discount?.endDate ? new Date(banner.discount.endDate).toISOString().split('T')[0] : '',
       isActive: banner.isActive !== false,
+      targetingKind: banner.targeting?.kind || 'none',
+      targetingBrand: banner.targeting?.brand || '',
+      targetingCategory: banner.targeting?.category || '',
+      targetingProducts: (banner.targeting?.products || []).map(String),
     });
     setImagePreview(banner.images?.desktop?.url || '');
     setShowForm(true);
@@ -263,6 +304,126 @@ const BannerManagement = () => {
                       placeholder="/products?category=sunglasses"
                     />
                   </div>
+
+                  <div className="input-group">
+                    <label>What this offer covers</label>
+                    <select
+                      value={formData.targetingKind}
+                      onChange={(e) =>
+                        setFormData({ ...formData, targetingKind: e.target.value, targetingProducts: [] })
+                      }
+                      className="input"
+                    >
+                      <option value="none">Nothing — just the Link URL above</option>
+                      <option value="brand">A brand</option>
+                      <option value="category">A whole category</option>
+                      <option value="product">Hand-picked products</option>
+                    </select>
+                    <p className="field-hint" style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 6 }}>
+                      Choosing anything here gives the slide its own offer page at /offer/&lt;slug&gt;, listing exactly
+                      these products. Leave it on the first option to keep the plain link.
+                    </p>
+                  </div>
+
+                  {formData.targetingKind === 'brand' && (
+                    <div className="input-group">
+                      <label>Brand</label>
+                      <input
+                        type="text"
+                        list="banner-brand-options"
+                        value={formData.targetingBrand}
+                        onChange={(e) => setFormData({ ...formData, targetingBrand: e.target.value })}
+                        className="input"
+                        placeholder="Start typing a brand name"
+                      />
+                      <datalist id="banner-brand-options">
+                        {brandOptions.map((b) => (
+                          <option key={b} value={b} />
+                        ))}
+                      </datalist>
+                    </div>
+                  )}
+
+                  {formData.targetingKind === 'category' && (
+                    <div className="input-group">
+                      <label>Category</label>
+                      <select
+                        value={formData.targetingCategory}
+                        onChange={(e) => setFormData({ ...formData, targetingCategory: e.target.value })}
+                        className="input"
+                      >
+                        <option value="">Select a category</option>
+                        {[
+                          ['sunglasses', 'Sunglasses'],
+                          ['eyeglasses', 'Eyeglasses'],
+                          ['readingglasses', 'Reading glasses'],
+                          ['contactlenses', 'Contact lenses'],
+                          ['sportseyewear', 'Sports eyewear'],
+                          ['kids', 'Kids'],
+                          ['solution', 'Lens solution'],
+                          ['accessories', 'Accessories'],
+                        ].map(([v, l]) => (
+                          <option key={v} value={v}>
+                            {l}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {formData.targetingKind === 'product' && (
+                    <div className="input-group">
+                      <label>Products ({formData.targetingProducts.length} selected)</label>
+                      <div
+                        style={{
+                          maxHeight: 220,
+                          overflowY: 'auto',
+                          border: '1px solid var(--border)',
+                          borderRadius: 'var(--radius-md)',
+                          padding: 8,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 6,
+                        }}
+                      >
+                        {catalogue.length === 0 && (
+                          <span style={{ fontSize: 12.5, color: 'var(--text-light)' }}>Loading products…</span>
+                        )}
+                        {catalogue.map((p) => {
+                          const id = String(p._id);
+                          const checked = formData.targetingProducts.includes(id);
+                          return (
+                            <label
+                              key={id}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 8,
+                                fontSize: 13,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() =>
+                                  setFormData((prev) => ({
+                                    ...prev,
+                                    targetingProducts: checked
+                                      ? prev.targetingProducts.filter((x) => x !== id)
+                                      : [...prev.targetingProducts, id],
+                                  }))
+                                }
+                              />
+                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {p.title} — {p.brand}
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -367,6 +528,10 @@ const BannerManagement = () => {
                       startDate: '',
                       endDate: '',
                       isActive: true,
+                      targetingKind: 'none',
+                      targetingBrand: '',
+                      targetingCategory: '',
+                      targetingProducts: [],
                     });
                     setImageFile(null);
                     setImagePreview(null);

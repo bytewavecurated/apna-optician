@@ -1,5 +1,6 @@
 import express from 'express';
 import { persistMulterFile } from '../services/storage.js';
+import { VISIBLE_PRODUCTS } from '../config/catalog.js';
 import { foldBrand } from '../services/brandOwnership.js';
 import { pickUploadableFields } from '../services/productRequirements.js';
 
@@ -373,8 +374,6 @@ router.get('/manufacturer-brands', async (req, res) => {
  * failure the scoped-facet work was supposed to remove: a control that lies
  * because the rule was written twice and drifted.
  */
-const VISIBLE_PRODUCTS = { isActive: true, verificationStatus: 'verified' };
-
 router.get('/brands', async (req, res) => {
   try {
     const { category, gender } = req.query;

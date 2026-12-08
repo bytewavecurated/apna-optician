@@ -110,10 +110,14 @@ check(
   '.env.example documents the new knobs',
   ex.includes('RAZORPAY_WEBHOOK_SECRET') && ex.includes('UNPAID_ORDER_TTL_MINUTES') && ex.includes('INVOICE_LEGAL_NAME')
 );
-const st = read('.env.staging.example') || '';
+const st = read('server', '.env.example') || '';
 check(
-  'staging template matches (same variable names, placeholders)',
-  st.includes('RAZORPAY_WEBHOOK_SECRET') && st.includes('UNPAID_ORDER_TTL_MINUTES')
+  'the single env template documents the money knobs',
+  st.includes('RAZORPAY_WEBHOOK_SECRET') && st.includes('UNPAID_ORDER_TTL_MINUTES') && st.includes('INVOICE_LEGAL_NAME')
+);
+check(
+  'only one env template ships (no parallel staging copy to drift)',
+  !fs.existsSync(path.join(ROOT, '.env.staging.example'))
 );
 
 /* 6 · lens + expiry + flags wiring */

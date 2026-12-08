@@ -1,7 +1,7 @@
 # =============================================================================
 # STAGING overlay for docker-compose.yml.
 #
-#   cp .env.staging.example .env.staging     # then fill it on the staging host
+#   cp server/.env.example .env.staging      # then fill it on the staging host
 #   docker compose --env-file .env.staging \
 #     -f docker-compose.yml -f docker-compose.override.staging.yml up -d --build
 #

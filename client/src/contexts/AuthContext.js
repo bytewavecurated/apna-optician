@@ -589,18 +589,26 @@ export const AuthProvider = ({ children }) => {
       const data = response.data;
 
       if (data.requiresOTP) {
-        return { success: true, requiresOTP: true, email: data.email };
+        /* devCode rides along: when this server has no mail transport the code
+           is issued but not posted, and dropping it here left the admin staring
+           at an empty inbox with no way in. */
+        return { success: true, requiresOTP: true, email: data.email, devCode: data.devCode || null };
       }
 
       if (data.mfaRequired) {
-        // step-up / authenticator: the page renders the same code box via
-        // {mfaRequired, ticket}; token issuance completes in finishMfaLogin
+        /* step-up / authenticator: the page renders the same code box via
+           {mfaRequired, ticket}; token issuance completes in finishMfaLogin.
+           This used to answer success:false, so the login page showed an error
+           toast and never opened the code box - a password that was CORRECT
+           dead-ended on a challenge nobody could answer. */
         return {
-          success: false,
+          success: true,
           mfaRequired: true,
+          requiresOTP: true,
+          email: data.email || email,
           ticket: data.ticket,
           via: data.via,
-          devCode: data.devCode,
+          devCode: data.devCode || null,
           message: data.message,
         };
       }

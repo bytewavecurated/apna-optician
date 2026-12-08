@@ -1,10 +1,57 @@
 import express from 'express';
 import { persistMulterFile } from '../services/storage.js';
 import Banner from '../models/Banner.js';
+import Product from '../models/Product.js';
+import { VISIBLE_PRODUCTS } from '../config/catalog.js';
 import { verifyToken, verifyAdmin } from '../middleware/auth.js';
 import { uploadSingleImage } from '../middleware/upload.js';
 
 const router = express.Router();
+
+/**
+ * Read the "what is this creative an offer for" fields off a request body.
+ * Accepts the ids either as a JSON array (admin app) or a comma-separated
+ * string (multipart form, where every field arrives as text).
+ */
+const readTargeting = (body = {}) => {
+  const kind = ['none', 'brand', 'category', 'product'].includes(body.targetingKind) ? body.targetingKind : 'none';
+  const rawProducts = body.targetingProducts ?? body['targetingProducts[]'] ?? '';
+  const products = (Array.isArray(rawProducts) ? rawProducts : String(rawProducts).split(','))
+    .map((s) => String(s || '').trim())
+    .filter((s) => /^[0-9a-fA-F]{24}$/.test(s));
+  return {
+    kind,
+    brand: kind === 'brand' ? String(body.targetingBrand || '').trim() : '',
+    category: kind === 'category' ? String(body.targetingCategory || '').trim() : '',
+    products: kind === 'product' ? products : [],
+  };
+};
+
+/**
+ * The products a banner's offer actually covers, through the SAME visibility
+ * gate the browse grid uses - an offer page must never reveal a listing the
+ * catalogue hides.
+ */
+const productsForBanner = async (banner) => {
+  const t = banner.targeting || {};
+  const base = { ...VISIBLE_PRODUCTS };
+  let query = null;
+  if (t.kind === 'product' && t.products?.length) query = { ...base, _id: { $in: t.products } };
+  else if (t.kind === 'brand' && t.brand) query = { ...base, brand: new RegExp(`^${escapeRegex(t.brand)}$`, 'i') };
+  else if (t.kind === 'category' && t.category) query = { ...base, category: t.category };
+  if (!query) return [];
+  return Product.find(query).sort({ createdAt: -1 }).limit(48).lean();
+};
+
+const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** True when the request actually carries targeting fields (so a PUT that
+ *  omits them leaves the stored targeting alone instead of wiping it). */
+const bodyHasTargeting = (body = {}) =>
+  body.targetingKind !== undefined ||
+  body.targetingBrand !== undefined ||
+  body.targetingCategory !== undefined ||
+  body.targetingProducts !== undefined;
 
 // Build the per-device image object saved on the banner.
 const buildImages = (url) => ({
@@ -36,6 +83,24 @@ router.get('/slug/:slug', async (req, res) => {
   }
 });
 
+/*
+ * Public: the offer a banner stands for, plus every product it covers.
+ * One request, because the page cannot render anything useful with half of
+ * that answer, and two round trips let the two halves disagree.
+ */
+router.get('/offer/:slug', async (req, res) => {
+  try {
+    const banner = await Banner.findOne({ slug: req.params.slug, isActive: true });
+    if (!banner) {
+      return res.status(404).json({ success: false, message: 'This offer is no longer running.' });
+    }
+    const products = await productsForBanner(banner);
+    res.json({ success: true, banner, products, count: products.length });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Error fetching offer', error: error.message });
+  }
+});
+
 // Admin: all banners — kit search/status/sort/window/paging (the console list
 // is a data table now; 'show me every dead campaign from August' must be a
 // filter, not a scroll).
@@ -50,6 +115,10 @@ router.get('/', verifyToken, verifyAdmin, async (req, res) => {
         inactive: { isActive: false },
         demo: { dataOrigin: 'demo' },
         live: { dataOrigin: 'live' },
+        // categorised by what the creative sells, so the console can answer
+        // "show me every brand campaign" without scrolling the grid
+        offers: { 'targeting.kind': { $in: ['brand', 'category', 'product'] } },
+        plain: { 'targeting.kind': 'none' },
       },
       statusField: '_mapped',
       dateField: 'createdAt',
@@ -107,6 +176,7 @@ router.post('/', verifyToken, verifyAdmin, uploadSingleImage, async (req, res) =
       },
       order: Number(order || 0),
       isActive: isActive === undefined || isActive === true || isActive === 'true',
+      targeting: readTargeting(req.body),
       createdBy: req.user.id,
     });
 
@@ -161,6 +231,7 @@ router.put('/:id', verifyToken, verifyAdmin, uploadSingleImage, async (req, res)
       endDate: endDate ? new Date(endDate) : banner.discount?.endDate || null,
     };
     banner.order = Number(order ?? banner.order ?? 0);
+    if (bodyHasTargeting(req.body)) banner.targeting = readTargeting(req.body);
     if (isActive !== undefined) {
       banner.isActive = isActive === true || isActive === 'true';
     }

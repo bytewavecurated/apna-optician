@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FiCalendar, FiChevronRight, FiPercent, FiTag } from 'react-icons/fi';
-import { coupons as couponsApi, saleEvents } from '../services/api';
+import { coupons as couponsApi, saleEvents, banners as bannersApi } from '../services/api';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import useSeo from '../utils/seo';
@@ -28,6 +28,10 @@ export default function Offers() {
   });
   const [events, setEvents] = useState(null);
   const [vouchers, setVouchers] = useState(null);
+  /* Campaign creatives (the home carousel slides) that carry an offer: they
+     have their own page under /offer/:slug, so the board links to them rather
+     than repeating their terms here. */
+  const [campaigns, setCampaigns] = useState([]);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -48,6 +52,18 @@ export default function Offers() {
         );
       })
       .catch(() => live && setVouchers([]));
+    bannersApi
+      .getActive()
+      .then((res) => {
+        if (!live) return;
+        const withOffers = (res.data?.banners || []).filter(
+          (b) =>
+            b.slug &&
+            ((b.targeting?.kind && b.targeting.kind !== 'none') || (b.discount?.kind && b.discount.kind !== 'none'))
+        );
+        setCampaigns(withOffers);
+      })
+      .catch(() => live && setCampaigns([]));
     return () => {
       live = false;
     };
@@ -85,6 +101,47 @@ export default function Offers() {
               Browse everything <FiChevronRight size={14} style={{ verticalAlign: -2, marginLeft: 6 }} />
             </Link>
           </div>
+
+          {campaigns.length > 0 && (
+            <section style={{ marginBottom: 30 }}>
+              <h2
+                style={{
+                  fontSize: 15,
+                  fontWeight: 800,
+                  letterSpacing: '.06em',
+                  textTransform: 'uppercase',
+                  color: 'var(--text-secondary)',
+                  margin: '2px 0 12px',
+                }}
+              >
+                Campaigns
+              </h2>
+              <div className="offer-campaign-grid">
+                {campaigns.map((b) => {
+                  const img = b.images?.desktop?.url || b.images?.tablet?.url || b.images?.mobile?.url || '';
+                  const d = b.discount || {};
+                  const badge =
+                    d.kind === 'percentage' && d.value
+                      ? `${d.value}% off`
+                      : d.kind === 'flat' && d.value
+                        ? `₹${Number(d.value).toLocaleString('en-IN')} off`
+                        : d.kind === 'min-max' && (d.minPrice || d.maxPrice)
+                          ? `Up to ₹${Number(d.maxPrice || d.minPrice).toLocaleString('en-IN')} off`
+                          : '';
+                  return (
+                    <Link key={b._id} to={`/offer/${b.slug}`} className="offer-campaign-card">
+                      {img ? <img src={img} alt={b.title || 'Campaign'} loading="lazy" /> : null}
+                      <div className="offer-campaign-body">
+                        <strong>{b.title}</strong>
+                        {badge ? <span className="offer-campaign-badge">{badge}</span> : null}
+                        {b.subtitle ? <p>{b.subtitle}</p> : null}
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           {events === null || vouchers === null ? (
             <div

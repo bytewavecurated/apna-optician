@@ -18,7 +18,10 @@ import { banners } from '../services/api';
  */
 
 const styles = {
-  section: { position: 'relative', background: '#0d2432', borderRadius: 'var(--radius-xl)', overflow: 'hidden' },
+  /* The strip is a neutral stage, not a coloured billboard: campaign artwork
+     carries its own background and its own words, so the frame stays white
+     and nothing of ours competes with it. */
+  section: { position: 'relative', background: 'transparent', overflow: 'hidden' },
   viewport: { overflow: 'hidden' },
   track: { display: 'flex', transition: 'transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1)' },
   slide: { flexShrink: 0, position: 'relative', padding: '0 6px', boxSizing: 'border-box' },
@@ -28,7 +31,7 @@ const styles = {
     borderRadius: 'var(--radius-lg)',
     overflow: 'hidden',
     aspectRatio: '21 / 9',
-    background: '#0a1b26',
+    background: 'var(--bg-subtle)',
   },
   image: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
   dots: { display: 'flex', gap: 7, justifyContent: 'center', padding: '14px 0 4px' },
@@ -39,13 +42,14 @@ const styles = {
     width: 40,
     height: 40,
     borderRadius: '999px',
-    border: '1px solid rgba(255,255,255,0.22)',
-    background: 'rgba(10, 24, 34, 0.62)',
-    color: '#fff',
+    border: '1px solid var(--border)',
+    background: 'rgba(255, 255, 255, 0.92)',
+    color: 'var(--text-primary)',
     display: 'grid',
     placeItems: 'center',
     cursor: 'pointer',
     zIndex: 3,
+    boxShadow: 'var(--shadow-sm)',
   },
 };
 
@@ -180,9 +184,23 @@ export default function HeroCarousel() {
           <div style={{ ...styles.track, transform: `translateX(-${safeIndex * slideWidth}%)` }}>
             {slides.map(({ kind, data: raw, key }) => {
               const data = raw && typeof raw === 'object' ? raw : {};
+              /* An offer creative goes to its own page (artwork + terms + the
+                 products it covers); anything else keeps the plain link the
+                 admin typed. Never a dead tap. */
+              const isOffer =
+                kind === 'campaign' &&
+                data.slug &&
+                (data.targeting?.kind && data.targeting.kind !== 'none'
+                  ? true
+                  : data.discount?.kind && data.discount.kind !== 'none');
+              const href = isOffer
+                ? `/offer/${data.slug}`
+                : typeof data.linkUrl === 'string' && data.linkUrl
+                  ? data.linkUrl
+                  : '/products';
               return (
                 <Link
-                  to={typeof data.linkUrl === 'string' && data.linkUrl ? data.linkUrl : '/products'}
+                  to={href}
                   key={key}
                   style={{ ...styles.slide, width: `${slideWidth}%` }}
                   aria-label={data.title || 'Featured'}
@@ -236,7 +254,7 @@ export default function HeroCarousel() {
                 borderRadius: 999,
                 border: '0',
                 cursor: 'pointer',
-                background: d === safeIndex ? '#fdd209' : 'rgba(255,255,255,0.32)',
+                background: d === safeIndex ? 'var(--brand)' : 'var(--border-strong)',
                 transition: 'width 0.25s ease, background 0.25s ease',
                 padding: 0,
               }}

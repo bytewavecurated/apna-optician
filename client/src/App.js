@@ -68,6 +68,7 @@ const UploadPrescription = lazy(() => import('./pages/UploadPrescription'));
 const VirtualTryOn = lazy(() => import('./pages/VirtualTryOn'));
 const ProductCompare = lazy(() => import('./pages/ProductCompare'));
 const Offers = lazy(() => import('./pages/Offers'));
+const OfferDetail = lazy(() => import('./pages/OfferDetail'));
 const AvailableCoupons = lazy(() => import('./pages/AvailableCoupons'));
 const BrandPage = lazy(() => import('./pages/BrandPage'));
 const AboutUs = lazy(() => import('./pages/AboutUs'));
@@ -529,6 +530,9 @@ function App() {
           <Route path="/compare" element={<ProductCompare />} />
           <Route path="/coupons" element={<AvailableCoupons />} />
           <Route path="/offers" element={<Offers />} />
+          {/* A carousel creative lands here: the offer, its terms, and exactly
+              the products the admin attached to it. */}
+          <Route path="/offer/:slug" element={<OfferDetail />} />
           <Route path="/brands/:brand" element={<BrandPage />} />
           <Route path="/about" element={<AboutUs />} />
           <Route path="/careers" element={<Careers />} />
