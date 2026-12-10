@@ -203,8 +203,12 @@ router.post('/login', authLimiter, async (req, res) => {
       });
     }
   } catch (error) {
-    console.error('Admin login error:', error);
-    res.status(500).json({ success: false, message: 'Server error during login.', error: error.message });
+    /* `String(error)` and the stack, because a non-Error throw has no .message
+       and the response then carried no diagnosis at all. */
+    console.error('Admin login error:', error?.stack || error);
+    res
+      .status(500)
+      .json({ success: false, message: 'Server error during login.', error: String(error?.message || error) });
   }
 });
 
