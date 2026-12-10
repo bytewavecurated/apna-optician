@@ -40,6 +40,14 @@ export const mailFrom = (label) => {
 /** True only when a working SMTP account has been supplied. */
 export const isSmtpConfigured = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 
+/*
+ * One pooled transporter for the process. It was declared inside the block that
+ * was removed with Resend, which left the module referencing a binding that no
+ * longer existed - a ReferenceError at the first send, reported as a 500 on the
+ * sign-in page.
+ */
+let transporter;
+
 const mailTransport = () => {
   if (!isSmtpConfigured()) return null;
   if (!transporter) {
