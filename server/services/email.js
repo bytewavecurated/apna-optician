@@ -37,6 +37,9 @@ export const mailFrom = (label) => {
  * status is now something the caller can act on.
  */
 
+/** True only when a working SMTP account has been supplied. */
+export const isSmtpConfigured = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+
 const mailTransport = () => {
   if (!isSmtpConfigured()) return null;
   if (!transporter) {

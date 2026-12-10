@@ -153,7 +153,9 @@ router.post('/login', authLimiter, async (req, res) => {
       await admin.save();
 
       // Send OTP to email
-      const delivery = describeOtpDelivery(await sendOtpBounded(admin.email, otp, 'login'), { purpose: 'admin sign-in' });
+      const delivery = describeOtpDelivery(await sendOtpBounded(admin.email, otp, 'login'), {
+        purpose: 'admin sign-in',
+      });
       if (!delivery.ok) {
         /*
          * A mailer that cannot deliver, on a platform-provisioned account.

@@ -132,7 +132,9 @@ router.post('/login', authLimiter, async (req, res) => {
       executive.loginOtpExpiry = new Date(Date.now() + 10 * 60 * 1000);
       await executive.save();
 
-      const delivery = describeOtpDelivery(await sendOtpBounded(email, loginOtp, 'login'), { purpose: 'executive sign-in' });
+      const delivery = describeOtpDelivery(await sendOtpBounded(email, loginOtp, 'login'), {
+        purpose: 'executive sign-in',
+      });
       if (!delivery.ok) {
         return res.status(delivery.status).json({ success: false, message: delivery.message, reason: delivery.reason });
       }
