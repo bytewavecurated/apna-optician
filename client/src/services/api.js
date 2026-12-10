@@ -242,6 +242,8 @@ export const onboarding = {
 };
 
 export const admin = {
+  // sign-in audit: every attempt, every role, with filters + summary
+  getAuthEvents: (params) => api.get('/admin/auth-events', { params }),
   securityAccounts: (params) => api.get('/admin/security/accounts', { params }),
   securityRecovery: (data) => api.post('/admin/security/recovery', data),
   threatWatch: (params) => api.get('/admin/threats', { params }),

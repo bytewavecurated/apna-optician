@@ -114,6 +114,7 @@ import brandLogoRoutes from './routes/brandLogos.js';
 import { storageDecision, hasCloudinaryCredentials } from './config/storage.js';
 import { isProduction } from './config/authMode.js';
 import sessionGuard from './middleware/sessionGuard.js';
+import authAudit from './middleware/authAudit.js';
 import mongoGuard from './middleware/mongoGuard.js';
 import { logSessionIdlePolicy } from './services/sessionActivity.js';
 
@@ -339,6 +340,12 @@ app.use(errorSurface);
 app.use('/api', sessionGuard);
 
 app.use(apiLimiter);
+
+/*
+ * Sign-in audit, ahead of every auth route and behind the body parser, so it
+ * sees the email and can read the status. One hook for all eight consoles.
+ */
+app.use(authAudit);
 
 app.use('/api/auth', authRoutes);
 app.use('/api/admin/auth', adminAuthRoutes);

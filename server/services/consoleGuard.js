@@ -78,7 +78,7 @@ export async function consoleSecondFactor(type, doc) {
   /*
    * (2) a transport that exists and does not work.
    *
-   * `mailUsable()` answers "is SMTP/Resend configured", not "does it deliver".
+   * `mailUsable()` answers "is SMTP configured", not "does it deliver".
    * Wrong credentials, a blocked port or a dead relay all pass that check and
    * then fail the send - and the old code handed the owner a challenge whose
    * code could never arrive, i.e. a permanent lockout caused by a mailer.

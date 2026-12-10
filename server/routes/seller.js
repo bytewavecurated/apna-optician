@@ -12,7 +12,7 @@ import { LOGIN_LOCK_ATTEMPTS, LOGIN_LOCK_MINUTES } from '../config/authPolicy.js
 import { sellerRegisterValidation, loginValidation } from '../middleware/validate.js';
 import { authLimiter, otpLimiter } from '../middleware/rateLimiter.js';
 import { verifySeller } from '../middleware/auth.js';
-import { describeOtpDelivery, sendOTP, sendOrderStatusNotification } from '../services/email.js';
+import { describeOtpDelivery, sendOTP, sendOrderStatusNotification, sendOtpBounded } from '../services/email.js';
 import { settleDeliveredOrder } from '../services/commissionTracking.js';
 import { buildLocation, resolvePincode } from '../services/geo.js';
 import { createOrder as createRazorpayOrder } from '../services/razorpay.js';
@@ -131,7 +131,7 @@ router.post('/register', authLimiter, sellerRegisterValidation, async (req, res)
      * surfaced as `devCode` only in the unconfigured-mailer, non-production case
      * that describeOtpDelivery already governs.
      */
-    const phoneDelivery = describeOtpDelivery(await sendOTP(email, phoneOtp, 'phone'), {
+    const phoneDelivery = describeOtpDelivery(await sendOtpBounded(email, phoneOtp, 'phone'), {
       purpose: 'phone verification',
     });
 
@@ -311,7 +311,7 @@ router.post('/login', authLimiter, loginValidation, async (req, res) => {
       seller.loginOtpExpiry = new Date(Date.now() + 10 * 60 * 1000);
       await seller.save();
 
-      const delivery = describeOtpDelivery(await sendOTP(email, loginOtp, 'login'), { purpose: 'shop sign-in' });
+      const delivery = describeOtpDelivery(await sendOtpBounded(email, loginOtp, 'login'), { purpose: 'shop sign-in' });
       if (!delivery.ok) {
         return res.status(delivery.status).json({ success: false, message: delivery.message, reason: delivery.reason });
       }

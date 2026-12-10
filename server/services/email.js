@@ -6,12 +6,12 @@ import { isProduction } from '../config/authMode.js';
  * One from-line for the whole platform. The module previously hard-coded
  * `"Eyewear Platform" <SMTP_USER>` in twelve places - a pre-rebrand ghost
  * that made transactional mail look like spam from a different company and
- * silently required SMTP_USER even on Resend. Resolution order: explicit
- * MAIL_FROM, then RESEND_FROM, then the SMTP account; brand name comes from
+ * silently required SMTP_USER. Resolution order: explicit
+ * MAIL_FROM, then the SMTP account; brand name comes from
  * config so a rename is one edit, not twelve.
  */
 export const mailFrom = (label) => {
-  const raw = process.env.MAIL_FROM || process.env.RESEND_FROM || process.env.SMTP_USER || '';
+  const raw = process.env.MAIL_FROM || process.env.SMTP_USER || '';
   if (raw.includes('<')) return raw; // caller wrote the full display form already
   const name = String(label || process.env.MAIL_FROM_NAME || BRAND_NAME).replace(/["\\]/g, '');
   const addr = raw || `no-reply@${(process.env.PUBLIC_DOMAIN || 'apnaoptician.in').replace(/^https?:\/\//, '')}`;
@@ -37,47 +37,6 @@ export const mailFrom = (label) => {
  * status is now something the caller can act on.
  */
 
-/** True only when a working SMTP account has been supplied. */
-export const isResendConfigured = () => Boolean(process.env.RESEND_API_KEY);
-/*
- * Resend and SMTP want DIFFERENT senders, and this is why setting RESEND_FROM
- * did nothing.
- *
- * Every sender in this file builds its `from` with mailFrom(), which prefers
- * MAIL_FROM. That is the mailbox for SMTP - a Gmail address in most installs -
- * and Resend refuses a sender on a domain you have not verified, gmail.com
- * above all. So a correctly configured RESEND_FROM was never used, and every
- * Resend attempt failed on the sender rather than the message.
- */
-const resendFrom = (fallback) => {
-  const raw = String(process.env.RESEND_FROM || '').trim();
-  if (!raw) return fallback;
-  if (raw.includes('<')) return raw; // caller wrote the full display form
-  const name = String(process.env.MAIL_FROM_NAME || BRAND_NAME).replace(/["\\]/g, '');
-  return `"${name}" <${raw}>`;
-};
-
-const resendSend = async (mailOptions) => {
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    signal: AbortSignal.timeout(15000),
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: mailOptions.from || mailFrom(),
-      to: mailOptions.to,
-      subject: mailOptions.subject,
-      html: mailOptions.html,
-      text: mailOptions.text,
-      attachments: mailOptions.attachments,
-    }),
-  });
-  if (!res.ok) throw new Error(`resend ${res.status}: ${(await res.text()).slice(0, 160)}`);
-  const j = await res.json().catch(() => ({}));
-  return { messageId: j.id || 'resend' };
-};
-export const isSmtpConfigured = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
-
-let transporter;
 const mailTransport = () => {
   if (!isSmtpConfigured()) return null;
   if (!transporter) {
@@ -86,9 +45,22 @@ const mailTransport = () => {
       port: Number(process.env.SMTP_PORT) || 587,
       secure: String(process.env.SMTP_SECURE).toLowerCase() === 'true',
       auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-      connectionTimeout: 8000,
-      greetingTimeout: 6000,
-      socketTimeout: 20000,
+      /*
+       * Pooled, because the sign-in page waits on this. Without pooling every
+       * OTP pays a fresh TCP + TLS + AUTH handshake with Gmail - several
+       * hundred milliseconds of pure overhead per code, on top of the send.
+       * With it, the first one pays and the rest reuse the connection.
+       *
+       * The timeouts are also deliberately short now: a mail server that has
+       * not greeted us in three seconds is not going to make this sign-in feel
+       * fast, and the caller no longer waits for it anyway (sendOtpBounded).
+       */
+      pool: true,
+      maxConnections: 3,
+      maxMessages: 50,
+      connectionTimeout: 4000,
+      greetingTimeout: 3000,
+      socketTimeout: 10000,
     });
   }
   return transporter;
@@ -126,30 +98,16 @@ const undeliverable = (otp, email) => {
  * the remaining half of the fix and are tracked as such.
  */
 /*
- * Which providers to try, in order.
+ * One provider, and it is SMTP.
  *
- * The old code read: if Resend is configured, try it; on failure, fall through -
- * and then the fall-through branch called `resendSend` AGAIN because
- * `isResendConfigured()` was still true. The SMTP fallback never ran. An
- * installation with a working SMTP and a rejected Resend key (an unverified
- * sender is the usual reason) therefore had no mail at all, and the log showed
- * the same provider failing twice.
- *
- * Both providers are now an ordered attempt list: whichever is configured is
- * tried, and a failure moves to the next. `MAIL_PROVIDER_ORDER` flips the order
- * (default "resend,smtp" - Resend first for deliverability, SMTP as the one you
- * control).
+ * This briefly tried Resend first and fell back to SMTP. Resend was removed
+ * outright: it needs a domain you have verified, and every failure it produced
+ * here was a sender rejection that read like a mail outage. One transport, one
+ * place to look.
  */
-const providerOrder = () =>
-  String(process.env.MAIL_PROVIDER_ORDER || 'resend,smtp')
-    .split(',')
-    .map((p) => p.trim().toLowerCase())
-    .filter((p) => p === 'resend' || p === 'smtp');
-
 async function deliver(mailOptions, what = 'email') {
-  const configured = providerOrder().filter((p) => (p === 'resend' ? isResendConfigured() : isSmtpConfigured()));
-
-  if (!configured.length) {
+  const transport = mailTransport();
+  if (!transport) {
     if (isProduction()) {
       console.error(`[mail] ${what} not sent: SMTP is not configured in production (${mailOptions.to}).`);
       return { success: false, delivered: false, reason: 'smtp-unconfigured' };
@@ -157,41 +115,47 @@ async function deliver(mailOptions, what = 'email') {
     console.warn(`[mail] ${what} not sent: no SMTP configured on this machine (to ${mailOptions.to}).`);
     return { success: false, delivered: false, reason: 'dev-no-smtp' };
   }
-
-  const failures = [];
-  for (const provider of configured) {
-    try {
-      const info =
-        provider === 'resend'
-          ? await resendSend({ ...mailOptions, from: resendFrom(mailOptions.from) })
-          : await mailTransport().sendMail(mailOptions);
-      if (failures.length) {
-        console.warn(
-          `[mail] ${what} delivered via ${provider} after ${failures.map((f) => f.provider).join(', ')} failed`
-        );
-      }
-      return {
-        success: true,
-        delivered: true,
-        via: provider,
-        messageId: info?.messageId,
-        fellBackFrom: failures.length ? failures.map((f) => f.provider) : undefined,
-      };
-    } catch (error) {
-      const message = String(error?.message || error).slice(0, 200);
-      failures.push({ provider, error: message });
-      console.error(`[mail] ${what} via ${provider} failed:`, message.slice(0, 160));
-    }
+  try {
+    const info = await transport.sendMail(mailOptions);
+    return { success: true, delivered: true, via: 'smtp', messageId: info?.messageId };
+  } catch (error) {
+    const message = String(error?.message || error).slice(0, 200);
+    console.error(`[mail] ${what} via smtp failed:`, message.slice(0, 160));
+    return { success: false, delivered: false, reason: 'send-failed', error: message };
   }
+}
 
-  return {
-    success: false,
-    delivered: false,
-    reason: 'all-providers-failed',
-    /* every provider's own words, so one look at the console says whether to fix
-       the API key or the mailbox */
-    error: failures.map((f) => `${f.provider}: ${f.error}`).join(' | '),
-  };
+/**
+ * Send the code, but never make the sign-in page wait for the mail server.
+ *
+ * The whole SMTP round trip used to sit in front of the HTTP response: the
+ * button spun for as long as Gmail took to accept the message. Nobody needs the
+ * delivery receipt to be told "a code is on its way", and the code is already
+ * armed in the database before this is called.
+ *
+ * So: wait at most OTP_SEND_WAIT_MS (default 1200). If the send finishes inside
+ * that window the caller gets the real result - which is what keeps the
+ * no-transport devCode path honest. If it is still going, the response goes out
+ * now and the send finishes in the background; a failure there is logged rather
+ * than lost.
+ */
+export async function sendOtpBounded(email, otp, type = 'login', waitMs) {
+  const deadline = Number(waitMs ?? process.env.OTP_SEND_WAIT_MS ?? 1200);
+  const send = sendOTP(email, otp, type);
+  let timer;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(null), deadline);
+  });
+  const result = await Promise.race([send, timeout]);
+  clearTimeout(timer);
+  if (result) return result;
+
+  send
+    .then((r) => {
+      if (!r?.success) console.error(`[mail] OTP to ${email} failed after the response: ${r?.error || r?.reason}`);
+    })
+    .catch(() => {});
+  return { success: true, delivered: true, pending: true };
 }
 
 /**
@@ -285,15 +249,7 @@ export const sendOTP = async (email, otp, type = 'login') => {
   };
 
   if (!mailUsable()) return undeliverable(otp, email);
-  /*
-   * Through deliver(), not around it.
-   *
-   * This had its own copy of the send: Resend if configured, else SMTP, with no
-   * fallback between them. So a RESEND_API_KEY that is set but rejected (an
-   * unverified sender is the usual reason) blocked the OTP path completely even
-   * when working SMTP sat right behind it - every other mail in the app fell
-   * back, and the one mail that gates sign-in did not.
-   */
+  /* Through deliver(), not around it: one send path, one place to change. */
   const result = await deliver(mailOptions, 'OTP email');
   if (result.success) return result;
   /*
@@ -862,36 +818,10 @@ export const sendOrderStatusNotification = async (email, order, status) => {
 export const sendInvoiceMail = async ({ to, subject, introLines = [], pdfBuffer, filename, kind }) => {
   if (!to) return { success: false, delivered: false, reason: 'no-recipient' };
   if (!pdfBuffer || !pdfBuffer.length) return { success: false, delivered: false, reason: 'no-document' };
-  if (isResendConfigured()) {
-    try {
-      const info = await resendSend({
-        to,
-        subject,
-        html: `
-      <div style="font-family: 'Gotham', 'Inter', Arial, sans-serif; color:#20242e; max-width:640px; line-height:1.55">
-        ${introLines.map((l) => `<p style="margin:6px 0">${String(l)}</p>`).join('')}
-        <p style="margin:14px 0 4px;color:#5b6272;font-size:12px">Your document is attached (PDF, ${Math.ceil((pdfBuffer.length / 1024) * 10) / 10} KB). Keep this copy for your records; it is also always available in your ${kind === 'seller' ? 'seller console' : 'account'}.</p>
-      </div>`,
-        attachments: [{ filename, content: pdfBuffer.toString('base64'), contentType: 'application/pdf' }],
-      });
-      return { success: true, delivered: true, via: 'resend', messageId: info.messageId };
-    } catch (error) {
-      console.error(`[mail] ${kind} invoice via resend failed:`, String(error?.message || error).slice(0, 160));
-      if (!isSmtpConfigured())
-        return {
-          success: false,
-          delivered: false,
-          reason: 'resend-failed',
-          error: String(error?.message || error).slice(0, 200),
-        };
-    }
-  }
   const transport = mailTransport();
   if (!transport) {
     if (isProduction()) {
-      console.error(
-        `Invoice mail impossible: no mail transport (SMTP or Resend) configured in production (${kind} to ${to}).`
-      );
+      console.error(`Invoice mail impossible: no SMTP configured in production (${kind} to ${to}).`);
       return { success: false, delivered: false, reason: 'smtp-unconfigured' };
     }
     console.warn(`[dev mail] SMTP unconfigured; ${kind} invoice for ${to} NOT sent (generated + stored only).`);
@@ -923,4 +853,4 @@ export const sendInvoiceMail = async ({ to, subject, introLines = [], pdfBuffer,
 };
 
 /** Is ANY real mail path configured? (break-glass logic asks this question) */
-export const mailUsable = () => isSmtpConfigured() || isResendConfigured();
+export const mailUsable = () => isSmtpConfigured();

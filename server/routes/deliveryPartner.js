@@ -10,7 +10,7 @@ import Order from '../models/Order.js';
 import { consoleSecondFactor } from '../services/consoleGuard.js';
 import { LOGIN_LOCK_ATTEMPTS, LOGIN_LOCK_MINUTES } from '../config/authPolicy.js';
 import { verifyToken, verifyAdmin, verifyDeliveryPartner } from '../middleware/auth.js';
-import { describeOtpDelivery, sendOTP } from '../services/email.js';
+import { describeOtpDelivery, sendOTP, sendOtpBounded } from '../services/email.js';
 import {
   findNearbyDeliveryPartners,
   assignDeliveryPartner,
@@ -220,7 +220,7 @@ router.post('/login', authLimiter, async (req, res) => {
       partner.loginOtpExpiry = new Date(Date.now() + 10 * 60 * 1000);
       await partner.save();
 
-      const delivery = describeOtpDelivery(await sendOTP(email, loginOtp, 'login'), { purpose: 'partner sign-in' });
+      const delivery = describeOtpDelivery(await sendOtpBounded(email, loginOtp, 'login'), { purpose: 'partner sign-in' });
       if (!delivery.ok) {
         return res.status(delivery.status).json({ success: false, message: delivery.message, reason: delivery.reason });
       }

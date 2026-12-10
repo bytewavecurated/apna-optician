@@ -6,7 +6,7 @@ import { signSession, logoutHandler } from '../services/session.js';
 import jwt from 'jsonwebtoken';
 import otpGenerator from 'otp-generator';
 import User from '../models/User.js';
-import { describeOtpDelivery, sendOTP } from '../services/email.js';
+import { describeOtpDelivery, sendOTP, sendOtpBounded } from '../services/email.js';
 import { otpBypassAllowed } from '../config/authMode.js';
 import { consoleSecondFactor } from '../services/consoleGuard.js';
 import { LOGIN_LOCK_ATTEMPTS, LOGIN_LOCK_MINUTES } from '../config/authPolicy.js';
@@ -153,7 +153,7 @@ router.post('/login', authLimiter, async (req, res) => {
       await admin.save();
 
       // Send OTP to email
-      const delivery = describeOtpDelivery(await sendOTP(admin.email, otp, 'login'), { purpose: 'admin sign-in' });
+      const delivery = describeOtpDelivery(await sendOtpBounded(admin.email, otp, 'login'), { purpose: 'admin sign-in' });
       if (!delivery.ok) {
         /*
          * A mailer that cannot deliver, on a platform-provisioned account.

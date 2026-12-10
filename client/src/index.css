@@ -162,9 +162,28 @@ h6 {
   padding: 0 clamp(20px, 4vw, 44px);
 }
 
+/*
+ * Vertical rhythm ONLY - and that word is doing real work.
+ *
+ * This used the shorthand `padding: X 0 Y`, whose zero is the horizontal
+ * padding. It is declared after `.container`, at the same specificity, so on
+ * every page written `className="container page-wrapper"` it WON and wiped the
+ * container's gutter: the body ran to the left and right edges of the shell
+ * while the page's own hero band kept its margin. Longhand properties leave the
+ * horizontal padding to `.container`, which is where it belongs.
+ */
 .page-wrapper {
   min-height: calc(100vh - 200px);
-  padding: clamp(22px, 3vw, 34px) 0 clamp(40px, 5vw, 64px);
+  padding-top: clamp(22px, 3vw, 34px);
+  padding-bottom: clamp(40px, 5vw, 64px);
+}
+
+/* The floating header is sticky, so nothing overlaps - but on a phone the first
+   line of a page sat hard against the bar. A little more air below it. */
+@media (max-width: 640px) {
+  .page-wrapper {
+    padding-top: 26px;
+  }
 }
 
 .card {

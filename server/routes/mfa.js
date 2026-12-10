@@ -19,7 +19,7 @@ import {
   stateKey,
 } from '../services/mfa.js';
 import { signSession } from '../services/session.js';
-import { sendOTP } from '../services/email.js';
+import { sendOTP, sendOtpBounded } from '../services/email.js';
 import { describeOtpDelivery } from '../services/email.js';
 import { genCode, armCode } from '../services/mfa.js';
 import User from '../models/User.js';
@@ -108,7 +108,7 @@ export async function createChallenge(type, doc, via) {
       };
     }
     const email = doc.email || '';
-    const delivery = await sendOTP(email, code, 'step-up');
+    const delivery = await sendOtpBounded(email, code, 'step-up');
     const described = describeOtpDelivery(delivery, { purpose: 'step-up verification' });
     return {
       mfaRequired: true,
