@@ -538,8 +538,16 @@ app.get('*', (req, res) => {
 app.use((err, req, res, next) => {
   if (Sentry && err) {
     try {
+      /*
+       * `extra`, not a bare `request` key. Sentry v8 replaced the v7
+       * captureContext shape: anything that is not a known field (extra, tags,
+       * contexts, user, level) is dropped silently, so the request metadata had
+       * stopped being attached at all.
+       */
       Sentry.captureException(err, {
-        request: { url: req.originalUrl, method: req.method, headers: { 'user-agent': req.headers['user-agent'] } },
+        extra: {
+          request: { url: req.originalUrl, method: req.method, headers: { 'user-agent': req.headers['user-agent'] } },
+        },
       });
     } catch {
       /* telemetry never replaces the error path */
