@@ -39,6 +39,24 @@ export const mailFrom = (label) => {
 
 /** True only when a working SMTP account has been supplied. */
 export const isResendConfigured = () => Boolean(process.env.RESEND_API_KEY);
+/*
+ * Resend and SMTP want DIFFERENT senders, and this is why setting RESEND_FROM
+ * did nothing.
+ *
+ * Every sender in this file builds its `from` with mailFrom(), which prefers
+ * MAIL_FROM. That is the mailbox for SMTP - a Gmail address in most installs -
+ * and Resend refuses a sender on a domain you have not verified, gmail.com
+ * above all. So a correctly configured RESEND_FROM was never used, and every
+ * Resend attempt failed on the sender rather than the message.
+ */
+const resendFrom = (fallback) => {
+  const raw = String(process.env.RESEND_FROM || '').trim();
+  if (!raw) return fallback;
+  if (raw.includes('<')) return raw; // caller wrote the full display form
+  const name = String(process.env.MAIL_FROM_NAME || BRAND_NAME).replace(/["\\]/g, '');
+  return `"${name}" <${raw}>`;
+};
+
 const resendSend = async (mailOptions) => {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -143,7 +161,10 @@ async function deliver(mailOptions, what = 'email') {
   const failures = [];
   for (const provider of configured) {
     try {
-      const info = provider === 'resend' ? await resendSend(mailOptions) : await mailTransport().sendMail(mailOptions);
+      const info =
+        provider === 'resend'
+          ? await resendSend({ ...mailOptions, from: resendFrom(mailOptions.from) })
+          : await mailTransport().sendMail(mailOptions);
       if (failures.length) {
         console.warn(
           `[mail] ${what} delivered via ${provider} after ${failures.map((f) => f.provider).join(', ')} failed`
