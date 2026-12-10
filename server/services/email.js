@@ -107,24 +107,31 @@ const undeliverable = (otp, email) => {
  * Delivery is still reported, never assumed: callers that ignore this result are
  * the remaining half of the fix and are tracked as such.
  */
+/*
+ * Which providers to try, in order.
+ *
+ * The old code read: if Resend is configured, try it; on failure, fall through -
+ * and then the fall-through branch called `resendSend` AGAIN because
+ * `isResendConfigured()` was still true. The SMTP fallback never ran. An
+ * installation with a working SMTP and a rejected Resend key (an unverified
+ * sender is the usual reason) therefore had no mail at all, and the log showed
+ * the same provider failing twice.
+ *
+ * Both providers are now an ordered attempt list: whichever is configured is
+ * tried, and a failure moves to the next. `MAIL_PROVIDER_ORDER` flips the order
+ * (default "resend,smtp" - Resend first for deliverability, SMTP as the one you
+ * control).
+ */
+const providerOrder = () =>
+  String(process.env.MAIL_PROVIDER_ORDER || 'resend,smtp')
+    .split(',')
+    .map((p) => p.trim().toLowerCase())
+    .filter((p) => p === 'resend' || p === 'smtp');
+
 async function deliver(mailOptions, what = 'email') {
-  if (isResendConfigured()) {
-    try {
-      const info = await resendSend(mailOptions);
-      return { success: true, delivered: true, via: 'resend', messageId: info.messageId };
-    } catch (error) {
-      console.error(`[mail] ${what} via resend failed:`, String(error?.message || error).slice(0, 160));
-      if (!isSmtpConfigured())
-        return {
-          success: false,
-          delivered: false,
-          reason: 'resend-failed',
-          error: String(error?.message || error).slice(0, 200),
-        };
-    }
-  }
-  const transport = mailTransport();
-  if (!transport) {
+  const configured = providerOrder().filter((p) => (p === 'resend' ? isResendConfigured() : isSmtpConfigured()));
+
+  if (!configured.length) {
     if (isProduction()) {
       console.error(`[mail] ${what} not sent: SMTP is not configured in production (${mailOptions.to}).`);
       return { success: false, delivered: false, reason: 'smtp-unconfigured' };
@@ -132,18 +139,38 @@ async function deliver(mailOptions, what = 'email') {
     console.warn(`[mail] ${what} not sent: no SMTP configured on this machine (to ${mailOptions.to}).`);
     return { success: false, delivered: false, reason: 'dev-no-smtp' };
   }
-  try {
-    const info = isResendConfigured() ? await resendSend(mailOptions) : await mailTransport().sendMail(mailOptions);
-    return { success: true, delivered: true, messageId: info.messageId };
-  } catch (error) {
-    console.error(`[mail] ${what} failed:`, String(error?.message || error).slice(0, 160));
-    return {
-      success: false,
-      delivered: false,
-      reason: 'send-failed',
-      error: String(error?.message || error).slice(0, 200),
-    };
+
+  const failures = [];
+  for (const provider of configured) {
+    try {
+      const info = provider === 'resend' ? await resendSend(mailOptions) : await mailTransport().sendMail(mailOptions);
+      if (failures.length) {
+        console.warn(
+          `[mail] ${what} delivered via ${provider} after ${failures.map((f) => f.provider).join(', ')} failed`
+        );
+      }
+      return {
+        success: true,
+        delivered: true,
+        via: provider,
+        messageId: info?.messageId,
+        fellBackFrom: failures.length ? failures.map((f) => f.provider) : undefined,
+      };
+    } catch (error) {
+      const message = String(error?.message || error).slice(0, 200);
+      failures.push({ provider, error: message });
+      console.error(`[mail] ${what} via ${provider} failed:`, message.slice(0, 160));
+    }
   }
+
+  return {
+    success: false,
+    delivered: false,
+    reason: 'all-providers-failed',
+    /* every provider's own words, so one look at the console says whether to fix
+       the API key or the mailbox */
+    error: failures.map((f) => `${f.provider}: ${f.error}`).join(' | '),
+  };
 }
 
 /**
