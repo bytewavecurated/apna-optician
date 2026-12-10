@@ -237,34 +237,26 @@ export const sendOTP = async (email, otp, type = 'login') => {
   };
 
   if (!mailUsable()) return undeliverable(otp, email);
-  try {
-    const info = isResendConfigured() ? await resendSend(mailOptions) : await mailTransport().sendMail(mailOptions);
-    return { success: true, delivered: true, messageId: info.messageId };
-  } catch (error) {
-    /*
-     * Reported, not hidden. A route that ignores this return value is the bug
-     * described above; the fix at the call sites is tracked separately, but the
-     * service can no longer pretend a failed send succeeded.
-     */
-    console.error('OTP email failed:', String(error?.message || error).slice(0, 160));
-    return {
-      success: false,
-      delivered: false,
-      reason: 'send-failed',
-      error: String(error?.message || error).slice(0, 200),
-      /*
-       * Outside production the code is still handed back, exactly as the
-       * no-transport path does.
-       *
-       * A dev or staging box whose SMTP credentials are wrong is in the same
-       * position as one with no SMTP at all - the operator is standing in front
-       * of the server - but it used to get the "nothing to wait for" sentence
-       * and no way in. The console then looked broken rather than the mailer.
-       * In production this key is absent, so the refusal there is unchanged.
-       */
-      ...(isProduction() ? {} : { devCode: String(otp) }),
-    };
-  }
+  /*
+   * Through deliver(), not around it.
+   *
+   * This had its own copy of the send: Resend if configured, else SMTP, with no
+   * fallback between them. So a RESEND_API_KEY that is set but rejected (an
+   * unverified sender is the usual reason) blocked the OTP path completely even
+   * when working SMTP sat right behind it - every other mail in the app fell
+   * back, and the one mail that gates sign-in did not.
+   */
+  const result = await deliver(mailOptions, 'OTP email');
+  if (result.success) return result;
+  /*
+   * Outside production the code is still handed back, exactly as the
+   * no-transport path does. A dev or staging box whose SMTP credentials are
+   * wrong is in the same position as one with no SMTP at all - the operator is
+   * standing in front of the server - and refusing it only made the console look
+   * broken instead of the mailer. In production this key is absent, so the
+   * refusal there is unchanged.
+   */
+  return { ...result, ...(isProduction() ? {} : { devCode: String(otp) }) };
 };
 
 /*
