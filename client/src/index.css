@@ -182,7 +182,23 @@ h6 {
    line of a page sat hard against the bar. A little more air below it. */
 @media (max-width: 640px) {
   .page-wrapper {
-    padding-top: 26px;
+    padding-top: 32px;
+  }
+}
+
+/*
+ * Pages written `<main className="container">` instead of `page-wrapper` had
+ * NO top padding at all - the container shorthand only supplies the horizontal
+ * gutter - so their first heading started flush under the header. Same rhythm,
+ * whichever class a page happens to use.
+ */
+main.container {
+  padding-top: clamp(22px, 3vw, 34px);
+  padding-bottom: clamp(40px, 5vw, 64px);
+}
+@media (max-width: 640px) {
+  main.container {
+    padding-top: 32px;
   }
 }
 
@@ -762,9 +778,15 @@ textarea:focus {
   letter-spacing: -0.01em;
 }
 
-/* Eyebrow: small caps instrument label above a section title. */
+/* Eyebrow: small caps instrument label above a section title.
+ *
+ * `flex`, not `inline-flex`. As an inline box it shared a line with whatever
+ * came before it, so a page that renders a Back control and then an eyebrow got
+ * "Back GOVERNANCE" running together. In a flex or grid parent nothing changes
+ * (children are blockified either way); in normal flow it now takes its own
+ * line, which is what a label is. */
 .eyebrow {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 8px;
   font-family: var(--font-mono);
@@ -1631,6 +1653,21 @@ textarea:focus {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 14px;
+}
+/*
+ * .hdr-icon-btn is drawn for the dark floating bar (pale #c6d6dc glyphs). Inside
+ * the drawer the surface is light, so the same colour made the close X almost
+ * invisible - present, clickable, and impossible to find. Dark glyphs and a
+ * visible chip on the light surface.
+ */
+.hdr-drawer .hdr-icon-btn {
+  color: var(--text-primary);
+  background: rgba(10, 23, 31, 0.07);
+}
+.hdr-drawer .hdr-icon-btn:hover,
+.hdr-drawer .hdr-icon-btn:focus-visible {
+  color: var(--text-primary);
+  background: rgba(10, 23, 31, 0.14);
 }
 /* The drawer carries a SEARCH LINK, not a text field: a keyboard-less tap
    target that hands the shopper to /search, where the real input, the
