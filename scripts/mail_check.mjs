@@ -3,7 +3,8 @@
  * "Why is no OTP arriving?" - answered in one command.
  *
  *   node scripts/mail_check.mjs                     # verify credentials only
- *   node scripts/mail_check.mjs --to you@gmail.com  # verify, then send a test mail
+ *   node scripts/mail_check.mjs you@gmail.com       # verify, then send a test mail
+ *   node scripts/mail_check.mjs --to you@gmail.com  # same thing, spelled out
  *
  * It uses the SAME transport the app uses, from the same .env, so a pass here
  * means the app can send and a failure here is the app's failure - with the mail
@@ -26,9 +27,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 dotenv.config({ path: process.env.ENV_FILE || path.join(ROOT, 'server', '.env'), quiet: true });
 
 const argv = process.argv.slice(2);
+const positional = argv.find((a) => !a.startsWith('-')) || '';
 const to = String(
-  (argv.find((a) => a.startsWith('--to=')) || '').split('=')[1] || argv[argv.indexOf('--to') + 1] || ''
-);
+  (argv.find((a) => a.startsWith('--to=')) || '').split('=')[1] || argv[argv.indexOf('--to') + 1] || positional
+).trim();
 
 const { isSmtpConfigured, verifyMailTransport, sendOTP } = await import('../server/services/email.js');
 

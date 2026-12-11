@@ -7,10 +7,15 @@
  *   ENV_FILE=server/.env node scripts/mail_probe.mjs me@gmail.com
  *
  * It sends one real OTP-shaped mail through exactly the code every OTP in the
- * app uses (Resend if RESEND_API_KEY exists, else SMTP), and prints WHAT
+ * app uses (SMTP), and prints WHAT
  * happened with a reason: delivered (message id), refused (the honest dev
  * fallback), or failed (provider error text, truncated). No log spelunking,
  * no triggering step-up four times just to test a key.
+ *
+ * scripts/mail_check.mjs is the newer sibling and the one to reach for: it also
+ * verifies the credentials WITHOUT sending, which is what you want when the
+ * question is "is the app password right". This one stays because it sends a
+ * real message end to end.
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
