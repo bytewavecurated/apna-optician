@@ -15,6 +15,13 @@ export { API_BASE_URL };
 
 const api = axios.create({
   baseURL: API_BASE_URL,
+  /*
+   * A ceiling, so a server that never answers produces an error instead of a
+   * button that spins forever. Generous, because prescription uploads go
+   * through this same instance on slow connections; the sign-in page is what
+   * this is really for, and there 60s is already far past "something is wrong".
+   */
+  timeout: 60000,
   headers: {
     'Content-Type': 'application/json',
   },

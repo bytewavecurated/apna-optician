@@ -37,6 +37,29 @@ export const mailFrom = (label) => {
  * status is now something the caller can act on.
  */
 
+/**
+ * Ask the mail server whether these credentials work, without sending anything.
+ *
+ * The sign-in page is the worst place to discover that a password is wrong:
+ * the operator gets a spinner, then no mail, and no idea which of the two
+ * broke. This runs at boot and prints the answer - Gmail's own words, not ours
+ * - so a bad app password is a startup warning instead of a support ticket.
+ */
+export async function verifyMailTransport({ timeoutMs = 8000 } = {}) {
+  const transport = mailTransport();
+  if (!transport)
+    return { ok: false, reason: 'smtp-unconfigured', error: 'SMTP_HOST/SMTP_USER/SMTP_PASS are not all set' };
+  try {
+    await Promise.race([
+      transport.verify(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error(`no answer within ${timeoutMs}ms`)), timeoutMs)),
+    ]);
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, reason: 'verify-failed', error: String(error?.message || error).slice(0, 300) };
+  }
+}
+
 /** True only when a working SMTP account has been supplied. */
 export const isSmtpConfigured = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 
@@ -151,6 +174,19 @@ async function deliver(mailOptions, what = 'email') {
  * than lost.
  */
 export async function sendOtpBounded(email, otp, type = 'login', waitMs) {
+  /*
+   * Production only.
+   *
+   * Bounding the wait is right where a real user is staring at a button and the
+   * mail will either arrive or not - they cannot act on the difference. It is
+   * WRONG on a development box, where the response is also how the operator
+   * learns the code (devCode) and sees the mailer's own error. There, answering
+   * "sent" after 1.2 seconds while the send is still failing in the background
+   * leaves them with no code and no message: exactly the dead end this file is
+   * supposed to avoid.
+   */
+  if (!isProduction()) return sendOTP(email, otp, type);
+
   const deadline = Number(waitMs ?? process.env.OTP_SEND_WAIT_MS ?? 1200);
   const send = sendOTP(email, otp, type);
   let timer;

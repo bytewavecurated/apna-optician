@@ -12,7 +12,8 @@
     "fixtures:apply": "node fixtures/apply.mjs",
     "audit:security": "node scripts/audit/security.mjs",
     "demo:seed": "node fixtures/apply.mjs --force",
-    "demo": "node server.js"
+    "demo": "node server.js",
+    "mail:check": "node ../scripts/mail_check.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-rekognition": "^3.1185.0",

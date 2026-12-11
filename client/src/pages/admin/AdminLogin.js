@@ -27,8 +27,14 @@ const AdminLogin = () => {
     }
 
     setLoading(true);
-    const result = await adminLogin(email, password);
-    setLoading(false);
+    /* finally, not a bare statement after the await: a rejected promise used to
+       leave the button spinning with no way back. */
+    let result;
+    try {
+      result = await adminLogin(email, password);
+    } finally {
+      setLoading(false);
+    }
 
     if (result.success) {
       if (result.requiresOTP) {
@@ -54,8 +60,12 @@ const AdminLogin = () => {
     }
 
     setLoading(true);
-    const result = await verifyAdminLoginOTP(email, otp, mfaTicket || undefined);
-    setLoading(false);
+    let result;
+    try {
+      result = await verifyAdminLoginOTP(email, otp, mfaTicket || undefined);
+    } finally {
+      setLoading(false);
+    }
 
     if (result.success) {
       toast.success('Admin login successful!');
