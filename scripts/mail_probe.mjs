@@ -32,11 +32,11 @@ if (!to || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) {
 
 const email = await import('../server/services/email.js');
 console.log(
-  `transport: ${email.isResendConfigured() ? 'RESEND (api.resend.com)' : email.isSmtpConfigured() ? `SMTP (${process.env.SMTP_HOST})` : 'NONE configured'}`
+  `transport: ${email.isSmtpConfigured() ? `SMTP (${process.env.SMTP_HOST}:${process.env.SMTP_PORT || 587})` : 'NONE configured'}`
 );
 if (!email.mailUsable()) {
   console.log(
-    'mailUsable=false - OTP flows will answer with the honest refusal (or devCode outside production). Set RESEND_API_KEY or SMTP_* to fix.'
+    'mailUsable=false - OTP flows will answer with the honest refusal (or devCode outside production). Set SMTP_HOST, SMTP_USER and SMTP_PASS to fix.'
   );
   process.exit(1);
 }
