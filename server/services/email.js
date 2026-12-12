@@ -173,7 +173,7 @@ async function deliver(mailOptions, what = 'email') {
  * now and the send finishes in the background; a failure there is logged rather
  * than lost.
  */
-export async function sendOtpBounded(email, otp, type = 'login', waitMs) {
+export async function sendOtpBounded(email, otp, type = 'login', waitMs, options = {}) {
   /*
    * Production only.
    *
@@ -185,10 +185,10 @@ export async function sendOtpBounded(email, otp, type = 'login', waitMs) {
    * leaves them with no code and no message: exactly the dead end this file is
    * supposed to avoid.
    */
-  if (!isProduction()) return sendOTP(email, otp, type);
+  if (!isProduction()) return sendOTP(email, otp, type, options);
 
   const deadline = Number(waitMs ?? process.env.OTP_SEND_WAIT_MS ?? 1200);
-  const send = sendOTP(email, otp, type);
+  const send = sendOTP(email, otp, type, options);
   let timer;
   const timeout = new Promise((resolve) => {
     timer = setTimeout(() => resolve(null), deadline);
@@ -266,7 +266,7 @@ export function describeOtpDelivery(result, { purpose = 'sign-in' } = {}) {
   };
 }
 
-export const sendOTP = async (email, otp, type = 'login') => {
+export const sendOTP = async (email, otp, type = 'login', { phone } = {}) => {
   const subjectMap = {
     login: 'Your Login OTP',
     register: 'Your Registration OTP',
@@ -294,6 +294,18 @@ export const sendOTP = async (email, otp, type = 'login') => {
       </div>
     `,
   };
+
+  /*
+   * SMS is the alternate channel, tried first when a number is known and Twilio
+   * is configured. Email stays the fallback in both directions: a text that
+   * fails must not cost the user their sign-in, and a mailbox that fails must
+   * not either. Whichever carries it says so in `via`.
+   */
+  if (phone && isSmsConfigured()) {
+    const sms = await sendSms(phone, otpMessage(otp, BRAND_NAME), `${type} OTP`);
+    if (sms.success) return { success: true, delivered: true, via: 'sms', messageId: sms.sid };
+    console.warn(`[sms] ${type} OTP not delivered; falling back to email (${sms.error || sms.reason}).`);
+  }
 
   if (!mailUsable()) return undeliverable(otp, email);
   /* Through deliver(), not around it: one send path, one place to change. */
