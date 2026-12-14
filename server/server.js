@@ -981,6 +981,22 @@ const startServer = async () => {
       // Delivery partners are offered runs one at a time with a 30 minute
       // window; this closes the windows nobody answered and moves to the next
       // partner, escalating to the admin queue when the list runs out.
+      /*
+       * Seller assignment windows.
+       *
+       * The per-order setTimeout inside the routing service only fires while
+       * this process stays up with that order in memory. A restart loses it and
+       * the order then sits in pending_acceptance for ever - offered to a seller
+       * who never answered and invisible to everyone else. The database is the
+       * source of truth here, so a restart costs nothing.
+       */
+      import('./services/proximityOrderRouting.js')
+        .then(({ startAssignmentSweeper, sweepExpiredAssignments }) => {
+          sweepExpiredAssignments().catch(() => {});
+          startAssignmentSweeper({ everyMs: 60 * 1000 });
+        })
+        .catch(() => {});
+
       const partnerSweep = setInterval(async () => {
         try {
           const closed = await sweepExpiredPartnerOffers(app.get('io'));
