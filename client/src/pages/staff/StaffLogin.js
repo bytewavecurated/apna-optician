@@ -31,7 +31,7 @@ const StaffLogin = () => {
   const handleResend = async () => {
     setResending(true);
     try {
-      const res = await api.post('/staff/resend-login-otp', { email });
+      const res = await api.post('/auth/resend-login-otp', { email });
       toast.success(res.data?.message || 'A new code is on its way.');
       if (res.data?.devCode) setDevCode(res.data.devCode);
       setOtp('');
