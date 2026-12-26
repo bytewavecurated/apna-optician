@@ -23,7 +23,6 @@ export async function consoleSecondFactor(type, doc) {
   const ownerEmails = [
     String(process.env.ADMIN_EMAIL || 'admin@apnaoptician.in'),
     String(process.env.BOOTSTRAP_ADMIN_EMAIL || ''),
-    'samedayopticians@gmail.com',
   ]
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);

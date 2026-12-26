@@ -24,6 +24,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// Seeded test accounts that may skip the login code. Never set this on a live server.
+process.env.OTP_BYPASS_EMAILS ||=
+  'testuser@apnaoptician.in,demo@apnaoptician.in,samedayopticians@gmail.com,priya.staff@apnaoptician.in,meera.staff@apnaoptician.in,opticalworld@gmail.com,visioncare@gmail.com,lensstudio@gmail.com,eyefashion@gmail.com,suresh.partner@apnaoptician.in,anjali.partner@apnaoptician.in,settlements.partner@apnaoptician.in,ramesh.partner@apnaoptician.in';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LOG_DIR = path.join(ROOT, '.verify-logs');
 

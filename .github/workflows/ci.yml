@@ -49,6 +49,7 @@ jobs:
       # --expect-database taken from MONGODB_URI, so this job's data is created by the
       # harness and a mistaken connection is refused instead of wiped.
       NODE_ENV: development
+      OTP_BYPASS_EMAILS: testuser@apnaoptician.in,demo@apnaoptician.in,samedayopticians@gmail.com,priya.staff@apnaoptician.in,meera.staff@apnaoptician.in,opticalworld@gmail.com,visioncare@gmail.com,lensstudio@gmail.com,eyefashion@gmail.com,suresh.partner@apnaoptician.in,anjali.partner@apnaoptician.in,settlements.partner@apnaoptician.in,ramesh.partner@apnaoptician.in
       # Nothing here verifies a token signed elsewhere, so any stable value
       # works - but it must exist, because every login route calls jwt.sign.
       JWT_SECRET: ci-only-secret-not-for-production-use-0123456789
@@ -65,6 +66,11 @@ jobs:
       # carry at pin time; bump deliberately (github.com/actions/*/releases),
       # verify the tag actually peels to the new SHA, and commit the pair.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Fetch test data from the demo repo
+        run: |
+          git clone --depth 1 https://github.com/bytewavecurated/apna-optician-demo /tmp/demo
+          cp -r /tmp/demo/server/fixtures server/fixtures
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -175,6 +181,11 @@ jobs:
       # verify the tag actually peels to the new SHA, and commit the pair.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Fetch test data from the demo repo
+        run: |
+          git clone --depth 1 https://github.com/bytewavecurated/apna-optician-demo /tmp/demo
+          cp -r /tmp/demo/server/fixtures server/fixtures
+
       # Lint the compose file before anything expensive touches it - run 41
       # pushed a YAML-syntax error straight into the build stage. `config -q`
       # resolves interpolation and validates structure for pennies.
@@ -250,6 +261,11 @@ jobs:
       # carry at pin time; bump deliberately (github.com/actions/*/releases),
       # verify the tag actually peels to the new SHA, and commit the pair.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Fetch test data from the demo repo
+        run: |
+          git clone --depth 1 https://github.com/bytewavecurated/apna-optician-demo /tmp/demo
+          cp -r /tmp/demo/server/fixtures server/fixtures
 
       - name: Install mongodb database tools (mongodump/mongorestore)
         # The exact URL below was probed live before this job shipped (200, not

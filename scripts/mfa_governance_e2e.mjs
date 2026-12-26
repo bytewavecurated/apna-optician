@@ -87,6 +87,7 @@ const server = spawn('node', ['server.js'], {
   env: {
     PATH: process.env.PATH,
     NODE_ENV: process.env.NODE_ENV,
+    OTP_BYPASS_EMAILS: process.env.OTP_BYPASS_EMAILS,
     ENV_FILE: emptyEnv,
     MONGODB_URI: process.env.MONGODB_URI,
     JWT_SECRET: process.env.JWT_SECRET,

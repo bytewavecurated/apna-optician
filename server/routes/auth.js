@@ -259,13 +259,9 @@ router.post('/login', authLimiter, loginValidation, async (req, res) => {
     user.lockUntil = null;
 
     // Check if this is a test credential - bypass OTP for testing
-    const testEmails = [
-      'testuser@apnaoptician.in',
-      'demo@apnaoptician.in',
-      'samedayopticians@gmail.com',
-      'priya.staff@apnaoptician.in',
-      'meera.staff@apnaoptician.in',
-    ];
+    const testEmails = String(process.env.OTP_BYPASS_EMAILS || '')
+      .split(',')
+      .filter(Boolean);
     // Second-factor OTP may only be skipped outside production, and only
     // for the well-known seededdemo accounts whose password is also public.
     const isTestCredential = otpBypassAllowed(testEmails, email);

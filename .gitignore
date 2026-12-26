@@ -76,3 +76,6 @@ server/build/
 server/.mongo-start.mjs
 ssrf_probe.mjs
 dbg_run.cjs
+
+# demo data lives in apna-optician-demo; copy it here only for tests
+server/fixtures/

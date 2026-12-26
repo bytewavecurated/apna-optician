@@ -183,12 +183,9 @@ router.post('/login', authLimiter, async (req, res) => {
     // Must match the accounts created by seed.js, so the logins printed at boot
     // and listed in SYSTEM.md 'Demo logins' actually work - a seeded partner
     // missing from that list is told its password is an OTP that never arrives.
-    const testPartnerEmails = [
-      'suresh.partner@apnaoptician.in',
-      'anjali.partner@apnaoptician.in',
-      'settlements.partner@apnaoptician.in',
-      'ramesh.partner@apnaoptician.in',
-    ];
+    const testPartnerEmails = String(process.env.OTP_BYPASS_EMAILS || '')
+      .split(',')
+      .filter(Boolean);
     // Second-factor OTP may only be skipped outside production, and only
     // for the well-known seededdemo accounts whose password is also public.
     const isTestCredential = otpBypassAllowed(testPartnerEmails, email);
