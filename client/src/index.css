@@ -3594,3 +3594,16 @@ main.container table {
     opacity: 0;
   }
 }
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+.skip-link:focus {
+  left: 16px;
+  top: 16px;
+  z-index: 10000;
+  padding: 10px 14px;
+  background: #fff;
+  color: var(--brand-dark);
+}
