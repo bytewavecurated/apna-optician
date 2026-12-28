@@ -1,3 +1,4 @@
+import { isQrConfigured, isCod, confirmQrPayment } from '../services/codQr.js';
 import { otpBypassAllowed } from '../config/authMode.js';
 import { stampOtp, matchOtp } from '../services/otpCode.js';
 import { OTP_TTL_SECONDS, canResend, cooldownLeft } from '../services/otpPolicy.js';
@@ -423,6 +424,16 @@ router.post('/complete/:orderId', verifyDeliveryPartner, async (req, res) => {
   try {
     const { orderId } = req.params;
 
+    const run = await Order.findOne({ _id: orderId, assignedDeliveryPartner: req.partner._id });
+    /* A run the seller already marked delivered is closed once, to free the partner. */
+    const holding = String(req.partner.currentOrder || '') === String(orderId);
+    if (!run || run.orderStatus === 'cancelled' || (run.orderStatus === 'delivered' && !holding)) {
+      return res.status(404).json({ success: false, message: 'This is not an open run of yours.' });
+    }
+    if (isCod(run) && isQrConfigured() && !(await confirmQrPayment(run))) {
+      return res.status(402).json({ success: false, message: 'Payment not received yet. Show the customer the QR.' });
+    }
+
     const result = await completeDelivery(orderId);
 
     if (result.success) {
@@ -753,6 +764,7 @@ router.get('/offers', verifyDeliveryPartner, async (req, res) => {
         if (o.partnerQueueDeadline && new Date(o.partnerQueueDeadline).getTime() < now) return null;
         return {
           orderId: String(o._id),
+          paymentMethod: o.paymentMethod,
           orderNumber: o.orderNumber,
           pickup: o.pickupLocation?.address || o.seller?.address?.street || o.seller?.storeName || '',
           drop: [o.shippingAddress?.street, o.shippingAddress?.city, o.shippingAddress?.pincode]
@@ -883,6 +895,7 @@ router.get('/unassigned', verifyToken, verifyAdmin, async (req, res) => {
       const rec = await recommendPartners(o._id).catch(() => ({ recommendations: [] }));
       rows.push({
         orderId: String(o._id),
+        paymentMethod: o.paymentMethod,
         orderNumber: o.orderNumber,
         status: o.orderStatus,
         partnerDecision: o.partnerDecision || '',
@@ -1022,6 +1035,7 @@ router.get('/working', verifyToken, verifyAdmin, async (req, res) => {
 
     let rows = orders.map((o) => ({
       orderId: o._id,
+      paymentMethod: o.paymentMethod,
       orderNumber: o.orderNumber || o.orderId,
       orderStatus: o.orderStatus,
       partner: o.assignedDeliveryPartner,
